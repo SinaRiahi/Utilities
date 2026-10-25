@@ -718,6 +718,28 @@
                 </div>
             </details>
 
+            <details class="sidebar-section">
+                <summary><h3>✂️ Image Slicing (Grid)</h3></summary>
+                <div class="checkbox-group" style="margin-bottom:12px;">
+                    <input type="checkbox" id="slicingEnabled" onchange="markCustom()">
+                    <label for="slicingEnabled">Enable Grid Slicing</label>
+                </div>
+                <div class="transform-grid">
+                    <div>
+                        <label for="sliceRows">Rows</label>
+                        <input type="number" id="sliceRows" min="1" max="100" value="2" onchange="markCustom()">
+                    </div>
+                    <div>
+                        <label for="sliceCols">Cols</label>
+                        <input type="number" id="sliceCols" min="1" max="100" value="2" onchange="markCustom()">
+                    </div>
+                </div>
+                <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+                    Slicing turns each image into multiple equally sized files. 
+                    Other transforms (crop, rotate, filters) are ignored when slicing is enabled.
+                </p>
+            </details>
+
             <!-- 4. Color Grading, Filters & AI Effects -->
             <details class="sidebar-section">
                 <summary><h3>🎨 Color Grading & Effects</h3></summary>
@@ -1018,6 +1040,9 @@
         const batchProgressText = document.getElementById('batchProgressText');
         const batchProgressFill = document.getElementById('batchProgressFill');
         const previewOverlay = document.getElementById('previewOverlay');
+        const slicingEnabled = document.getElementById('slicingEnabled');
+        const sliceRows = document.getElementById('sliceRows');
+        const sliceCols = document.getElementById('sliceCols');
 
         // Enhancements DOM refs
         const filterPresetSelect = document.getElementById('filterPresetSelect');
@@ -1103,6 +1128,9 @@
                 includeSubfolders: includeSubfolders.checked,
                 preserveStructure: preserveStructure.checked,
                 overwriteExisting: overwriteExisting.checked,
+                slicingEnabled: slicingEnabled.checked,
+                sliceRows: sliceRows.value,
+                sliceCols: sliceCols.value,
                 filterPreset: filterPresetSelect ? filterPresetSelect.value : 'none',
                 brightness: brightnessSlider ? brightnessSlider.value : 100,
                 contrast: contrastSlider ? contrastSlider.value : 100,
@@ -1142,6 +1170,9 @@
                 if (saved.includeSubfolders != null) includeSubfolders.checked = saved.includeSubfolders;
                 if (saved.preserveStructure != null) preserveStructure.checked = saved.preserveStructure;
                 if (saved.overwriteExisting != null) overwriteExisting.checked = saved.overwriteExisting;
+                if (saved.slicingEnabled != null) slicingEnabled.checked = saved.slicingEnabled;
+                if (saved.sliceRows != null) sliceRows.value = saved.sliceRows;
+                if (saved.sliceCols != null) sliceCols.value = saved.sliceCols;
                 if (saved.filterPreset && filterPresetSelect) filterPresetSelect.value = saved.filterPreset;
                 if (saved.brightness != null && brightnessSlider) {
                     brightnessSlider.value = saved.brightness;
@@ -1569,7 +1600,28 @@
             const originalUrl = URL.createObjectURL(f.file);
             let outputBlob = f.outputBlob;
 
-            if (!outputBlob) {
+            if (slicingEnabled.checked) {
+                try {
+                    if (f.slices && f.slices.length > 0) {
+                        outputBlob = f.slices[0].blob;
+                    } else {
+                        const img = await loadImage(f.file);
+                        const rows = Math.max(1, parseInt(sliceRows.value) || 1);
+                        const cols = Math.max(1, parseInt(sliceCols.value) || 1);
+                        const sliceW = img.naturalWidth / cols;
+                        const sliceH = img.naturalHeight / rows;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = sliceW;
+                        canvas.height = sliceH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, sliceW, sliceH, 0, 0, sliceW, sliceH);
+                        const fmt = ['svg', 'pdf', 'ico', 'icns'].includes(targetFormat.value) ? 'png' : targetFormat.value;
+                        outputBlob = await canvasToRaster(canvas, fmt, 0.95);
+                    }
+                } catch (err) {
+                    outputBlob = f.file;
+                }
+            } else if (!outputBlob) {
                 try {
                     const img = await loadImage(f.file);
                     const mw = parseInt(maxWidth.value) || 0;
@@ -1587,7 +1639,14 @@
             document.getElementById('previewOriginal').src = originalUrl;
             document.getElementById('previewOutput').src = outputUrl;
             document.getElementById('previewOriginalMeta').textContent = `${formatBytes(f.file.size)} · ${f.file.type || 'image'} · ${f.file.name}`;
-            document.getElementById('previewOutputMeta').textContent = `${formatBytes(outputBlob.size)} · ${targetFormat.value.toUpperCase()} · ${f.outputName || 'Preview'}`;
+            
+            let metaText = `${formatBytes(outputBlob.size)} · ${targetFormat.value.toUpperCase()} · ${f.outputName || (slicingEnabled.checked ? 'Slice 1' : 'Preview')}`;
+            if (slicingEnabled.checked) {
+                const rows = Math.max(1, parseInt(sliceRows.value) || 1);
+                const cols = Math.max(1, parseInt(sliceCols.value) || 1);
+                metaText += ` (Showing 1 of ${rows * cols} slices)`;
+            }
+            document.getElementById('previewOutputMeta').textContent = metaText;
             
             // Populate Split Slider Comparison images
             if (compareImgOriginal) compareImgOriginal.src = originalUrl;
@@ -1621,21 +1680,44 @@
                 const f = files[activePreviewIndex];
                 if (!f) return;
                 try {
-                    const img = await loadImage(f.file);
-                    const mw = parseInt(maxWidth.value) || 0;
-                    const mh = parseInt(maxHeight.value) || 0;
-                    const previewCanvas = imgToCanvas(img, mw, mh);
-                    const fmt = targetFormat.value === 'svg' ? 'png' : targetFormat.value;
-                    const blob = await canvasToRaster(previewCanvas, fmt, 0.95);
+                    let blob;
+                    if (slicingEnabled.checked) {
+                        const img = await loadImage(f.file);
+                        const rows = Math.max(1, parseInt(sliceRows.value) || 1);
+                        const cols = Math.max(1, parseInt(sliceCols.value) || 1);
+                        const sliceW = img.naturalWidth / cols;
+                        const sliceH = img.naturalHeight / rows;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = sliceW;
+                        canvas.height = sliceH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, sliceW, sliceH, 0, 0, sliceW, sliceH);
+                        const fmt = ['svg', 'pdf', 'ico', 'icns'].includes(targetFormat.value) ? 'png' : targetFormat.value;
+                        blob = await canvasToRaster(canvas, fmt, 0.95);
+                    } else {
+                        const img = await loadImage(f.file);
+                        const mw = parseInt(maxWidth.value) || 0;
+                        const mh = parseInt(maxHeight.value) || 0;
+                        const previewCanvas = imgToCanvas(img, mw, mh);
+                        const fmt = targetFormat.value === 'svg' ? 'png' : targetFormat.value;
+                        blob = await canvasToRaster(previewCanvas, fmt, 0.95);
+                    }
+                    
                     const newOutputUrl = URL.createObjectURL(blob);
-
                     const oldUrl = previewOverlay.dataset.outputUrl;
                     if (oldUrl) URL.revokeObjectURL(oldUrl);
                     previewOverlay.dataset.outputUrl = newOutputUrl;
 
                     document.getElementById('previewOutput').src = newOutputUrl;
                     if (compareImgOutput) compareImgOutput.src = newOutputUrl;
-                    document.getElementById('previewOutputMeta').textContent = `${formatBytes(blob.size)} · ${targetFormat.value.toUpperCase()} (Live Effect Preview)`;
+                    
+                    let metaText = `${formatBytes(blob.size)} · ${targetFormat.value.toUpperCase()} (Live Effect Preview)`;
+                    if (slicingEnabled.checked) {
+                        const rows = Math.max(1, parseInt(sliceRows.value) || 1);
+                        const cols = Math.max(1, parseInt(sliceCols.value) || 1);
+                        metaText = `${formatBytes(blob.size)} · ${targetFormat.value.toUpperCase()} · Slice 1 of ${rows * cols}`;
+                    }
+                    document.getElementById('previewOutputMeta').textContent = metaText;
                     extractPaletteFromBlob(blob);
                 } catch (_) {}
             }, 75);
@@ -1826,6 +1908,13 @@
             return `${baseName}.${fmt}`;
         }
 
+        function getSlicedName(inputName, row, col) {
+            const dotIndex = inputName.lastIndexOf('.');
+            const baseName = dotIndex >= 0 ? inputName.substring(0, dotIndex) : inputName;
+            const fmt = targetFormat.value;
+            return `${baseName}_row${row}_col${col}.${fmt}`;
+        }
+
         function formatBytes(bytes) {
             if (bytes < 1024) return bytes + ' B';
             if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
@@ -1864,45 +1953,81 @@
             saveSettings();
             clearErrors();
 
+            const isSlicing = slicingEnabled.checked;
+            const rows = Math.max(1, parseInt(sliceRows.value) || 1);
+            const cols = Math.max(1, parseInt(sliceCols.value) || 1);
+
             try {
                 const img = await loadImage(f.file);
                 f.progress = 25;
                 renderFileList();
-                let canvas = imgToCanvas(img, mw, mh);
-                f.progress = 45;
-                renderFileList();
 
-                let outputBlob;
-                if (fmt === 'ico') {
-                    outputBlob = await canvasToIco(canvas, icoSizes);
-                } else if (fmt === 'icns') {
-                    outputBlob = await canvasToIcns(canvas);
-                } else if (fmt === 'pdf') {
-                    outputBlob = await canvasToPdf(canvas, quality);
-                } else if (fmt === 'svg') {
-                    outputBlob = await canvasToSvg(canvas);
-                } else {
-                    outputBlob = await canvasToRaster(canvas, fmt, quality);
-                }
+                if (isSlicing) {
+                    const slices = [];
+                    const sliceW = img.naturalWidth / cols;
+                    const sliceH = img.naturalHeight / rows;
+                    const totalSlices = rows * cols;
 
-                // Size limit enforcement (try reducing quality for raster formats)
-                if (sizeLimitKB > 0 && outputBlob.size > sizeLimitKB * 1024) {
-                    if (['png', 'jpg', 'jpeg', 'webp'].includes(fmt)) {
-                        let q = quality;
-                        for (let attempt = 0; attempt < 10 && outputBlob.size > sizeLimitKB * 1024; attempt++) {
-                            q = Math.max(0.05, q - 0.1);
-                            outputBlob = await canvasToRaster(canvas, fmt, q);
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = sliceW;
+                            canvas.height = sliceH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, c * sliceW, r * sliceH, sliceW, sliceH, 0, 0, sliceW, sliceH);
+                            
+                            let sliceBlob;
+                            if (fmt === 'pdf') sliceBlob = await canvasToPdf(canvas, quality);
+                            else if (fmt === 'svg') sliceBlob = await canvasToSvg(canvas);
+                            else sliceBlob = await canvasToRaster(canvas, fmt, quality);
+
+                            const sliceName = getSlicedName(f.name, r + 1, c + 1);
+                            slices.push({ blob: sliceBlob, name: sliceName });
+                            
+                            f.progress = 25 + Math.round((70 * (r * cols + c + 1)) / totalSlices);
+                            renderFileList();
                         }
                     }
-                    if (outputBlob.size > sizeLimitKB * 1024) {
-                        log(`⚠ ${f.name}: output is ${formatBytes(outputBlob.size)}, exceeds ${sizeLimitKB} KB limit.`, 'error');
-                    }
-                }
+                    f.slices = slices;
+                    f.status = 'done';
+                    f.progress = 100;
+                } else {
+                    let canvas = imgToCanvas(img, mw, mh);
+                    f.progress = 45;
+                    renderFileList();
 
-                f.outputBlob = outputBlob;
-                f.outputName = getOutputName(f.name);
-                f.progress = 100;
-                f.status = 'done';
+                    let outputBlob;
+                    if (fmt === 'ico') {
+                        outputBlob = await canvasToIco(canvas, icoSizes);
+                    } else if (fmt === 'icns') {
+                        outputBlob = await canvasToIcns(canvas);
+                    } else if (fmt === 'pdf') {
+                        outputBlob = await canvasToPdf(canvas, quality);
+                    } else if (fmt === 'svg') {
+                        outputBlob = await canvasToSvg(canvas);
+                    } else {
+                        outputBlob = await canvasToRaster(canvas, fmt, quality);
+                    }
+
+                    // Size limit enforcement (try reducing quality for raster formats)
+                    if (sizeLimitKB > 0 && outputBlob.size > sizeLimitKB * 1024) {
+                        if (['png', 'jpg', 'jpeg', 'webp'].includes(fmt)) {
+                            let q = quality;
+                            for (let attempt = 0; attempt < 10 && outputBlob.size > sizeLimitKB * 1024; attempt++) {
+                                q = Math.max(0.05, q - 0.1);
+                                outputBlob = await canvasToRaster(canvas, fmt, q);
+                            }
+                        }
+                        if (outputBlob.size > sizeLimitKB * 1024) {
+                            log(`⚠ ${f.name}: output is ${formatBytes(outputBlob.size)}, exceeds ${sizeLimitKB} KB limit.`, 'error');
+                        }
+                    }
+
+                    f.outputBlob = outputBlob;
+                    f.outputName = getOutputName(f.name);
+                    f.progress = 100;
+                    f.status = 'done';
+                }
             } catch (err) {
                 f.status = 'error';
                 f.progress = 100;
@@ -2726,13 +2851,13 @@
 
         // ── Download ──────────────────
         async function downloadAll() {
-            const doneFiles = files.filter(f => f.status === 'done' && f.outputBlob);
+            const doneFiles = files.filter(f => f.status === 'done' && (f.outputBlob || (f.slices && f.slices.length > 0)));
             if (doneFiles.length === 0) {
                 log('No converted files to download.', 'error');
                 return;
             }
 
-            if (doneFiles.length === 1 && !doneFiles[0].relativePath) {
+            if (doneFiles.length === 1 && !doneFiles[0].relativePath && !doneFiles[0].slices) {
                 // Single file — direct download
                 const f = doneFiles[0];
                 saveAs(f.outputBlob, f.outputName);
@@ -2740,26 +2865,37 @@
                 return;
             }
 
-            // Multiple files or folder structure — use ZIP
-            log(`Packaging ${doneFiles.length} file(s) into ZIP...`, 'info');
+            // ZIP required for multiple files, folder structure, or slices
+            log(`Packaging results into ZIP...`, 'info');
             const zip = new JSZip();
 
             for (const f of doneFiles) {
-                let zipPath = f.outputName;
-                if (preserveStructure.checked && f.relativePath) {
-                    zipPath = f.relativePath + '/' + f.outputName;
+                if (f.slices) {
+                    for (const slice of f.slices) {
+                        let zipPath = slice.name;
+                        if (preserveStructure.checked && f.relativePath) {
+                            zipPath = f.relativePath + '/' + slice.name;
+                        }
+                        const ab = await slice.blob.arrayBuffer();
+                        zip.file(zipPath, ab);
+                    }
+                } else {
+                    let zipPath = f.outputName;
+                    if (preserveStructure.checked && f.relativePath) {
+                        zipPath = f.relativePath + '/' + f.outputName;
+                    }
+                    // Handle duplicate names (only for non-sliced files)
+                    let finalPath = zipPath;
+                    let counter = 1;
+                    while (zip.file(finalPath)) {
+                        const parts = zipPath.split('.');
+                        const ext = parts.pop();
+                        finalPath = parts.join('.') + `_${counter}.` + ext;
+                        counter++;
+                    }
+                    const ab = await f.outputBlob.arrayBuffer();
+                    zip.file(finalPath, ab);
                 }
-                // Handle duplicate names
-                let finalPath = zipPath;
-                let counter = 1;
-                while (zip.file(finalPath)) {
-                    const parts = zipPath.split('.');
-                    const ext = parts.pop();
-                    finalPath = parts.join('.') + `_${counter}.` + ext;
-                    counter++;
-                }
-                const ab = await f.outputBlob.arrayBuffer();
-                zip.file(finalPath, ab);
             }
 
             const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
