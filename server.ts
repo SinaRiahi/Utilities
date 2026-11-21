@@ -15,20 +15,25 @@ const ROOT_DIR = process.cwd();
 
 // Initialize Gemini API client if API key is provided
 let aiClient: GoogleGenAI | null = null;
-try {
-  if (process.env.GEMINI_API_KEY) {
+function getGeminiClient(): GoogleGenAI | null {
+  if (aiClient) return aiClient;
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  try {
     aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
+      apiKey,
       httpOptions: {
         headers: {
           "User-Agent": "aistudio-build",
         },
       },
     });
+  } catch (err) {
+    console.warn("Gemini client initialization notice:", err);
   }
-} catch (err) {
-  console.warn("Gemini client initialization notice:", err);
+  return aiClient;
 }
+getGeminiClient();
 
 // Parse JSON and form-encoded data
 app.use(express.json({ limit: "50mb" }));
@@ -640,7 +645,440 @@ app.get("/api/download-bundle/:id", (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// 3. STATIC SITES & TOOL MOUNTS
+// 3. CAPTION STUDIO MODULE (ENGLISH AUDIO/VIDEO → SRT)
+// ─────────────────────────────────────────────────────────────
+
+const CAPTION_MAX_BYTES = 25 * 1024 * 1024; // 25 MB per extracted audio chunk or direct clip
+const CAPTION_ALLOWED_MIMES = new Set([
+  "audio/wav",
+  "audio/wave",
+  "audio/x-wav",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/ogg",
+  "audio/webm",
+  "audio/flac",
+  "audio/x-flac",
+  "audio/aac",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-matroska",
+]);
+
+const captionUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: CAPTION_MAX_BYTES, files: 1 },
+});
+
+interface CaptionCue {
+  index: number;
+  startSec: number;
+  endSec: number;
+  text: string;
+}
+
+function parseTimestampToSec(raw: string): number | null {
+  const cleaned = raw.trim().replace(",", ".");
+  const parts = cleaned.split(":");
+  if (parts.length === 3) {
+    const h = Number(parts[0]);
+    const m = Number(parts[1]);
+    const s = Number(parts[2]);
+    if (Number.isFinite(h) && Number.isFinite(m) && Number.isFinite(s)) {
+      return h * 3600 + m * 60 + s;
+    }
+  } else if (parts.length === 2) {
+    const m = Number(parts[0]);
+    const s = Number(parts[1]);
+    if (Number.isFinite(m) && Number.isFinite(s)) {
+      return m * 60 + s;
+    }
+  } else if (parts.length === 1) {
+    const s = Number(parts[0]);
+    if (Number.isFinite(s)) return s;
+  }
+  return null;
+}
+
+function formatSrtTimestamp(sec: number): string {
+  const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+  const totalMs = Math.round(safe * 1000);
+  const hours = Math.floor(totalMs / 3600000);
+  const mins = Math.floor((totalMs % 3600000) / 60000);
+  const secs = Math.floor((totalMs % 60000) / 1000);
+  const ms = totalMs % 1000;
+  return (
+    String(hours).padStart(2, "0") +
+    ":" +
+    String(mins).padStart(2, "0") +
+    ":" +
+    String(secs).padStart(2, "0") +
+    "," +
+    String(ms).padStart(3, "0")
+  );
+}
+
+function wrapSubtitleText(text: string, maxCharsPerLine: number, maxLines: number): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (!normalized) return "";
+  if (normalized.length <= maxCharsPerLine || maxLines <= 1) {
+    return normalized;
+  }
+
+  const words = normalized.split(" ");
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    if (!current) {
+      current = word;
+    } else if (current.length + 1 + word.length <= maxCharsPerLine) {
+      current += " " + word;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+
+  if (lines.length <= maxLines) {
+    return lines.join("\n");
+  }
+
+  // Rebalance neatly into maxLines
+  const targetLen = Math.ceil(normalized.length / maxLines);
+  const balanced: string[] = [];
+  let acc = "";
+  for (const word of words) {
+    if (!acc) {
+      acc = word;
+    } else if (acc.length + 1 + word.length <= targetLen || balanced.length >= maxLines - 1) {
+      acc += " " + word;
+    } else {
+      balanced.push(acc);
+      acc = word;
+    }
+  }
+  if (acc) balanced.push(acc);
+  return balanced.join("\n");
+}
+
+function parseTranscriptToCues(
+  rawText: string,
+  offsetSec: number,
+  durationSec: number,
+  density: string
+): CaptionCue[] {
+  const maxChars = density === "short" ? 28 : density === "compact" ? 50 : 42;
+  const maxLines = density === "short" ? 1 : 2;
+
+  const stripped = rawText
+    .replace(/^```(?:srt|json|text)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  if (!stripped || /^NO_SPEECH$/i.test(stripped)) {
+    return [];
+  }
+
+  const rawCues: Array<{ startSec: number; endSec: number; text: string }> = [];
+
+  // 1. Try JSON array if model returned JSON
+  if (stripped.startsWith("[") || stripped.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(stripped);
+      const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed.cues) ? parsed.cues : [];
+      for (const item of arr) {
+        if (!item || typeof item.text !== "string") continue;
+        const start = typeof item.startSec === "number" ? item.startSec : parseTimestampToSec(String(item.start ?? ""));
+        const end = typeof item.endSec === "number" ? item.endSec : parseTimestampToSec(String(item.end ?? ""));
+        if (start !== null && end !== null && item.text.trim()) {
+          rawCues.push({ startSec: start, endSec: end, text: item.text.trim() });
+        }
+      }
+    } catch {
+      // Fall through to SRT/timestamp parser
+    }
+  }
+
+  // 2. Parse standard SRT blocks (HH:MM:SS,mmm --> HH:MM:SS,mmm or MM:SS.mmm --> MM:SS.mmm)
+  if (rawCues.length === 0) {
+    const blocks = stripped.replace(/\r\n/g, "\n").split(/\n{2,}/);
+    const arrowRe =
+      /(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*(?:-->|->|–>|—>)\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)/;
+
+    for (const block of blocks) {
+      const lines = block
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) continue;
+
+      const timeLineIdx = lines.findIndex((l) => arrowRe.test(l));
+      if (timeLineIdx !== -1) {
+        const match = lines[timeLineIdx].match(arrowRe);
+        if (match) {
+          const start = parseTimestampToSec(match[1]);
+          const end = parseTimestampToSec(match[2]);
+          const textLines = lines.slice(timeLineIdx + 1).join(" ").trim();
+          if (start !== null && end !== null && textLines) {
+            rawCues.push({ startSec: start, endSec: end, text: textLines });
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Parse single-line bracketed timestamps e.g. [00:01.20 - 00:04.50] Text or [00:01] Text
+  if (rawCues.length === 0) {
+    const lines = stripped
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const rangeLineRe =
+      /^[\[\(]?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*(?:-|–|—|to|-->)\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)[\]\)]?\s*[:\-]?\s*(.+)$/;
+    const singleTimeRe = /^[\[\(]?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)[\]\)]?\s*[:\-]?\s*(.+)$/;
+
+    const singleStamped: Array<{ startSec: number; text: string }> = [];
+    for (const line of lines) {
+      const rm = line.match(rangeLineRe);
+      if (rm) {
+        const s = parseTimestampToSec(rm[1]);
+        const e = parseTimestampToSec(rm[2]);
+        if (s !== null && e !== null && rm[3].trim()) {
+          rawCues.push({ startSec: s, endSec: e, text: rm[3].trim() });
+          continue;
+        }
+      }
+      const sm = line.match(singleTimeRe);
+      if (sm) {
+        const s = parseTimestampToSec(sm[1]);
+        if (s !== null && sm[2].trim()) {
+          singleStamped.push({ startSec: s, text: sm[2].trim() });
+        }
+      }
+    }
+
+    if (rawCues.length === 0 && singleStamped.length > 0) {
+      for (let i = 0; i < singleStamped.length; i++) {
+        const start = singleStamped[i].startSec;
+        const nextStart = i + 1 < singleStamped.length ? singleStamped[i + 1].startSec : durationSec > start ? durationSec : start + 3.0;
+        rawCues.push({
+          startSec: start,
+          endSec: Math.max(start + 0.8, nextStart),
+          text: singleStamped[i].text,
+        });
+      }
+    }
+  }
+
+  // 4. Fallback: plain untimed prose from transcription — split proportionally across clip duration
+  if (rawCues.length === 0 && stripped.length > 0) {
+    const totalDur = durationSec > 0 ? durationSec : Math.max(3, stripped.split(/\s+/).length * 0.42);
+    const sentences = stripped
+      .replace(/\s+/g, " ")
+      .split(/(?<=[.!?])\s+/)
+      .filter(Boolean);
+
+    const chunks: string[] = [];
+    const maxChunkChars = maxChars * maxLines;
+    for (const sent of sentences) {
+      if (sent.length <= maxChunkChars) {
+        chunks.push(sent);
+      } else {
+        const words = sent.split(" ");
+        let buf = "";
+        for (const w of words) {
+          if (!buf) buf = w;
+          else if (buf.length + 1 + w.length <= maxChunkChars) buf += " " + w;
+          else {
+            chunks.push(buf);
+            buf = w;
+          }
+        }
+        if (buf) chunks.push(buf);
+      }
+    }
+
+    const totalChars = chunks.reduce((sum, c) => sum + Math.max(1, c.length), 0);
+    let cursor = 0;
+    for (const chunk of chunks) {
+      const share = (Math.max(1, chunk.length) / totalChars) * totalDur;
+      const start = cursor;
+      const end = Math.min(totalDur, cursor + Math.max(0.6, share));
+      rawCues.push({ startSec: start, endSec: end, text: chunk });
+      cursor = end;
+    }
+  }
+
+  // Normalize timestamps, apply chunk offset, prevent overlaps, and format lines
+  const normalized: CaptionCue[] = [];
+  const maxLocalEnd = durationSec > 0 ? durationSec + 0.5 : Infinity;
+
+  rawCues.sort((a, b) => a.startSec - b.startSec);
+
+  for (const cue of rawCues) {
+    let start = Math.max(0, cue.startSec);
+    let end = Math.max(start + 0.35, cue.endSec);
+    if (Number.isFinite(maxLocalEnd)) {
+      start = Math.min(start, Math.max(0, maxLocalEnd - 0.35));
+      end = Math.min(end, maxLocalEnd);
+    }
+
+    const absStart = offsetSec + start;
+    const absEnd = Math.max(absStart + 0.35, offsetSec + end);
+
+    const prev = normalized[normalized.length - 1];
+    const finalStart = prev ? Math.max(absStart, prev.endSec) : absStart;
+    const finalEnd = Math.max(finalStart + 0.35, absEnd);
+
+    const wrapped = wrapSubtitleText(cue.text, maxChars, maxLines);
+    if (!wrapped) continue;
+
+    normalized.push({
+      index: normalized.length + 1,
+      startSec: Number(finalStart.toFixed(3)),
+      endSec: Number(finalEnd.toFixed(3)),
+      text: wrapped,
+    });
+  }
+
+  return normalized;
+}
+
+function cuesToSrt(cues: CaptionCue[]): string {
+  return cues
+    .map(
+      (c, i) =>
+        `${i + 1}\n${formatSrtTimestamp(c.startSec)} --> ${formatSrtTimestamp(c.endSec)}\n${c.text}`
+    )
+    .join("\n\n");
+}
+
+app.post("/api/captions/transcribe", (req, res) => {
+  captionUpload.single("media")(req, res, async (uploadErr: any) => {
+    if (uploadErr) {
+      const status = uploadErr.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+      const msg =
+        uploadErr.code === "LIMIT_FILE_SIZE"
+          ? "Audio chunk exceeds the 25 MB upload limit."
+          : `Upload error: ${uploadErr.message}`;
+      return res.status(status).json({ error: msg });
+    }
+
+    const file = req.file;
+    if (!file || !file.buffer || file.buffer.length === 0) {
+      return res.status(400).json({ error: "No audio or video file provided." });
+    }
+
+    const rawMime = (file.mimetype || "").toLowerCase().split(";")[0].trim();
+    const mimeType = rawMime === "audio/wave" || rawMime === "audio/x-wav"
+      ? "audio/wav"
+      : rawMime === "audio/x-m4a"
+        ? "audio/m4a"
+        : rawMime === "audio/x-flac"
+          ? "audio/flac"
+          : rawMime;
+
+    if (!CAPTION_ALLOWED_MIMES.has(rawMime) && !CAPTION_ALLOWED_MIMES.has(mimeType)) {
+      return res.status(400).json({
+        error: `Unsupported file type (${rawMime || "unknown"}). Please drop a standard video or audio file.`,
+      });
+    }
+
+    const client = getGeminiClient();
+    if (!client) {
+      return res.status(503).json({
+        error:
+          "Gemini API key is not configured on the server. Please add your key in Settings > Secrets.",
+      });
+    }
+
+    const offsetSec = Math.max(0, Number(req.body?.offsetSec) || 0);
+    const durationSec = Math.max(0, Number(req.body?.durationSec) || 0);
+    const densityRaw = String(req.body?.density || "standard").toLowerCase();
+    const density = ["standard", "short", "compact"].includes(densityRaw) ? densityRaw : "standard";
+
+    const densityGuide =
+      density === "short"
+        ? "Keep each subtitle short: max 28 characters on 1 single line, split frequently for punchy captions."
+        : density === "compact"
+          ? "Group full natural sentences together: up to 50 characters per line, up to 2 lines per cue."
+          : "Use broadcast standard readability: max 42 characters per line, at most 2 lines per cue (typically 2–5 seconds each).";
+
+    const promptText = [
+      "Transcribe all spoken English audio in this clip into strict SubRip (.srt) subtitle format.",
+      "Rules:",
+      "- Language is English only. Do not translate.",
+      "- Include accurate start and end timestamps starting from 00:00:00,000 for this clip.",
+      "- Use exact SRT timestamp format: HH:MM:SS,mmm --> HH:MM:SS,mmm.",
+      `- ${densityGuide}`,
+      "- Return ONLY valid SRT blocks with no markdown code fences, headers, or extra commentary.",
+      "- If there is no intelligible speech in the clip, reply strictly with: NO_SPEECH",
+    ].join("\n");
+
+    const audioPart = {
+      inlineData: {
+        mimeType,
+        data: file.buffer.toString("base64"),
+      },
+    };
+
+    let lastError: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await client.models.generateContent({
+          model: "gemini-3.5-transcribe",
+          contents: {
+            parts: [audioPart, { text: promptText }],
+          },
+        });
+
+        const rawText = (response.text ?? "").trim();
+        const cues = parseTranscriptToCues(rawText, offsetSec, durationSec, density);
+        return res.json({
+          cues,
+          srt: cuesToSrt(cues),
+          cueCount: cues.length,
+        });
+      } catch (err: any) {
+        lastError = err;
+        const statusCode = Number(err?.status || err?.code || 0);
+        const isTransient = statusCode === 429 || statusCode === 500 || statusCode === 503;
+        if (isTransient && attempt < 2) {
+          await new Promise((r) => setTimeout(r, 900 * Math.pow(2, attempt)));
+          continue;
+        }
+        break;
+      }
+    }
+
+    const statusCode = Number(lastError?.status || 500);
+    const message = String(lastError?.message || "Transcription failed.");
+    if (statusCode === 403 || statusCode === 401 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(message)) {
+      return res.status(403).json({
+        error: "Gemini API key was rejected. Please verify your key in Settings > Secrets.",
+      });
+    }
+    if (statusCode === 429 || /RESOURCE_EXHAUSTED/i.test(message)) {
+      return res.status(429).json({
+        error: "Transcription rate limit reached. Please wait a moment and try again.",
+      });
+    }
+    return res.status(statusCode >= 400 && statusCode < 600 ? statusCode : 500).json({
+      error: `Transcription failed: ${message}`,
+    });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// 4. STATIC SITES & TOOL MOUNTS
 // ─────────────────────────────────────────────────────────────
 
 // Dedicated tool redirects & static serving
@@ -649,6 +1087,8 @@ app.use("/PDF_to_Markdown", express.static(path.join(ROOT_DIR, "PDF_to_Markdown"
 app.use("/PDF_Workshop", express.static(path.join(ROOT_DIR, "PDF_Workshop")));
 app.use("/Image_Forge", express.static(path.join(ROOT_DIR, "Image_Forge")));
 app.use("/Audio_Forge", express.static(path.join(ROOT_DIR, "Audio_Forge")));
+app.use("/Voice_Actor", express.static(path.join(ROOT_DIR, "Voice_Actor")));
+app.use("/Caption_Studio", express.static(path.join(ROOT_DIR, "Caption_Studio")));
 app.use("/Persian_Text_to_Speech", express.static(path.join(ROOT_DIR, "Persian_Text_to_Speech")));
 app.use("/Voice_Forge", express.static(path.join(ROOT_DIR, "Persian_Text_to_Speech")));
 app.use("/File_Forge", express.static(path.join(ROOT_DIR, "File_Forge")));

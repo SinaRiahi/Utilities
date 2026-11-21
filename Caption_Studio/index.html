@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var t = localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <title>Caption Studio — Fast Video &amp; Audio to SRT Subtitles</title>
+    <meta name="description" content="Drop any English video or audio file to quickly generate clean, timestamped SubRip (.srt) subtitles." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f1f3f5;
+            --text: #1a1a2e;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+            --border-light: #e9ecef;
+            --accent: #4c6ef5;
+            --accent-hover: #3b5de7;
+            --accent-light: #edf2ff;
+            --success: #16a34a;
+            --success-light: #ebfbee;
+            --warning: #d97706;
+            --warning-light: #fff4e6;
+            --danger: #dc2626;
+            --danger-light: #fff5f5;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --radius-sm: 5px;
+            --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', Consolas, monospace;
+            --transition: 0.18s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1b1e;
+            --bg-secondary: #25262b;
+            --bg-tertiary: #2c2e33;
+            --text: #e4e6ea;
+            --text-secondary: #c1c4cd;
+            --text-muted: #9095a0;
+            --border: #3a3c42;
+            --border-light: #2e3035;
+            --accent: #6d8af7;
+            --accent-hover: #8aa3ff;
+            --accent-light: #1e2640;
+            --success: #40c057;
+            --success-light: #0d2b13;
+            --warning: #fab005;
+            --warning-light: #3b2e0a;
+            --danger: #ff6b6b;
+            --danger-light: #3b0a0a;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { color-scheme: light; }
+        [data-theme="dark"] { color-scheme: dark; }
+
+        html, body {
+            min-height: 100%;
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ── Top Toolbar (48px) ─────────────────────────────────────────── */
+        .toolbar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .toolbar .brand {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-right: 4px;
+        }
+
+        .toolbar .sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 4px;
+            flex-shrink: 0;
+        }
+
+        .toolbar .spacer { flex: 1; min-width: 12px; }
+
+        .toolbar-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-right: 6px;
+        }
+
+        .toolbar button,
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+
+        .toolbar button:hover:not(:disabled),
+        .btn:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .toolbar button:focus-visible,
+        .btn:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .toolbar button:disabled,
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .toolbar button.accent,
+        .btn.accent {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .toolbar button.accent:hover:not(:disabled),
+        .btn.accent:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn.danger {
+            color: var(--danger);
+        }
+
+        .btn.danger:hover:not(:disabled) {
+            background: var(--danger-light);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 11.5px;
+        }
+
+        /* ── Centered Minimal Studio Workspace ──────────────────────────── */
+        .studio-main {
+            width: 100%;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            flex: 1;
+        }
+
+        .studio-head {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .studio-head h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            text-wrap: balance;
+        }
+
+        .studio-head p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .alert-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--danger);
+            background: var(--danger-light);
+            color: var(--danger);
+            font-size: 12.5px;
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+        }
+
+        /* ── Drop Zone ──────────────────────────────────────────────────── */
+        .drop-zone {
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            padding: 44px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .drop-zone.compact {
+            padding: 20px 18px;
+            flex-direction: row;
+            justify-content: space-between;
+            text-align: left;
+            gap: 14px;
+        }
+
+        .drop-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .drop-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* ── Minimal Settings Bar ───────────────────────────────────────── */
+        .prefs-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .pref-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .pref-group label {
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .studio-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+        }
+
+        .checkbox-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* ── Progress Panel ─────────────────────────────────────────────── */
+        .progress-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .progress-file {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.2s ease;
+        }
+
+        /* ── Batch Queue (Only Shown When 2+ Files Dropped) ─────────────── */
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .queue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .queue-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .queue-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .queue-row:hover {
+            border-color: var(--border);
+            background: var(--bg-tertiary);
+        }
+
+        .queue-row.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .queue-row-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .queue-row-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .queue-row-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .status-ok { color: var(--success); font-weight: 600; }
+        .status-err { color: var(--danger); font-weight: 600; }
+        .status-busy { color: var(--accent); font-weight: 600; }
+
+        /* ── SRT Output Panel ───────────────────────────────────────────── */
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .result-filename {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-stats {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .srt-editor {
+            width: 100%;
+            min-height: 360px;
+            resize: vertical;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.6;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .editor-foot {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        /* ── Toast ──────────────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            z-index: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show { opacity: 1; }
+        [data-theme="dark"] .toast { background: #2c2e33; color: #e4e6ea; border: 1px solid var(--border); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .studio-main { padding: 20px 14px 36px; }
+            .drop-zone.compact { flex-direction: column; text-align: center; }
+            .srt-editor { min-height: 280px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ── Top Toolbar ──────────────────────────────────────────────────── -->
+    <header class="toolbar">
+        <button type="button" onclick="location.href='../'" title="Back to Utilities Dashboard">Home</button>
+        <span class="sep"></span>
+        <span class="brand">Caption Studio</span>
+        <span class="sep"></span>
+        <button type="button" id="themeBtn" onclick="toggleTheme()">Theme</button>
+        <button type="button" onclick="openFilePicker()">New File</button>
+        <span class="spacer"></span>
+        <span class="toolbar-meta mono" id="toolbarMeta">English · SubRip (.srt)</span>
+        <button type="button" class="accent" id="toolbarDownloadBtn" onclick="downloadActiveSrt()" disabled>Download .SRT</button>
+    </header>
+
+    <input type="file" id="mediaInput" class="hidden" accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple />
+
+    <!-- ── Main Centered Studio ─────────────────────────────────────────── -->
+    <main class="studio-main">
+        <div class="studio-head">
+            <h1>Video &amp; Audio to SRT</h1>
+            <p>Drop an English video or audio file to extract clean, timestamped SubRip subtitles ready to download.</p>
+        </div>
+
+        <div class="alert-banner hidden" id="errorBanner" role="alert">
+            <span id="errorText"></span>
+            <button type="button" class="btn btn-sm" onclick="hideError()">Dismiss</button>
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone" onclick="openFilePicker()">
+            <div>
+                <div class="drop-title" id="dropTitle">Drop a video or audio file here</div>
+                <div class="drop-sub">MP4 · MOV · WebM · MKV · MP3 · WAV · M4A · OGG · FLAC · English speech</div>
+            </div>
+            <button type="button" class="btn accent" onclick="event.stopPropagation(); openFilePicker()">Select File</button>
+        </div>
+
+        <!-- Minimal Preferences Row -->
+        <div class="prefs-bar">
+            <div class="pref-group">
+                <label for="densitySelect">Line Style</label>
+                <select id="densitySelect" class="studio-select" onchange="savePrefs()">
+                    <option value="standard">Standard (42 chars · 2 lines)</option>
+                    <option value="short">Short (28 chars · 1 line)</option>
+                    <option value="compact">Compact (Longer blocks)</option>
+                </select>
+            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="autoDownloadCheck" onchange="savePrefs()" />
+                <span>Auto-download .srt when finished</span>
+            </label>
+        </div>
+
+        <!-- Active Processing Progress Card -->
+        <section class="panel hidden" id="progressPanel">
+            <div class="progress-head">
+                <span class="progress-file" id="progressFileName">Processing…</span>
+                <button type="button" class="btn btn-sm danger" onclick="cancelActiveJob()">Cancel</button>
+            </div>
+            <div class="progress-meta">
+                <span id="progressStageLabel">Extracting audio track…</span>
+                <span class="mono" id="progressPctLabel">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <!-- Batch Queue Panel (Visible Only When 2+ Files Are Loaded) -->
+        <section class="panel hidden" id="queuePanel">
+            <div class="queue-header">
+                <span class="queue-title" id="queueTitle">Files</span>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm" id="downloadAllBtn" onclick="downloadAllDone()" disabled>Download All</button>
+                    <button type="button" class="btn btn-sm" onclick="clearAllJobs()">Clear</button>
+                </div>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+        </section>
+
+        <!-- SRT Result & Quick-Edit Panel -->
+        <section class="panel hidden" id="resultPanel">
+            <div class="result-header">
+                <div class="result-info">
+                    <div class="result-filename" id="resultFileName">subtitles.srt</div>
+                    <div class="result-stats mono" id="resultStats">0 cues · English</div>
+                </div>
+                <div class="result-actions">
+                    <button type="button" class="btn" onclick="copyActiveSrt()">Copy SRT</button>
+                    <button type="button" class="btn accent" onclick="downloadActiveSrt()">Download .SRT</button>
+                    <button type="button" class="btn" onclick="resetToNewFile()">Clear</button>
+                </div>
+            </div>
+            <textarea
+                id="srtEditor"
+                class="srt-editor"
+                spellcheck="false"
+                aria-label="Generated SRT subtitle output"
+                oninput="onSrtEdit()"
+            ></textarea>
+            <div class="editor-foot">
+                <span>You can edit any text or timestamp directly above before downloading.</span>
+                <span class="mono" id="editorValidation">Valid SRT format</span>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const PREFS_KEY = 'captionstudio-prefs';
+            const TARGET_SAMPLE_RATE = 16000;
+            const CHUNK_DURATION_SEC = 240; // 4 minutes per 16kHz mono WAV chunk (~7.6 MB)
+            const MAX_DIRECT_FALLBACK_BYTES = 24 * 1024 * 1024;
+
+            const state = {
+                theme: localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light',
+                density: 'standard',
+                autoDownload: false,
+                jobs: [],
+                activeJobId: null,
+                isRunning: false,
+                abortController: null
+            };
+
+            let toastTimer = null;
+
+            // ── Theme Sync ───────────────────────────────────────────────────
+            function applyTheme(theme) {
+                state.theme = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                localStorage.setItem('utils-theme', state.theme);
+                localStorage.setItem('theme', state.theme);
+                document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+
+            function toggleTheme() {
+                applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'utils-theme' || e.key === 'theme') {
+                    applyTheme(e.newValue || 'light');
+                }
+            });
+
+            // ── Preferences ──────────────────────────────────────────────────
+            function loadPrefs() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+                    if (saved) {
+                        if (['standard', 'short', 'compact'].includes(saved.density)) {
+                            state.density = saved.density;
+                        }
+                        state.autoDownload = !!saved.autoDownload;
+                    }
+                } catch (_) {}
+                document.getElementById('densitySelect').value = state.density;
+                document.getElementById('autoDownloadCheck').checked = state.autoDownload;
+            }
+
+            function savePrefs() {
+                state.density = document.getElementById('densitySelect').value;
+                state.autoDownload = document.getElementById('autoDownloadCheck').checked;
+                try {
+                    localStorage.setItem(PREFS_KEY, JSON.stringify({
+                        density: state.density,
+                        autoDownload: state.autoDownload
+                    }));
+                } catch (_) {}
+            }
+
+            // ── UI Helpers ───────────────────────────────────────────────────
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+            }
+
+            function showError(msg) {
+                document.getElementById('errorText').textContent = msg;
+                document.getElementById('errorBanner').classList.remove('hidden');
+            }
+
+            function hideError() {
+                document.getElementById('errorBanner').classList.add('hidden');
+            }
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(1) + ' MB';
+            }
+
+            function formatDuration(sec) {
+                if (!sec || !Number.isFinite(sec)) return '';
+                const total = Math.round(sec);
+                const m = Math.floor(total / 60);
+                const s = total % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function formatSrtTimestamp(sec) {
+                const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+                const totalMs = Math.round(safe * 1000);
+                const h = Math.floor(totalMs / 3600000);
+                const m = Math.floor((totalMs % 3600000) / 60000);
+                const s = Math.floor((totalMs % 60000) / 1000);
+                const ms = totalMs % 1000;
+                return (
+                    String(h).padStart(2, '0') + ':' +
+                    String(m).padStart(2, '0') + ':' +
+                    String(s).padStart(2, '0') + ',' +
+                    String(ms).padStart(3, '0')
+                );
+            }
+
+            function getActiveJob() {
+                return state.jobs.find((j) => j.id === state.activeJobId) || null;
+            }
+
+            function openFilePicker() {
+                document.getElementById('mediaInput').click();
+            }
+
+            // ── Client-Side Audio Extraction (16 kHz Mono 16-bit PCM WAV) ────
+            function encodePcmWav(samples, sampleRate) {
+                const numFrames = samples.length;
+                const dataBytes = numFrames * 2;
+                const buffer = new ArrayBuffer(44 + dataBytes);
+                const view = new DataView(buffer);
+
+                function writeStr(off, str) {
+                    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+                }
+
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + dataBytes, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true); // PCM
+                view.setUint16(22, 1, true); // Mono
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeStr(36, 'data');
+                view.setUint32(40, dataBytes, true);
+
+                let offset = 44;
+                for (let i = 0; i < numFrames; i++) {
+                    const s = Math.max(-1, Math.min(1, samples[i]));
+                    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                    offset += 2;
+                }
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+
+            async function extractAudioChunks(file, onStage) {
+                const arrayBuffer = await file.arrayBuffer();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+                const tempCtx = new AudioCtx();
+                let decoded;
+                try {
+                    decoded = await tempCtx.decodeAudioData(arrayBuffer.slice(0));
+                } finally {
+                    try { await tempCtx.close(); } catch (_) {}
+                }
+
+                const durationSec = decoded.duration;
+                if (onStage) onStage(`Downsampling to 16 kHz mono (${formatDuration(durationSec)})…`, 18);
+
+                const totalOutSamples = Math.max(1, Math.ceil(durationSec * TARGET_SAMPLE_RATE));
+                const offline = new OfflineCtx(1, totalOutSamples, TARGET_SAMPLE_RATE);
+                const src = offline.createBufferSource();
+                src.buffer = decoded;
+                src.connect(offline.destination);
+                src.start(0);
+                const rendered = await offline.startRendering();
+                const pcm = rendered.getChannelData(0);
+
+                const samplesPerChunk = CHUNK_DURATION_SEC * TARGET_SAMPLE_RATE;
+                const chunks = [];
+                for (let startIdx = 0; startIdx < pcm.length; startIdx += samplesPerChunk) {
+                    const endIdx = Math.min(pcm.length, startIdx + samplesPerChunk);
+                    const slice = pcm.subarray(startIdx, endIdx);
+                    const offsetSec = startIdx / TARGET_SAMPLE_RATE;
+                    const chunkDur = slice.length / TARGET_SAMPLE_RATE;
+                    const wavBlob = encodePcmWav(slice, TARGET_SAMPLE_RATE);
+                    chunks.push({
+                        blob: wavBlob,
+                        fileName: `chunk_${chunks.length + 1}.wav`,
+                        offsetSec,
+                        durationSec: chunkDur
+                    });
+                }
+
+                return { durationSec, chunks };
+            }
+
+            // ── File Intake & Job Processing ─────────────────────────────────
+            document.getElementById('mediaInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = '';
+                if (files.length) enqueueFiles(files);
+            });
+
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                const files = Array.from(e.dataTransfer.files || []);
+                if (files.length) enqueueFiles(files);
+            });
+
+            function enqueueFiles(files) {
+                hideError();
+                const validFiles = files.filter((f) => {
+                    const extOk = /\.(mp4|mov|webm|mkv|m4v|mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name);
+                    const mimeOk = /^(audio|video)\//i.test(f.type || '');
+                    return extOk || mimeOk;
+                });
+
+                if (validFiles.length === 0) {
+                    showError('Please drop a video or audio file (MP4, MOV, WebM, MKV, MP3, WAV, M4A, OGG, or FLAC).');
+                    return;
+                }
+
+                // If dropping a single new file when not busy and only 1 previous file existed, replace cleanly for ultra-minimal UX
+                if (!state.isRunning && validFiles.length === 1 && state.jobs.length <= 1) {
+                    state.jobs = [];
+                }
+
+                let firstNewId = null;
+                for (const file of validFiles) {
+                    const baseName = file.name.replace(/\.[^.]+$/, '') || 'subtitles';
+                    const job = {
+                        id: 'cap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        file,
+                        fileName: file.name,
+                        srtFileName: baseName + '.srt',
+                        fileSize: file.size,
+                        durationSec: 0,
+                        status: 'queued',
+                        progressPct: 0,
+                        stageLabel: 'Queued…',
+                        cues: [],
+                        srtText: '',
+                        errorMessage: ''
+                    };
+                    if (!firstNewId) firstNewId = job.id;
+                    state.jobs.push(job);
+                }
+
+                if (!state.activeJobId || !state.isRunning) {
+                    state.activeJobId = firstNewId;
+                }
+
+                renderUI();
+                processQueue();
+            }
+
+            async function processQueue() {
+                if (state.isRunning) return;
+                state.isRunning = true;
+
+                while (true) {
+                    const nextJob = state.jobs.find((j) => j.status === 'queued');
+                    if (!nextJob) break;
+                    state.activeJobId = nextJob.id;
+                    await runSingleJob(nextJob);
+                }
+
+                state.isRunning = false;
+                state.abortController = null;
+                renderUI();
+            }
+
+            async function runSingleJob(job) {
+                const controller = new AbortController();
+                state.abortController = controller;
+
+                job.status = 'extracting';
+                job.progressPct = 8;
+                job.stageLabel = 'Extracting audio track in browser…';
+                renderUI();
+
+                let chunks = [];
+                let totalDuration = 0;
+
+                try {
+                    const extracted = await extractAudioChunks(job.file, (label, pct) => {
+                        job.stageLabel = label;
+                        job.progressPct = pct;
+                        renderUI();
+                    });
+                    chunks = extracted.chunks;
+                    totalDuration = extracted.durationSec;
+                    job.durationSec = totalDuration;
+                } catch (extractErr) {
+                    // Fallback: send original file directly if small enough
+                    if (job.file.size <= MAX_DIRECT_FALLBACK_BYTES) {
+                        chunks = [{
+                            blob: job.file,
+                            fileName: job.fileName,
+                            offsetSec: 0,
+                            durationSec: 0
+                        }];
+                    } else {
+                        job.status = 'error';
+                        job.errorMessage = 'Could not decode this video container in your browser and the file exceeds 24 MB. Try MP4, WebM, MP3, or WAV.';
+                        showError(job.errorMessage);
+                        renderUI();
+                        return;
+                    }
+                }
+
+                if (controller.signal.aborted) return;
+
+                job.status = 'transcribing';
+                const allCues = [];
+
+                try {
+                    for (let i = 0; i < chunks.length; i++) {
+                        if (controller.signal.aborted) return;
+                        const ch = chunks[i];
+                        const chunkNote = chunks.length > 1 ? ` (Chunk ${i + 1} of ${chunks.length})` : '';
+                        job.stageLabel = `Transcribing English speech${chunkNote}…`;
+                        job.progressPct = 24 + Math.round((i / chunks.length) * 68);
+                        renderUI();
+
+                        const form = new FormData();
+                        form.append('media', ch.blob, ch.fileName);
+                        form.append('offsetSec', String(ch.offsetSec));
+                        form.append('durationSec', String(ch.durationSec));
+                        form.append('density', state.density);
+
+                        const res = await fetch('/api/captions/transcribe', {
+                            method: 'POST',
+                            body: form,
+                            signal: controller.signal
+                        });
+
+                        let data = null;
+                        try {
+                            data = await res.json();
+                        } catch (_) {}
+
+                        if (!res.ok) {
+                            throw new Error((data && data.error) || `Server returned HTTP ${res.status}`);
+                        }
+
+                        if (data && Array.isArray(data.cues)) {
+                            for (const cue of data.cues) {
+                                allCues.push(cue);
+                            }
+                        }
+                    }
+
+                    job.stageLabel = 'Formatting SubRip (.srt)…';
+                    job.progressPct = 96;
+                    renderUI();
+
+                    // Re-index stitched cues cleanly across all chunks
+                    const stitched = allCues.map((c, idx) => ({
+                        index: idx + 1,
+                        startSec: c.startSec,
+                        endSec: c.endSec,
+                        text: c.text
+                    }));
+
+                    job.cues = stitched;
+                    job.srtText = stitched
+                        .map((c) => `${c.index}\n${formatSrtTimestamp(c.startSec)} --> ${formatSrtTimestamp(c.endSec)}\n${c.text}`)
+                        .join('\n\n');
+                    job.status = 'done';
+                    job.progressPct = 100;
+                    job.stageLabel = 'Complete';
+
+                    if (stitched.length === 0) {
+                        showToast('No spoken English detected in ' + job.fileName);
+                    } else {
+                        showToast(`Generated ${stitched.length} subtitle cues`);
+                        if (state.autoDownload) {
+                            triggerSrtDownload(job.srtText, job.srtFileName);
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        job.status = 'cancelled';
+                        job.stageLabel = 'Cancelled';
+                    } else {
+                        job.status = 'error';
+                        job.errorMessage = err.message || 'Transcription failed.';
+                        showError(job.errorMessage);
+                    }
+                }
+
+                renderUI();
+            }
+
+            function cancelActiveJob() {
+                if (state.abortController) {
+                    state.abortController.abort();
+                }
+                // Remove queued & active cancelled items
+                state.jobs = state.jobs.filter((j) => j.status === 'done');
+                state.activeJobId = state.jobs.length ? state.jobs[state.jobs.length - 1].id : null;
+                state.isRunning = false;
+                showToast('Transcription cancelled');
+                renderUI();
+            }
+
+            // ── UI Rendering (Safe Text Bindings Only) ───────────────────────
+            function renderUI() {
+                const active = getActiveJob();
+                const hasJobs = state.jobs.length > 0;
+                const isBusy = active && (active.status === 'extracting' || active.status === 'transcribing' || active.status === 'queued');
+                const isDone = active && active.status === 'done';
+
+                // Compact drop zone once a file is loaded
+                dropZone.classList.toggle('compact', hasJobs);
+                document.getElementById('dropTitle').textContent = hasJobs
+                    ? 'Drop another video or audio file'
+                    : 'Drop a video or audio file here';
+
+                // Progress panel
+                const progressPanel = document.getElementById('progressPanel');
+                progressPanel.classList.toggle('hidden', !isBusy);
+                if (isBusy) {
+                    document.getElementById('progressFileName').textContent =
+                        `${active.fileName} · ${formatBytes(active.fileSize)}`;
+                    document.getElementById('progressStageLabel').textContent = active.stageLabel;
+                    document.getElementById('progressPctLabel').textContent = `${active.progressPct}%`;
+                    document.getElementById('progressFill').style.width = `${active.progressPct}%`;
+                }
+
+                // Result panel
+                const resultPanel = document.getElementById('resultPanel');
+                resultPanel.classList.toggle('hidden', !isDone);
+                document.getElementById('toolbarDownloadBtn').disabled = !isDone;
+
+                if (isDone) {
+                    document.getElementById('resultFileName').textContent = active.srtFileName;
+                    const editor = document.getElementById('srtEditor');
+                    if (editor.dataset.jobId !== active.id || editor.value !== active.srtText) {
+                        editor.dataset.jobId = active.id;
+                        editor.value = active.srtText;
+                    }
+                    updateResultStats(active);
+                } else {
+                    document.getElementById('toolbarMeta').textContent = isBusy
+                        ? active.stageLabel
+                        : 'English · SubRip (.srt)';
+                }
+
+                // Batch Queue (only visible when 2+ files are present)
+                const queuePanel = document.getElementById('queuePanel');
+                queuePanel.classList.toggle('hidden', state.jobs.length < 2);
+                if (state.jobs.length >= 2) {
+                    renderBatchQueue();
+                }
+            }
+
+            function renderBatchQueue() {
+                const doneCount = state.jobs.filter((j) => j.status === 'done').length;
+                document.getElementById('queueTitle').textContent = `Batch Queue (${doneCount}/${state.jobs.length} done)`;
+                document.getElementById('downloadAllBtn').disabled = doneCount === 0;
+
+                const list = document.getElementById('queueList');
+                list.textContent = '';
+
+                for (const job of state.jobs) {
+                    const row = document.createElement('div');
+                    row.className = 'queue-row' + (job.id === state.activeJobId ? ' active' : '');
+                    row.addEventListener('click', () => {
+                        state.activeJobId = job.id;
+                        renderUI();
+                    });
+
+                    const main = document.createElement('div');
+                    main.className = 'queue-row-main';
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'queue-row-name';
+                    nameEl.textContent = job.fileName;
+
+                    const metaEl = document.createElement('div');
+                    metaEl.className = 'queue-row-meta mono';
+                    const durPart = job.durationSec ? ` · ${formatDuration(job.durationSec)}` : '';
+                    metaEl.textContent = `${formatBytes(job.fileSize)}${durPart}`;
+
+                    main.appendChild(nameEl);
+                    main.appendChild(metaEl);
+
+                    const right = document.createElement('div');
+                    right.style.display = 'flex';
+                    right.style.alignItems = 'center';
+                    right.style.gap = '8px';
+
+                    const statusEl = document.createElement('span');
+                    statusEl.style.fontSize = '11.5px';
+                    if (job.status === 'done') {
+                        statusEl.className = 'status-ok mono';
+                        statusEl.textContent = `${job.cues.length} cues`;
+                        const dlBtn = document.createElement('button');
+                        dlBtn.type = 'button';
+                        dlBtn.className = 'btn btn-sm';
+                        dlBtn.textContent = 'Download';
+                        dlBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            triggerSrtDownload(job.srtText, job.srtFileName);
+                        });
+                        right.appendChild(statusEl);
+                        right.appendChild(dlBtn);
+                    } else if (job.status === 'error') {
+                        statusEl.className = 'status-err';
+                        statusEl.textContent = 'Failed';
+                        right.appendChild(statusEl);
+                    } else if (job.status === 'queued') {
+                        statusEl.className = 'mono';
+                        statusEl.style.color = 'var(--text-muted)';
+                        statusEl.textContent = 'Queued';
+                        right.appendChild(statusEl);
+                    } else {
+                        statusEl.className = 'status-busy mono';
+                        statusEl.textContent = `${job.progressPct}%`;
+                        right.appendChild(statusEl);
+                    }
+
+                    row.appendChild(main);
+                    row.appendChild(right);
+                    list.appendChild(row);
+                }
+            }
+
+            function countSrtBlocks(text) {
+                const arrowMatches = text.match(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g);
+                return arrowMatches ? arrowMatches.length : 0;
+            }
+
+            function updateResultStats(job) {
+                const cueCount = countSrtBlocks(job.srtText);
+                const durPart = job.durationSec ? ` · ${formatDuration(job.durationSec)}` : '';
+                const statsStr = `${cueCount} cue${cueCount === 1 ? '' : 's'}${durPart} · English`;
+                document.getElementById('resultStats').textContent = statsStr;
+                document.getElementById('toolbarMeta').textContent = `${job.srtFileName} · ${cueCount} cues`;
+
+                const valEl = document.getElementById('editorValidation');
+                if (!job.srtText.trim()) {
+                    valEl.textContent = 'Empty subtitle file';
+                } else if (cueCount > 0) {
+                    valEl.textContent = `Valid SRT · ${cueCount} timestamped block${cueCount === 1 ? '' : 's'}`;
+                } else {
+                    valEl.textContent = 'Check SRT timestamp format (HH:MM:SS,mmm --> HH:MM:SS,mmm)';
+                }
+            }
+
+            function onSrtEdit() {
+                const job = getActiveJob();
+                if (!job) return;
+                job.srtText = document.getElementById('srtEditor').value;
+                updateResultStats(job);
+            }
+
+            // ── Copy & Download Actions ──────────────────────────────────────
+            async function copyActiveSrt() {
+                const job = getActiveJob();
+                if (!job || !job.srtText) {
+                    showToast('Nothing to copy');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(job.srtText);
+                    showToast('Copied SRT to clipboard');
+                } catch (_) {
+                    const ta = document.getElementById('srtEditor');
+                    ta.focus();
+                    ta.select();
+                    document.execCommand('copy');
+                    showToast('Copied SRT to clipboard');
+                }
+            }
+
+            function downloadActiveSrt() {
+                const job = getActiveJob();
+                if (!job || job.status !== 'done') return;
+                triggerSrtDownload(job.srtText, job.srtFileName);
+            }
+
+            function downloadAllDone() {
+                const doneJobs = state.jobs.filter((j) => j.status === 'done' && j.srtText);
+                doneJobs.forEach((job, idx) => {
+                    setTimeout(() => triggerSrtDownload(job.srtText, job.srtFileName), idx * 180);
+                });
+                if (doneJobs.length) {
+                    showToast(`Downloading ${doneJobs.length} .srt file(s)`);
+                }
+            }
+
+            function triggerSrtDownload(content, filename) {
+                const safeName = filename.replace(/[^a-zA-Z0-9._\- ()]+/g, '_');
+                const blob = new Blob([content], { type: 'application/x-subrip;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = safeName.endsWith('.srt') ? safeName : safeName + '.srt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Downloaded ${a.download}`);
+            }
+
+            function resetToNewFile() {
+                if (state.isRunning) cancelActiveJob();
+                state.jobs = [];
+                state.activeJobId = null;
+                hideError();
+                renderUI();
+            }
+
+            function clearAllJobs() {
+                resetToNewFile();
+            }
+
+            // Expose handlers
+            window.toggleTheme = toggleTheme;
+            window.openFilePicker = openFilePicker;
+            window.savePrefs = savePrefs;
+            window.hideError = hideError;
+            window.cancelActiveJob = cancelActiveJob;
+            window.copyActiveSrt = copyActiveSrt;
+            window.downloadActiveSrt = downloadActiveSrt;
+            window.downloadAllDone = downloadAllDone;
+            window.resetToNewFile = resetToNewFile;
+            window.clearAllJobs = clearAllJobs;
+            window.onSrtEdit = onSrtEdit;
+
+            // Init
+            applyTheme(state.theme);
+            loadPrefs();
+            renderUI();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var t = localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <title>Voice Actor — Mathematical Voice Transformation &amp; Clarity Studio</title>
+    <meta name="description" content="Record in the studio or upload audio to clarify your natural voice without changing your tune, or use mathematical DSP to transform your voice across character presets." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f1f3f5;
+            --text: #1a1a2e;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+            --border-light: #e9ecef;
+            --accent: #4c6ef5;
+            --accent-hover: #3b5de7;
+            --accent-light: #edf2ff;
+            --success: #16a34a;
+            --success-light: #ebfbee;
+            --warning: #d97706;
+            --warning-light: #fff4e6;
+            --danger: #dc2626;
+            --danger-light: #fff5f5;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --radius-sm: 5px;
+            --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', Consolas, monospace;
+            --transition: 0.18s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1b1e;
+            --bg-secondary: #25262b;
+            --bg-tertiary: #2c2e33;
+            --text: #e4e6ea;
+            --text-secondary: #c1c4cd;
+            --text-muted: #9095a0;
+            --border: #3a3c42;
+            --border-light: #2e3035;
+            --accent: #6d8af7;
+            --accent-hover: #8aa3ff;
+            --accent-light: #1e2640;
+            --success: #40c057;
+            --success-light: #0d2b13;
+            --warning: #fab005;
+            --warning-light: #3b2e0a;
+            --danger: #ff6b6b;
+            --danger-light: #3b0a0a;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { color-scheme: light; }
+        [data-theme="dark"] { color-scheme: dark; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ── Top Toolbar (48px) ─────────────────────────────────────────── */
+        .toolbar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .toolbar .brand {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-right: 4px;
+        }
+
+        .toolbar .sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 4px;
+            flex-shrink: 0;
+        }
+
+        .toolbar button,
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+
+        .toolbar button:hover:not(:disabled),
+        .btn:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .toolbar button:focus-visible,
+        .btn:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .toolbar button:disabled,
+        .btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .toolbar button.accent,
+        .btn.accent {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .toolbar button.accent:hover:not(:disabled),
+        .btn.accent:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn.danger {
+            color: var(--danger);
+            border-color: var(--border);
+        }
+
+        .btn.danger:hover:not(:disabled) {
+            background: var(--danger-light);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn.recording {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn.recording:hover:not(:disabled) {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 11.5px;
+        }
+
+        .toolbar .spacer { flex: 1; min-width: 12px; }
+
+        .toolbar-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-right: 6px;
+        }
+
+        /* ── Main Studio Split ──────────────────────────────────────────── */
+        .studio-layout {
+            display: flex;
+            height: calc(100% - 48px);
+            overflow: hidden;
+        }
+
+        /* Left Control Rack */
+        .control-rack {
+            width: 380px;
+            min-width: 320px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rack-block {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .rack-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .rack-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .rack-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Clear Voice Dedicated Button */
+        .preset-clarity-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition);
+            font-family: var(--font-sans);
+            color: var(--text);
+        }
+
+        .preset-clarity-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .preset-clarity-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .preset-clarity-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .preset-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preset-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preset-clarity-btn.active .preset-name,
+        .preset-card.active .preset-name {
+            color: var(--accent);
+        }
+
+        .preset-tag-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--success);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* 6 Character Preset Grid */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .preset-card {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px 11px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-sans);
+            color: var(--text);
+            transition: all var(--transition);
+        }
+
+        .preset-card:hover {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .preset-card.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .preset-desc-box {
+            margin-top: 10px;
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
+
+        .modified-row {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--warning);
+        }
+
+        .text-action-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            padding: 2px 4px;
+            text-decoration: underline;
+        }
+
+        .text-action-btn:hover {
+            color: var(--accent-hover);
+        }
+
+        /* Custom Presets Bar */
+        .custom-preset-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .custom-preset-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .studio-select,
+        .studio-input {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+            transition: border-color var(--transition);
+        }
+
+        .studio-select:focus,
+        .studio-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Collapsible DSP Racks */
+        details.dsp-section {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        details.dsp-section summary {
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        details.dsp-section summary::-webkit-details-marker { display: none; }
+
+        details.dsp-section summary::after {
+            content: '▾';
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: transform var(--transition);
+        }
+
+        details.dsp-section[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        .dsp-body {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .slider-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .slider-header label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .slider-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 11.5px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 5px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .tune-status-note {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            line-height: 1.4;
+        }
+
+        .tune-status-note.locked {
+            color: var(--success);
+            border-color: var(--border);
+            background: var(--success-light);
+        }
+
+        .render-footer {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--bg-secondary);
+            margin-top: auto;
+        }
+
+        /* ── Right Stage Canvas ─────────────────────────────────────────── */
+        .stage-canvas {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: var(--bg);
+        }
+
+        .alert-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--danger);
+            background: var(--danger-light);
+            color: var(--danger);
+            font-size: 12.5px;
+        }
+
+        .alert-banner.hidden { display: none; }
+
+        /* Capture & Upload Deck */
+        .input-deck {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .panel-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Recorder Panel */
+        .rec-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rec-timer {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            min-width: 72px;
+        }
+
+        .rec-timer.active {
+            color: var(--danger);
+        }
+
+        .mic-meter-canvas {
+            width: 100%;
+            height: 46px;
+            display: block;
+            background: var(--bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+        }
+
+        /* Upload Drop Zone */
+        .drop-zone {
+            height: 100%;
+            min-height: 122px;
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .drop-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .drop-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .drop-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Segmented A/B Control */
+        .segmented {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            gap: 2px;
+        }
+
+        .segmented button {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            font-family: var(--font-sans);
+            padding: 5px 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+
+        .segmented button.active {
+            background: var(--bg);
+            color: var(--text);
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        /* Waveform Stage */
+        .waveform-wrap {
+            position: relative;
+            width: 100%;
+            height: 148px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .waveform-empty {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .waveform-empty-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .waveform-empty-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .processing-bar-wrap {
+            margin-top: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .processing-bar-wrap.visible {
+            display: flex;
+        }
+
+        .processing-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.12s ease;
+        }
+
+        /* Transport Bar */
+        .transport-bar {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .timecode {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin: 0 4px;
+        }
+
+        .volume-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .volume-wrap input[type="range"] {
+            width: 78px;
+        }
+
+        .export-group {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .export-group select {
+            width: auto;
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+
+        /* Spectral & Formant Visualizer */
+        .spectrum-canvas {
+            width: 100%;
+            height: 132px;
+            display: block;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .legend-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .legend-line {
+            display: inline-block;
+            width: 16px;
+            height: 2px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        .legend-line.orig {
+            border-top: 2px dashed var(--text-muted);
+        }
+
+        .legend-line.proc {
+            background: var(--accent);
+        }
+
+        .metrics-strip {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .metric-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .metric-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Session Takes Table */
+        .takes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .take-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .take-row:hover {
+            border-color: var(--border);
+            background: var(--bg-tertiary);
+        }
+
+        .take-row.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .take-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .take-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .take-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .take-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .empty-takes {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 10px 0 2px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.52);
+            z-index: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.hidden { display: none; }
+
+        .modal-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .modal-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .modal-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            z-index: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show { opacity: 1; }
+        [data-theme="dark"] .toast { background: #2c2e33; color: #e4e6ea; border: 1px solid var(--border); }
+
+        .hidden { display: none !important; }
+
+        /* Responsive */
+        @media (max-width: 1060px) {
+            .input-deck { grid-template-columns: 1fr; }
+            .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 820px) {
+            html, body { overflow: auto; }
+            .studio-layout {
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+            }
+            .control-rack {
+                width: 100%;
+                min-width: 0;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                overflow-y: visible;
+            }
+            .stage-canvas {
+                overflow-y: visible;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ── Top Toolbar ──────────────────────────────────────────────────── -->
+    <header class="toolbar">
+        <button type="button" onclick="location.href='../'" title="Back to Utilities Dashboard">Home</button>
+        <span class="sep"></span>
+        <span class="brand">Voice Actor</span>
+        <span class="sep"></span>
+        <button type="button" id="themeBtn" onclick="toggleTheme()" title="Toggle Light or Dark Theme">Theme</button>
+        <button type="button" id="toolbarRecBtn" onclick="toggleRecording()">Record</button>
+        <button type="button" onclick="triggerFileUpload()">Upload</button>
+        <button type="button" onclick="loadCalibrationSample()">Test Voice</button>
+        <span class="spacer"></span>
+        <span class="toolbar-meta mono" id="toolbarMeta">No audio loaded</span>
+        <button type="button" class="accent" id="toolbarExportBtn" onclick="exportActiveAudio()" disabled>Export WAV</button>
+    </header>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="audioFileInput" class="hidden" accept="audio/*,.wav,.mp3,.ogg,.webm,.m4a,.flac" multiple />
+    <input type="file" id="presetImportInput" class="hidden" accept=".json,application/json" />
+
+    <!-- ── Main Two-Column Studio ───────────────────────────────────────── -->
+    <div class="studio-layout">
+        <!-- Left Control Rack -->
+        <aside class="control-rack">
+            <!-- Studio Utility: Clear My Voice -->
+            <div class="rack-block">
+                <div class="rack-title-row">
+                    <span class="rack-title">Studio Clarity</span>
+                    <span class="rack-subtitle">Original tune preserved</span>
+                </div>
+                <button type="button" class="preset-clarity-btn" id="clearVoicePresetBtn" onclick="selectPreset('clear_voice')">
+                    <span class="preset-clarity-main">
+                        <span class="preset-name">Clear My Voice</span>
+                        <span class="preset-sub">Removes hiss, hum &amp; mud · Zero pitch change</span>
+                    </span>
+                    <span class="preset-tag-text">Keep Tune</span>
+                </button>
+            </div>
+
+            <!-- 6 Character Voice Presets -->
+            <div class="rack-block">
+                <div class="rack-title-row">
+                    <span class="rack-title">Character Voice Presets</span>
+                    <span class="rack-subtitle">6 basic personas</span>
+                </div>
+                <div class="preset-grid" id="characterPresetGrid"></div>
+                <p class="preset-desc-box" id="activePresetDesc"></p>
+                <div class="modified-row hidden" id="modifiedBanner">
+                    <span id="modifiedLabel">Modified parameters</span>
+                    <button type="button" class="text-action-btn" onclick="revertToActivePreset()">Revert</button>
+                </div>
+            </div>
+
+            <!-- Custom Presets Manager -->
+            <div class="rack-block">
+                <div class="rack-title-row">
+                    <span class="rack-title">Custom Presets</span>
+                    <span class="rack-subtitle mono" id="customCountLabel">0 saved</span>
+                </div>
+                <div class="custom-preset-controls">
+                    <select id="customPresetSelect" class="studio-select" onchange="onCustomPresetSelect()">
+                        <option value="">Select a saved custom preset…</option>
+                    </select>
+                    <div class="custom-preset-row">
+                        <button type="button" class="btn btn-sm accent" onclick="openSavePresetModal()">Save Custom</button>
+                        <button type="button" class="btn btn-sm" id="updateCustomBtn" onclick="updateSelectedCustomPreset()" disabled>Update</button>
+                        <button type="button" class="btn btn-sm danger" id="deleteCustomBtn" onclick="deleteSelectedCustomPreset()" disabled>Delete</button>
+                        <button type="button" class="btn btn-sm" onclick="exportCustomPresets()">Export JSON</button>
+                        <button type="button" class="btn btn-sm" onclick="document.getElementById('presetImportInput').click()">Import</button>
+                        <button type="button" class="btn btn-sm" onclick="resetToNeutral()">Reset Raw</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DSP Rack 1: Tune-Preserving Voice Cleanup -->
+            <details class="dsp-section" open>
+                <summary>Voice Cleanup (Tune-Safe)</summary>
+                <div class="dsp-body">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="p_cleanupEnabled" onchange="onParamChange()" />
+                        <span>Enable Voice Cleanup Stage</span>
+                    </label>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_noiseReduction">Spectral Noise Reduction</label>
+                            <span class="slider-val" id="v_noiseReduction">48%</span>
+                        </div>
+                        <input type="range" id="p_noiseReduction" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_highPassHz">Rumble Cut (High-Pass)</label>
+                            <span class="slider-val" id="v_highPassHz">85 Hz</span>
+                        </div>
+                        <input type="range" id="p_highPassHz" min="40" max="200" step="5" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_deMudClarity">Clarity &amp; De-Mud Sculpt</label>
+                            <span class="slider-val" id="v_deMudClarity">44%</span>
+                        </div>
+                        <input type="range" id="p_deMudClarity" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_deEssAmount">Dynamic De-Esser</label>
+                            <span class="slider-val" id="v_deEssAmount">36%</span>
+                        </div>
+                        <input type="range" id="p_deEssAmount" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_levelerAmount">Gentle Vocal Leveler</label>
+                            <span class="slider-val" id="v_levelerAmount">46%</span>
+                        </div>
+                        <input type="range" id="p_levelerAmount" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                </div>
+            </details>
+
+            <!-- DSP Rack 2: Pitch & Vocal Tract Mathematics -->
+            <details class="dsp-section" open>
+                <summary>Pitch &amp; Vocal Tract Math</summary>
+                <div class="dsp-body">
+                    <div class="tune-status-note locked" id="tuneStatusNote">
+                        Tune Locked — Pitch, formant, and tempo stages are bypassed so your melody stays unchanged.
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_pitchSemitones">Pitch Shift (F0)</label>
+                            <span class="slider-val" id="v_pitchSemitones">0.0 st</span>
+                        </div>
+                        <input type="range" id="p_pitchSemitones" min="-12" max="12" step="0.5" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_pitchCents">Fine Pitch Offset</label>
+                            <span class="slider-val" id="v_pitchCents">0 cents</span>
+                        </div>
+                        <input type="range" id="p_pitchCents" min="-50" max="50" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_formantShift">Formant / Vocal Tract Scale</label>
+                            <span class="slider-val" id="v_formantShift">1.00×</span>
+                        </div>
+                        <input type="range" id="p_formantShift" min="0.65" max="1.45" step="0.01" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_tempoRate">Speaking Cadence (Tempo)</label>
+                            <span class="slider-val" id="v_tempoRate">100%</span>
+                        </div>
+                        <input type="range" id="p_tempoRate" min="0.75" max="1.30" step="0.01" oninput="onParamChange()" />
+                    </div>
+                </div>
+            </details>
+
+            <!-- DSP Rack 3: Physical Vocal Character & Mastering -->
+            <details class="dsp-section">
+                <summary>Vocal Character &amp; Tone</summary>
+                <div class="dsp-body">
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_chestGainDb">Chest Warmth (145 Hz)</label>
+                            <span class="slider-val" id="v_chestGainDb">0.0 dB</span>
+                        </div>
+                        <input type="range" id="p_chestGainDb" min="-12" max="12" step="0.5" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_presenceGainDb">Vocal Presence (2.7 kHz)</label>
+                            <span class="slider-val" id="v_presenceGainDb">0.0 dB</span>
+                        </div>
+                        <input type="range" id="p_presenceGainDb" min="-12" max="12" step="0.5" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_airGainDb">Air &amp; Brilliance (7.2 kHz)</label>
+                            <span class="slider-val" id="v_airGainDb">0.0 dB</span>
+                        </div>
+                        <input type="range" id="p_airGainDb" min="-12" max="12" step="0.5" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_breathiness">Breathiness (Aspiration)</label>
+                            <span class="slider-val" id="v_breathiness">0%</span>
+                        </div>
+                        <input type="range" id="p_breathiness" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_grit">Vocal Grit / Fold Rasp</label>
+                            <span class="slider-val" id="v_grit">0%</span>
+                        </div>
+                        <input type="range" id="p_grit" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_tremorDepth">Age Tremor Depth</label>
+                            <span class="slider-val" id="v_tremorDepth">0%</span>
+                        </div>
+                        <input type="range" id="p_tremorDepth" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_tremorRateHz">Tremor Rate</label>
+                            <span class="slider-val" id="v_tremorRateHz">5.0 Hz</span>
+                        </div>
+                        <input type="range" id="p_tremorRateHz" min="3.5" max="8.0" step="0.1" oninput="onParamChange()" />
+                    </div>
+                    <div class="slider-field">
+                        <div class="slider-header">
+                            <label for="p_dryWetMix">Dry / Wet Blend</label>
+                            <span class="slider-val" id="v_dryWetMix">100%</span>
+                        </div>
+                        <input type="range" id="p_dryWetMix" min="0" max="100" step="1" oninput="onParamChange()" />
+                    </div>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="p_normalize" onchange="onParamChange()" />
+                        <span>Auto-Normalize Output (-1.0 dBFS)</span>
+                    </label>
+                </div>
+            </details>
+
+            <!-- Render Controls Footer -->
+            <div class="render-footer">
+                <label class="checkbox-row">
+                    <input type="checkbox" id="autoRenderCheck" checked />
+                    <span>Auto-render when sliders change</span>
+                </label>
+                <button type="button" class="btn accent" id="applyRenderBtn" onclick="renderActiveTake(true)" disabled>Apply &amp; Render Voice</button>
+            </div>
+        </aside>
+
+        <!-- Right Stage Canvas -->
+        <main class="stage-canvas">
+            <div class="alert-banner hidden" id="errorBanner" role="alert">
+                <span id="errorText"></span>
+                <button type="button" class="btn btn-sm" onclick="hideError()">Dismiss</button>
+            </div>
+
+            <!-- Capture & Upload Deck -->
+            <section class="input-deck">
+                <!-- Studio Microphone Recorder -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Studio Microphone</span>
+                        <span class="panel-meta" id="micStatusLabel">Ready to record</span>
+                    </div>
+                    <div class="rec-controls">
+                        <button type="button" class="btn accent" id="recordToggleBtn" onclick="toggleRecording()">Start Recording</button>
+                        <span class="rec-timer mono" id="recTimer">00:00.0</span>
+                    </div>
+                    <canvas class="mic-meter-canvas" id="micMeterCanvas"></canvas>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="micNoiseSuppressCheck" checked />
+                        <span>Browser microphone noise filter</span>
+                    </label>
+                </div>
+
+                <!-- Upload Existing Recording -->
+                <div class="panel">
+                    <div class="drop-zone" id="dropZone" onclick="triggerFileUpload()">
+                        <div class="drop-title">Drop audio recording here</div>
+                        <div class="drop-sub">WAV · MP3 · OGG · WebM · M4A · Processed 100% locally</div>
+                        <div class="drop-actions" onclick="event.stopPropagation()">
+                            <button type="button" class="btn btn-sm" onclick="triggerFileUpload()">Browse Audio</button>
+                            <button type="button" class="btn btn-sm" onclick="loadCalibrationSample()">Load Test Voice</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Dual Waveform & A/B Transport -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="panel-title" id="activeTakeHeading">Voice Stage</span>
+                        <span class="panel-meta" id="activeTakeSub"> · Record or upload a clip to begin</span>
+                    </div>
+                    <div class="segmented" role="tablist" aria-label="Playback Source Comparison">
+                        <button type="button" id="abProcessedBtn" class="active" onclick="setPlaybackMode('processed')">Processed</button>
+                        <button type="button" id="abOriginalBtn" onclick="setPlaybackMode('original')">Original</button>
+                    </div>
+                </div>
+
+                <div class="waveform-wrap" id="waveformWrap" title="Click or drag to seek">
+                    <canvas class="waveform-canvas" id="waveformCanvas"></canvas>
+                    <div class="waveform-empty" id="waveformEmpty">
+                        <div class="waveform-empty-title">No recording loaded yet</div>
+                        <div class="waveform-empty-sub">Record your voice in the studio, upload an audio file, or load the built-in test voice.</div>
+                    </div>
+                </div>
+
+                <div class="processing-bar-wrap" id="processingWrap">
+                    <div class="processing-row">
+                        <span id="processingLabel">Processing voice mathematics…</span>
+                        <span class="mono" id="processingPct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="processingFill"></div>
+                    </div>
+                </div>
+
+                <div class="transport-bar">
+                    <button type="button" class="btn accent" id="playPauseBtn" onclick="togglePlayPause()" disabled>Play</button>
+                    <button type="button" class="btn" id="restartBtn" onclick="restartPlayback()" disabled>Restart</button>
+                    <button type="button" class="btn" id="loopBtn" onclick="toggleLoop()">Loop: Off</button>
+                    <span class="timecode mono" id="timecodeDisplay">00:00.0 / 00:00.0</span>
+
+                    <div class="volume-wrap">
+                        <span>Vol</span>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="90" oninput="onVolumeChange()" />
+                    </div>
+
+                    <div class="export-group">
+                        <select id="exportBitDepth" class="studio-select" aria-label="Export Bit Depth">
+                            <option value="16">WAV 16-bit</option>
+                            <option value="24">WAV 24-bit</option>
+                        </select>
+                        <button type="button" class="btn" id="stageExportBtn" onclick="exportActiveAudio()" disabled>Download</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Acoustic Spectrum & Formant Envelope Graph -->
+            <section class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Spectral &amp; Formant Envelope Analysis</span>
+                    <div class="legend-inline">
+                        <span><span class="legend-line orig"></span>Original</span>
+                        <span><span class="legend-line proc"></span>Processed</span>
+                    </div>
+                </div>
+                <canvas class="spectrum-canvas" id="spectrumCanvas"></canvas>
+                <div class="metrics-strip">
+                    <div class="metric-cell">
+                        <span class="metric-label">Fundamental Pitch (F0)</span>
+                        <span class="metric-value mono" id="m_f0">—</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">Vocal Tract Scale</span>
+                        <span class="metric-value mono" id="m_formant">—</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">Processing Mode</span>
+                        <span class="metric-value" id="m_mode">—</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">Output Peak · RMS</span>
+                        <span class="metric-value mono" id="m_levels">—</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Session Takes Bin -->
+            <section class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Session Takes</span>
+                    <span class="panel-meta mono" id="takesCountLabel">0 takes</span>
+                </div>
+                <div class="takes-list" id="takesList">
+                    <div class="empty-takes">Your recorded and uploaded clips for this session will appear here for quick switching.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Save Custom Preset Modal -->
+    <div class="modal-overlay hidden" id="savePresetModal" onclick="closeSavePresetModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-title">Save Custom Voice Preset</div>
+            <div class="modal-desc">Store your current mathematical pitch, formant, clarity, and vocal character parameters locally for instant reuse.</div>
+            <div class="modal-field">
+                <label for="customPresetNameInput">Preset Name</label>
+                <input type="text" id="customPresetNameInput" class="studio-input" placeholder="e.g. Warm Narrator or Cartoon Hero" maxlength="48" />
+            </div>
+            <div class="modal-field">
+                <label for="customPresetDescInput">Notes (optional)</label>
+                <input type="text" id="customPresetDescInput" class="studio-input" placeholder="Short description of this voice profile" maxlength="120" />
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeSavePresetModal()">Cancel</button>
+                <button type="button" class="btn accent" onclick="confirmSaveCustomPreset()">Save Preset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Take Modal -->
+    <div class="modal-overlay hidden" id="renameTakeModal" onclick="closeRenameTakeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-title">Rename Take</div>
+            <div class="modal-field">
+                <label for="renameTakeInput">Take Name</label>
+                <input type="text" id="renameTakeInput" class="studio-input" maxlength="64" />
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeRenameTakeModal()">Cancel</button>
+                <button type="button" class="btn accent" onclick="confirmRenameTake()">Save Name</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="dsp-engine.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const DSP = window.VoiceActorDSP;
+            const STORAGE_PRESETS_KEY = 'voiceactor-custom-presets';
+            const STORAGE_SETTINGS_KEY = 'voiceactor-settings';
+
+            // ── Application State ────────────────────────────────────────────
+            const state = {
+                theme: localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light',
+                activePresetId: 'clear_voice',
+                isModified: false,
+                customPresets: [],
+                params: cloneParams(DSP.BUILT_IN_PRESETS[0].params),
+
+                takes: [],
+                activeTakeId: null,
+                takeCounter: 1,
+
+                playbackMode: 'processed', // 'processed' | 'original'
+                isPlaying: false,
+                loopEnabled: false,
+                playheadSec: 0,
+                playStartCtxTime: 0,
+                playStartOffset: 0,
+                volume: 0.9,
+
+                isRecording: false,
+                recStartTime: 0,
+                isProcessing: false,
+                renderToken: 0,
+                renameTargetId: null
+            };
+
+            let audioCtx = null;
+            let activeSource = null;
+            let gainNode = null;
+            let playRaf = null;
+            let debounceTimer = null;
+            let toastTimer = null;
+
+            // Recording handles
+            let mediaStream = null;
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let micAnalyser = null;
+            let micSourceNode = null;
+            let micRaf = null;
+
+            // ── Helpers ──────────────────────────────────────────────────────
+            function cloneParams(p) {
+                return JSON.parse(JSON.stringify(p));
+            }
+
+            function ensureAudioContext() {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new Ctx();
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.value = state.volume;
+                    gainNode.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            }
+
+            function formatTime(sec) {
+                const s = Math.max(0, sec || 0);
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                const whole = Math.floor(rem);
+                const tenths = Math.floor((rem - whole) * 10);
+                return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
+            }
+
+            function escapeHtml(str) {
+                const d = document.createElement('div');
+                d.textContent = str;
+                return d.innerHTML;
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+            }
+
+            function showError(msg) {
+                document.getElementById('errorText').textContent = msg;
+                document.getElementById('errorBanner').classList.remove('hidden');
+            }
+
+            function hideError() {
+                document.getElementById('errorBanner').classList.add('hidden');
+            }
+
+            function getActiveTake() {
+                return state.takes.find((t) => t.id === state.activeTakeId) || null;
+            }
+
+            function getAllPresets() {
+                return [...DSP.BUILT_IN_PRESETS, ...state.customPresets];
+            }
+
+            function getPresetById(id) {
+                return getAllPresets().find((p) => p.id === id) || null;
+            }
+
+            // ── Theme Sync ───────────────────────────────────────────────────
+            function applyTheme(theme) {
+                state.theme = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                localStorage.setItem('utils-theme', state.theme);
+                localStorage.setItem('theme', state.theme);
+                document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+                drawWaveform();
+                drawSpectrum();
+                drawIdleMicMeter();
+            }
+
+            function toggleTheme() {
+                applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'utils-theme' || e.key === 'theme') {
+                    applyTheme(e.newValue || 'light');
+                }
+            });
+
+            // ── Persistence ──────────────────────────────────────────────────
+            function loadPersistedData() {
+                try {
+                    const savedCustom = JSON.parse(localStorage.getItem(STORAGE_PRESETS_KEY) || '[]');
+                    if (Array.isArray(savedCustom)) {
+                        state.customPresets = savedCustom.filter((p) => p && p.id && p.name && p.params);
+                    }
+                } catch (_) {}
+
+                try {
+                    const saved = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || 'null');
+                    if (saved && saved.params) {
+                        state.params = { ...cloneParams(DSP.NEUTRAL_PARAMS), ...saved.params };
+                        state.activePresetId = saved.activePresetId || 'clear_voice';
+                        state.isModified = !!saved.isModified;
+                    }
+                } catch (_) {}
+            }
+
+            function savePersistedSettings() {
+                try {
+                    localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify({
+                        activePresetId: state.activePresetId,
+                        isModified: state.isModified,
+                        params: state.params
+                    }));
+                } catch (_) {}
+            }
+
+            function saveCustomPresetsToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(state.customPresets));
+                } catch (_) {}
+            }
+
+            // ── Preset UI & Parameter Sync ───────────────────────────────────
+            function renderPresetGrid() {
+                const grid = document.getElementById('characterPresetGrid');
+                const chars = DSP.BUILT_IN_PRESETS.filter((p) => p.category === 'character');
+                grid.innerHTML = chars.map((p) => `
+                    <button type="button" class="preset-card ${state.activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}" onclick="selectPreset('${p.id}')">
+                        <span class="preset-name">${escapeHtml(p.name)}</span>
+                        <span class="preset-sub mono">${escapeHtml(p.subtitle)}</span>
+                    </button>
+                `).join('');
+
+                const clearBtn = document.getElementById('clearVoicePresetBtn');
+                clearBtn.classList.toggle('active', state.activePresetId === 'clear_voice');
+
+                const activePreset = getPresetById(state.activePresetId);
+                document.getElementById('activePresetDesc').textContent = activePreset
+                    ? activePreset.description
+                    : 'Custom raw mathematical configuration.';
+
+                const modBanner = document.getElementById('modifiedBanner');
+                if (state.isModified && activePreset) {
+                    modBanner.classList.remove('hidden');
+                    document.getElementById('modifiedLabel').textContent = `Modified from ${activePreset.name}`;
+                } else {
+                    modBanner.classList.add('hidden');
+                }
+
+                renderCustomPresetDropdown();
+            }
+
+            function renderCustomPresetDropdown() {
+                const sel = document.getElementById('customPresetSelect');
+                const countEl = document.getElementById('customCountLabel');
+                countEl.textContent = `${state.customPresets.length} saved`;
+
+                let opts = `<option value="">${state.customPresets.length ? 'Select a saved custom preset…' : 'No custom presets saved yet'}</option>`;
+                for (const cp of state.customPresets) {
+                    const selected = state.activePresetId === cp.id ? 'selected' : '';
+                    opts += `<option value="${escapeHtml(cp.id)}" ${selected}>${escapeHtml(cp.name)}</option>`;
+                }
+                sel.innerHTML = opts;
+
+                const isCustomActive = state.customPresets.some((p) => p.id === state.activePresetId);
+                document.getElementById('updateCustomBtn').disabled = !isCustomActive;
+                document.getElementById('deleteCustomBtn').disabled = !isCustomActive;
+            }
+
+            function syncControlsFromParams() {
+                const p = state.params;
+                document.getElementById('p_cleanupEnabled').checked = !!p.cleanupEnabled;
+                document.getElementById('p_noiseReduction').value = p.noiseReduction;
+                document.getElementById('p_highPassHz').value = p.highPassHz;
+                document.getElementById('p_deMudClarity').value = p.deMudClarity;
+                document.getElementById('p_deEssAmount').value = p.deEssAmount;
+                document.getElementById('p_levelerAmount').value = p.levelerAmount;
+
+                document.getElementById('p_pitchSemitones').value = p.pitchSemitones;
+                document.getElementById('p_pitchCents').value = p.pitchCents;
+                document.getElementById('p_formantShift').value = p.formantShift;
+                document.getElementById('p_tempoRate').value = p.tempoRate;
+
+                document.getElementById('p_chestGainDb').value = p.chestGainDb;
+                document.getElementById('p_presenceGainDb').value = p.presenceGainDb;
+                document.getElementById('p_airGainDb').value = p.airGainDb;
+                document.getElementById('p_breathiness').value = p.breathiness;
+                document.getElementById('p_grit').value = p.grit;
+                document.getElementById('p_tremorDepth').value = p.tremorDepth;
+                document.getElementById('p_tremorRateHz').value = p.tremorRateHz;
+                document.getElementById('p_dryWetMix').value = p.dryWetMix;
+                document.getElementById('p_normalize').checked = !!p.normalize;
+
+                updateParamReadouts();
+            }
+
+            function readParamsFromControls() {
+                state.params = {
+                    cleanupEnabled: document.getElementById('p_cleanupEnabled').checked,
+                    noiseReduction: parseInt(document.getElementById('p_noiseReduction').value, 10),
+                    highPassHz: parseInt(document.getElementById('p_highPassHz').value, 10),
+                    deMudClarity: parseInt(document.getElementById('p_deMudClarity').value, 10),
+                    deEssAmount: parseInt(document.getElementById('p_deEssAmount').value, 10),
+                    levelerAmount: parseInt(document.getElementById('p_levelerAmount').value, 10),
+
+                    pitchSemitones: parseFloat(document.getElementById('p_pitchSemitones').value),
+                    pitchCents: parseInt(document.getElementById('p_pitchCents').value, 10),
+                    formantShift: parseFloat(document.getElementById('p_formantShift').value),
+                    tempoRate: parseFloat(document.getElementById('p_tempoRate').value),
+
+                    chestGainDb: parseFloat(document.getElementById('p_chestGainDb').value),
+                    presenceGainDb: parseFloat(document.getElementById('p_presenceGainDb').value),
+                    airGainDb: parseFloat(document.getElementById('p_airGainDb').value),
+                    breathiness: parseInt(document.getElementById('p_breathiness').value, 10),
+                    grit: parseInt(document.getElementById('p_grit').value, 10),
+                    tremorDepth: parseInt(document.getElementById('p_tremorDepth').value, 10),
+                    tremorRateHz: parseFloat(document.getElementById('p_tremorRateHz').value),
+                    dryWetMix: parseInt(document.getElementById('p_dryWetMix').value, 10),
+                    normalize: document.getElementById('p_normalize').checked
+                };
+            }
+
+            function updateParamReadouts() {
+                const p = state.params;
+                const fmtSigned = (n, dec, unit) => `${n > 0 ? '+' : ''}${n.toFixed(dec)}${unit}`;
+
+                document.getElementById('v_noiseReduction').textContent = `${p.noiseReduction}%`;
+                document.getElementById('v_highPassHz').textContent = `${p.highPassHz} Hz`;
+                document.getElementById('v_deMudClarity').textContent = `${p.deMudClarity}%`;
+                document.getElementById('v_deEssAmount').textContent = `${p.deEssAmount}%`;
+                document.getElementById('v_levelerAmount').textContent = `${p.levelerAmount}%`;
+
+                document.getElementById('v_pitchSemitones').textContent = fmtSigned(p.pitchSemitones, 1, ' st');
+                document.getElementById('v_pitchCents').textContent = `${p.pitchCents > 0 ? '+' : ''}${p.pitchCents} cents`;
+                document.getElementById('v_formantShift').textContent = `${p.formantShift.toFixed(2)}×`;
+                document.getElementById('v_tempoRate').textContent = `${Math.round(p.tempoRate * 100)}%`;
+
+                document.getElementById('v_chestGainDb').textContent = fmtSigned(p.chestGainDb, 1, ' dB');
+                document.getElementById('v_presenceGainDb').textContent = fmtSigned(p.presenceGainDb, 1, ' dB');
+                document.getElementById('v_airGainDb').textContent = fmtSigned(p.airGainDb, 1, ' dB');
+                document.getElementById('v_breathiness').textContent = `${p.breathiness}%`;
+                document.getElementById('v_grit').textContent = `${p.grit}%`;
+                document.getElementById('v_tremorDepth').textContent = `${p.tremorDepth}%`;
+                document.getElementById('v_tremorRateHz').textContent = `${p.tremorRateHz.toFixed(1)} Hz`;
+                document.getElementById('v_dryWetMix').textContent = `${p.dryWetMix}%`;
+
+                const note = document.getElementById('tuneStatusNote');
+                if (DSP.isTunePreserved(p)) {
+                    note.classList.add('locked');
+                    note.textContent = 'Tune Locked — Pitch, formant, and tempo stages are bypassed so your natural melody stays unchanged.';
+                } else {
+                    note.classList.remove('locked');
+                    const pitchRatio = Math.pow(2, (p.pitchSemitones + p.pitchCents / 100) / 12);
+                    note.textContent = `Voice Math Active — Pitch ${pitchRatio.toFixed(2)}× · Vocal Tract ${p.formantShift.toFixed(2)}× · Cadence ${Math.round(p.tempoRate * 100)}%`;
+                }
+            }
+
+            function selectPreset(presetId) {
+                const preset = getPresetById(presetId);
+                if (!preset) return;
+                state.activePresetId = preset.id;
+                state.isModified = false;
+                state.params = cloneParams(preset.params);
+                syncControlsFromParams();
+                renderPresetGrid();
+                savePersistedSettings();
+                showToast(`Preset loaded: ${preset.name}`);
+                if (getActiveTake()) {
+                    renderActiveTake(true);
+                }
+            }
+
+            function revertToActivePreset() {
+                const preset = getPresetById(state.activePresetId);
+                if (!preset) return;
+                selectPreset(preset.id);
+            }
+
+            function resetToNeutral() {
+                state.activePresetId = '';
+                state.isModified = false;
+                state.params = cloneParams(DSP.NEUTRAL_PARAMS);
+                syncControlsFromParams();
+                renderPresetGrid();
+                savePersistedSettings();
+                showToast('Reset all parameters to neutral raw');
+                if (getActiveTake()) {
+                    renderActiveTake(true);
+                }
+            }
+
+            function onParamChange() {
+                readParamsFromControls();
+                updateParamReadouts();
+                state.isModified = true;
+                renderPresetGrid();
+                savePersistedSettings();
+
+                if (getActiveTake() && document.getElementById('autoRenderCheck').checked) {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => renderActiveTake(false), 260);
+                }
+            }
+
+            // ── Custom Presets CRUD & JSON I/O ───────────────────────────────
+            function onCustomPresetSelect() {
+                const id = document.getElementById('customPresetSelect').value;
+                if (id) selectPreset(id);
+            }
+
+            function openSavePresetModal() {
+                const modal = document.getElementById('savePresetModal');
+                const nameInput = document.getElementById('customPresetNameInput');
+                const descInput = document.getElementById('customPresetDescInput');
+                nameInput.value = '';
+                descInput.value = '';
+                modal.classList.remove('hidden');
+                setTimeout(() => nameInput.focus(), 30);
+            }
+
+            function closeSavePresetModal() {
+                document.getElementById('savePresetModal').classList.add('hidden');
+            }
+
+            function confirmSaveCustomPreset() {
+                const name = document.getElementById('customPresetNameInput').value.trim();
+                const desc = document.getElementById('customPresetDescInput').value.trim();
+                if (!name) {
+                    showToast('Please enter a name for your custom preset');
+                    return;
+                }
+                const id = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                const newPreset = {
+                    id,
+                    name,
+                    subtitle: `${state.params.pitchSemitones >= 0 ? '+' : ''}${state.params.pitchSemitones.toFixed(1)} st · ${state.params.formantShift.toFixed(2)}×`,
+                    category: 'custom',
+                    isBuiltIn: false,
+                    description: desc || 'Custom mathematical voice profile.',
+                    params: cloneParams(state.params)
+                };
+                state.customPresets.push(newPreset);
+                state.activePresetId = id;
+                state.isModified = false;
+                saveCustomPresetsToStorage();
+                savePersistedSettings();
+                renderPresetGrid();
+                closeSavePresetModal();
+                showToast(`Saved custom preset: ${name}`);
+            }
+
+            function updateSelectedCustomPreset() {
+                const idx = state.customPresets.findIndex((p) => p.id === state.activePresetId);
+                if (idx < 0) return;
+                state.customPresets[idx].params = cloneParams(state.params);
+                state.customPresets[idx].subtitle = `${state.params.pitchSemitones >= 0 ? '+' : ''}${state.params.pitchSemitones.toFixed(1)} st · ${state.params.formantShift.toFixed(2)}×`;
+                state.isModified = false;
+                saveCustomPresetsToStorage();
+                savePersistedSettings();
+                renderPresetGrid();
+                showToast(`Updated preset: ${state.customPresets[idx].name}`);
+            }
+
+            function deleteSelectedCustomPreset() {
+                const idx = state.customPresets.findIndex((p) => p.id === state.activePresetId);
+                if (idx < 0) return;
+                const removed = state.customPresets.splice(idx, 1)[0];
+                saveCustomPresetsToStorage();
+                state.activePresetId = 'clear_voice';
+                state.isModified = false;
+                renderPresetGrid();
+                savePersistedSettings();
+                showToast(`Deleted preset: ${removed.name}`);
+            }
+
+            function exportCustomPresets() {
+                if (state.customPresets.length === 0) {
+                    showToast('No custom presets to export yet');
+                    return;
+                }
+                const payload = JSON.stringify({
+                    app: 'VoiceActor',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    presets: state.customPresets
+                }, null, 2);
+                const blob = new Blob([payload], { type: 'application/json' });
+                triggerDownload(blob, 'voice-actor-custom-presets.json');
+                showToast(`Exported ${state.customPresets.length} custom preset(s)`);
+            }
+
+            document.getElementById('presetImportInput').addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const parsed = JSON.parse(text);
+                    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.presets) ? parsed.presets : []);
+                    let added = 0;
+                    for (const item of list) {
+                        if (item && item.name && item.params) {
+                            state.customPresets.push({
+                                id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                name: String(item.name).slice(0, 48),
+                                subtitle: item.subtitle || 'Imported preset',
+                                category: 'custom',
+                                isBuiltIn: false,
+                                description: item.description || 'Imported custom voice profile.',
+                                params: { ...cloneParams(DSP.NEUTRAL_PARAMS), ...item.params }
+                            });
+                            added++;
+                        }
+                    }
+                    if (added === 0) {
+                        showError('No valid voice presets found in the selected JSON file.');
+                        return;
+                    }
+                    saveCustomPresetsToStorage();
+                    renderPresetGrid();
+                    showToast(`Imported ${added} custom preset(s)`);
+                } catch (err) {
+                    showError('Could not read preset file: ' + err.message);
+                }
+            });
+
+            // ── Audio Capture: Live Studio Microphone ────────────────────────
+            async function toggleRecording() {
+                if (state.isRecording) {
+                    stopRecording();
+                } else {
+                    await startRecording();
+                }
+            }
+
+            async function startRecording() {
+                hideError();
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showError('Your browser does not support microphone recording in this context. Please upload an audio file instead.');
+                    return;
+                }
+                stopPlayback();
+                const ctx = ensureAudioContext();
+
+                try {
+                    const useNoiseFilter = document.getElementById('micNoiseSuppressCheck').checked;
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: useNoiseFilter,
+                            noiseSuppression: useNoiseFilter,
+                            autoGainControl: false
+                        }
+                    });
+                } catch (err) {
+                    showError('Microphone access denied or unavailable. Check browser permissions or upload an existing recording.');
+                    return;
+                }
+
+                recordedChunks = [];
+                const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+                    ? 'audio/webm;codecs=opus'
+                    : MediaRecorder.isTypeSupported('audio/webm')
+                        ? 'audio/webm'
+                        : '';
+
+                mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+                mediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+                };
+                mediaRecorder.onstop = async () => {
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    cleanupMicStream();
+                    try {
+                        const ab = await blob.arrayBuffer();
+                        const decoded = await ctx.decodeAudioData(ab);
+                        addTake(`Studio Take ${state.takeCounter++}`, 'Recorded', decoded);
+                        showToast('Recording captured and ready');
+                    } catch (err) {
+                        showError('Failed to decode recorded audio: ' + err.message);
+                    }
+                };
+
+                // Live oscilloscope analyzer
+                micSourceNode = ctx.createMediaStreamSource(mediaStream);
+                micAnalyser = ctx.createAnalyser();
+                micAnalyser.fftSize = 1024;
+                micSourceNode.connect(micAnalyser);
+
+                state.isRecording = true;
+                state.recStartTime = performance.now();
+                mediaRecorder.start(100);
+                updateRecordingUI();
+                animateMicMeter();
+            }
+
+            function stopRecording() {
+                if (!state.isRecording) return;
+                state.isRecording = false;
+                updateRecordingUI();
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                } else {
+                    cleanupMicStream();
+                }
+            }
+
+            function cleanupMicStream() {
+                if (micRaf) cancelAnimationFrame(micRaf);
+                micRaf = null;
+                if (micSourceNode) {
+                    try { micSourceNode.disconnect(); } catch (_) {}
+                    micSourceNode = null;
+                }
+                micAnalyser = null;
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach((t) => t.stop());
+                    mediaStream = null;
+                }
+                drawIdleMicMeter();
+            }
+
+            function updateRecordingUI() {
+                const recBtn = document.getElementById('recordToggleBtn');
+                const tbBtn = document.getElementById('toolbarRecBtn');
+                const timerEl = document.getElementById('recTimer');
+                const statusEl = document.getElementById('micStatusLabel');
+
+                if (state.isRecording) {
+                    recBtn.textContent = 'Stop Recording';
+                    recBtn.classList.remove('accent');
+                    recBtn.classList.add('recording');
+                    tbBtn.textContent = 'Stop Rec';
+                    tbBtn.classList.add('recording');
+                    timerEl.classList.add('active');
+                    statusEl.textContent = 'Recording live…';
+                } else {
+                    recBtn.textContent = 'Start Recording';
+                    recBtn.classList.remove('recording');
+                    recBtn.classList.add('accent');
+                    tbBtn.textContent = 'Record';
+                    tbBtn.classList.remove('recording');
+                    timerEl.classList.remove('active');
+                    timerEl.textContent = '00:00.0';
+                    statusEl.textContent = 'Ready to record';
+                }
+            }
+
+            function animateMicMeter() {
+                if (!state.isRecording || !micAnalyser) return;
+                const elapsed = (performance.now() - state.recStartTime) / 1000;
+                document.getElementById('recTimer').textContent = formatTime(elapsed);
+
+                const canvas = document.getElementById('micMeterCanvas');
+                const { ctx, w, h } = prepareCanvas(canvas);
+                const data = new Uint8Array(micAnalyser.fftSize);
+                micAnalyser.getByteTimeDomainData(data);
+
+                const styles = getComputedStyle(document.documentElement);
+                ctx.fillStyle = styles.getPropertyValue('--bg').trim();
+                ctx.fillRect(0, 0, w, h);
+
+                // Compute peak for subtle level bar
+                let peak = 0;
+                for (let i = 0; i < data.length; i++) {
+                    const v = Math.abs((data[i] - 128) / 128);
+                    if (v > peak) peak = v;
+                }
+
+                // Draw live oscilloscope line
+                ctx.strokeStyle = peak > 0.85
+                    ? styles.getPropertyValue('--warning').trim()
+                    : styles.getPropertyValue('--danger').trim();
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                const step = w / data.length;
+                for (let i = 0; i < data.length; i++) {
+                    const v = (data[i] - 128) / 128;
+                    const y = h * 0.5 + v * (h * 0.44);
+                    if (i === 0) ctx.moveTo(0, y);
+                    else ctx.lineTo(i * step, y);
+                }
+                ctx.stroke();
+
+                micRaf = requestAnimationFrame(animateMicMeter);
+            }
+
+            function drawIdleMicMeter() {
+                const canvas = document.getElementById('micMeterCanvas');
+                if (!canvas) return;
+                const { ctx, w, h } = prepareCanvas(canvas);
+                const styles = getComputedStyle(document.documentElement);
+                ctx.fillStyle = styles.getPropertyValue('--bg').trim();
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = styles.getPropertyValue('--border').trim();
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2);
+                ctx.lineTo(w, h / 2);
+                ctx.stroke();
+            }
+
+            // ── Audio Upload & Calibration Sample ────────────────────────────
+            function triggerFileUpload() {
+                document.getElementById('audioFileInput').click();
+            }
+
+            document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = '';
+                if (files.length) await handleUploadedFiles(files);
+            });
+
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+            dropZone.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                const files = Array.from(e.dataTransfer.files || []);
+                if (files.length) await handleUploadedFiles(files);
+            });
+
+            async function handleUploadedFiles(files) {
+                hideError();
+                const ctx = ensureAudioContext();
+                for (const file of files) {
+                    try {
+                        const ab = await file.arrayBuffer();
+                        const decoded = await ctx.decodeAudioData(ab);
+                        const baseName = file.name.replace(/\.[^.]+$/, '');
+                        addTake(baseName, 'Uploaded', decoded);
+                        showToast(`Loaded: ${file.name}`);
+                    } catch (err) {
+                        showError(`Could not decode "${file.name}". Please use WAV, MP3, OGG, WebM, or M4A.`);
+                    }
+                }
+            }
+
+            function loadCalibrationSample() {
+                hideError();
+                const ctx = ensureAudioContext();
+                const buf = DSP.generateCalibrationVoice(ctx);
+                addTake('Calibration Voice Sample', 'Test Clip', buf);
+                showToast('Loaded built-in test voice sample');
+            }
+
+            // ── Takes Management ─────────────────────────────────────────────
+            function addTake(name, sourceLabel, audioBuffer) {
+                const origAnalysis = DSP.analyzeAudioBuffer(audioBuffer);
+                const take = {
+                    id: 'take_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    sourceLabel,
+                    originalBuffer: audioBuffer,
+                    processedBuffer: null,
+                    origAnalysis,
+                    procAnalysis: null
+                };
+                state.takes.unshift(take);
+                selectTake(take.id);
+            }
+
+            function selectTake(takeId) {
+                stopPlayback();
+                state.activeTakeId = takeId;
+                state.playheadSec = 0;
+                renderTakesList();
+                updateStageHeader();
+                renderActiveTake(true);
+            }
+
+            function removeTake(takeId, ev) {
+                if (ev) ev.stopPropagation();
+                const idx = state.takes.findIndex((t) => t.id === takeId);
+                if (idx < 0) return;
+                const wasActive = state.activeTakeId === takeId;
+                state.takes.splice(idx, 1);
+                if (wasActive) {
+                    stopPlayback();
+                    state.activeTakeId = state.takes.length ? state.takes[0].id : null;
+                    state.playheadSec = 0;
+                    updateStageHeader();
+                    if (state.activeTakeId) renderActiveTake(true);
+                    else {
+                        drawWaveform();
+                        drawSpectrum();
+                        updateMetrics();
+                    }
+                }
+                renderTakesList();
+            }
+
+            function openRenameTakeModal(takeId, ev) {
+                if (ev) ev.stopPropagation();
+                const take = state.takes.find((t) => t.id === takeId);
+                if (!take) return;
+                state.renameTargetId = takeId;
+                const input = document.getElementById('renameTakeInput');
+                input.value = take.name;
+                document.getElementById('renameTakeModal').classList.remove('hidden');
+                setTimeout(() => { input.focus(); input.select(); }, 30);
+            }
+
+            function closeRenameTakeModal() {
+                document.getElementById('renameTakeModal').classList.add('hidden');
+                state.renameTargetId = null;
+            }
+
+            function confirmRenameTake() {
+                const name = document.getElementById('renameTakeInput').value.trim();
+                const take = state.takes.find((t) => t.id === state.renameTargetId);
+                if (take && name) {
+                    take.name = name;
+                    renderTakesList();
+                    updateStageHeader();
+                    showToast(`Renamed to ${name}`);
+                }
+                closeRenameTakeModal();
+            }
+
+            function renderTakesList() {
+                const listEl = document.getElementById('takesList');
+                document.getElementById('takesCountLabel').textContent = `${state.takes.length} take${state.takes.length === 1 ? '' : 's'}`;
+                if (state.takes.length === 0) {
+                    listEl.innerHTML = '<div class="empty-takes">Your recorded and uploaded clips for this session will appear here for quick switching.</div>';
+                    return;
+                }
+                listEl.innerHTML = state.takes.map((t) => {
+                    const active = t.id === state.activeTakeId ? 'active' : '';
+                    const srKhz = (t.originalBuffer.sampleRate / 1000).toFixed(1);
+                    return `
+                        <div class="take-row ${active}" onclick="selectTake('${t.id}')">
+                            <div class="take-info">
+                                <div class="take-name">${escapeHtml(t.name)}</div>
+                                <div class="take-meta mono">${escapeHtml(t.sourceLabel)} · ${t.originalBuffer.duration.toFixed(1)}s · ${srKhz} kHz</div>
+                            </div>
+                            <div class="take-actions">
+                                <button type="button" class="btn btn-sm" onclick="openRenameTakeModal('${t.id}', event)">Rename</button>
+                                <button type="button" class="btn btn-sm danger" onclick="removeTake('${t.id}', event)">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function updateStageHeader() {
+                const take = getActiveTake();
+                const hasTake = !!take;
+                document.getElementById('applyRenderBtn').disabled = !hasTake;
+                document.getElementById('playPauseBtn').disabled = !hasTake;
+                document.getElementById('restartBtn').disabled = !hasTake;
+                document.getElementById('waveformEmpty').classList.toggle('hidden', hasTake);
+
+                const canExport = !!(take && take.processedBuffer);
+                document.getElementById('toolbarExportBtn').disabled = !canExport;
+                document.getElementById('stageExportBtn').disabled = !canExport;
+
+                if (!take) {
+                    document.getElementById('activeTakeHeading').textContent = 'Voice Stage';
+                    document.getElementById('activeTakeSub').textContent = ' · Record or upload a clip to begin';
+                    document.getElementById('toolbarMeta').textContent = 'No audio loaded';
+                    document.getElementById('timecodeDisplay').textContent = '00:00.0 / 00:00.0';
+                    return;
+                }
+
+                const activeBuf = getActivePlaybackBuffer();
+                const dur = activeBuf ? activeBuf.duration : take.originalBuffer.duration;
+                const srKhz = (take.originalBuffer.sampleRate / 1000).toFixed(1);
+                const preset = getPresetById(state.activePresetId);
+                const presetLabel = preset ? preset.name : 'Custom';
+
+                document.getElementById('activeTakeHeading').textContent = take.name;
+                document.getElementById('activeTakeSub').textContent = ` · ${presetLabel}${state.isModified ? ' (Modified)' : ''}`;
+                document.getElementById('toolbarMeta').textContent = `${dur.toFixed(1)}s · ${srKhz} kHz · ${presetLabel}`;
+                document.getElementById('timecodeDisplay').textContent = `${formatTime(state.playheadSec)} / ${formatTime(dur)}`;
+            }
+
+            // ── DSP Rendering Pipeline ───────────────────────────────────────
+            async function renderActiveTake(immediate) {
+                const take = getActiveTake();
+                if (!take) return;
+
+                const myToken = ++state.renderToken;
+                const wasPlaying = state.isPlaying;
+                const savedFrac = getPlaybackFraction();
+                if (wasPlaying) stopPlayback();
+
+                state.isProcessing = true;
+                const procWrap = document.getElementById('processingWrap');
+                const procFill = document.getElementById('processingFill');
+                const procLabel = document.getElementById('processingLabel');
+                const procPct = document.getElementById('processingPct');
+                procWrap.classList.add('visible');
+                procFill.style.width = '4%';
+                procPct.textContent = '4%';
+
+                try {
+                    const paramsSnap = cloneParams(state.params);
+                    const resultBuf = await DSP.processVoiceBuffer(take.originalBuffer, paramsSnap, (pct, label) => {
+                        if (myToken !== state.renderToken) return;
+                        procFill.style.width = pct + '%';
+                        procPct.textContent = pct + '%';
+                        if (label) procLabel.textContent = label;
+                    });
+
+                    if (myToken !== state.renderToken) return; // Superseded by newer edit
+
+                    take.processedBuffer = resultBuf;
+                    take.procAnalysis = DSP.analyzeAudioBuffer(resultBuf);
+
+                    state.isProcessing = false;
+                    procWrap.classList.remove('visible');
+
+                    const activeBuf = getActivePlaybackBuffer();
+                    state.playheadSec = activeBuf ? clamp(savedFrac * activeBuf.duration, 0, activeBuf.duration) : 0;
+
+                    updateStageHeader();
+                    drawWaveform();
+                    drawSpectrum();
+                    updateMetrics();
+
+                    if (wasPlaying) {
+                        startPlayback(state.playheadSec);
+                    }
+                } catch (err) {
+                    if (myToken !== state.renderToken) return;
+                    state.isProcessing = false;
+                    procWrap.classList.remove('visible');
+                    showError('DSP processing error: ' + err.message);
+                }
+            }
+
+            function clamp(v, lo, hi) {
+                return v < lo ? lo : v > hi ? hi : v;
+            }
+
+            // ── Synchronized A/B Playback Transport ──────────────────────────
+            function getActivePlaybackBuffer() {
+                const take = getActiveTake();
+                if (!take) return null;
+                if (state.playbackMode === 'original' || !take.processedBuffer) {
+                    return take.originalBuffer;
+                }
+                return take.processedBuffer;
+            }
+
+            function getPlaybackFraction() {
+                const buf = getActivePlaybackBuffer();
+                if (!buf || buf.duration <= 0) return 0;
+                return clamp(state.playheadSec / buf.duration, 0, 1);
+            }
+
+            function setPlaybackMode(mode) {
+                if (state.playbackMode === mode) return;
+                const wasPlaying = state.isPlaying;
+                const frac = getPlaybackFraction();
+                if (wasPlaying) stopPlayback();
+
+                state.playbackMode = mode;
+                document.getElementById('abProcessedBtn').classList.toggle('active', mode === 'processed');
+                document.getElementById('abOriginalBtn').classList.toggle('active', mode === 'original');
+
+                const newBuf = getActivePlaybackBuffer();
+                state.playheadSec = newBuf ? frac * newBuf.duration : 0;
+                updateStageHeader();
+                drawWaveform();
+
+                if (wasPlaying && newBuf) {
+                    startPlayback(state.playheadSec);
+                }
+            }
+
+            function togglePlayPause() {
+                if (state.isPlaying) {
+                    stopPlayback();
+                } else {
+                    const buf = getActivePlaybackBuffer();
+                    if (!buf) return;
+                    if (state.playheadSec >= buf.duration - 0.03) {
+                        state.playheadSec = 0;
+                    }
+                    startPlayback(state.playheadSec);
+                }
+            }
+
+            function startPlayback(offsetSec) {
+                const buf = getActivePlaybackBuffer();
+                if (!buf) return;
+                const ctx = ensureAudioContext();
+                stopSourceOnly();
+
+                const safeOffset = clamp(offsetSec || 0, 0, Math.max(0, buf.duration - 0.01));
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+                src.loop = state.loopEnabled;
+                src.connect(gainNode);
+
+                src.onended = () => {
+                    if (activeSource === src && !state.loopEnabled) {
+                        state.isPlaying = false;
+                        state.playheadSec = buf.duration;
+                        activeSource = null;
+                        cancelAnimationFrame(playRaf);
+                        updateTransportButtons();
+                        drawWaveform();
+                    }
+                };
+
+                activeSource = src;
+                state.playStartCtxTime = ctx.currentTime;
+                state.playStartOffset = safeOffset;
+                state.playheadSec = safeOffset;
+                state.isPlaying = true;
+                src.start(0, safeOffset);
+
+                updateTransportButtons();
+                tickPlayhead();
+            }
+
+            function stopSourceOnly() {
+                if (activeSource) {
+                    try {
+                        activeSource.onended = null;
+                        activeSource.stop();
+                        activeSource.disconnect();
+                    } catch (_) {}
+                    activeSource = null;
+                }
+            }
+
+            function stopPlayback() {
+                if (state.isPlaying && audioCtx) {
+                    const buf = getActivePlaybackBuffer();
+                    const elapsed = audioCtx.currentTime - state.playStartCtxTime;
+                    if (buf && buf.duration > 0) {
+                        state.playheadSec = state.loopEnabled
+                            ? (state.playStartOffset + elapsed) % buf.duration
+                            : clamp(state.playStartOffset + elapsed, 0, buf.duration);
+                    }
+                }
+                stopSourceOnly();
+                state.isPlaying = false;
+                if (playRaf) cancelAnimationFrame(playRaf);
+                playRaf = null;
+                updateTransportButtons();
+                drawWaveform();
+            }
+
+            function restartPlayback() {
+                const wasPlaying = state.isPlaying;
+                stopPlayback();
+                state.playheadSec = 0;
+                updateStageHeader();
+                drawWaveform();
+                if (wasPlaying) startPlayback(0);
+            }
+
+            function toggleLoop() {
+                state.loopEnabled = !state.loopEnabled;
+                document.getElementById('loopBtn').textContent = state.loopEnabled ? 'Loop: On' : 'Loop: Off';
+                if (activeSource) activeSource.loop = state.loopEnabled;
+            }
+
+            function onVolumeChange() {
+                const val = parseInt(document.getElementById('volumeSlider').value, 10) / 100;
+                state.volume = val;
+                if (gainNode) gainNode.gain.value = val;
+            }
+
+            function updateTransportButtons() {
+                document.getElementById('playPauseBtn').textContent = state.isPlaying ? 'Pause' : 'Play';
+            }
+
+            function tickPlayhead() {
+                if (!state.isPlaying || !audioCtx) return;
+                const buf = getActivePlaybackBuffer();
+                if (!buf) return;
+                const elapsed = audioCtx.currentTime - state.playStartCtxTime;
+                state.playheadSec = state.loopEnabled
+                    ? (state.playStartOffset + elapsed) % buf.duration
+                    : clamp(state.playStartOffset + elapsed, 0, buf.duration);
+                document.getElementById('timecodeDisplay').textContent = `${formatTime(state.playheadSec)} / ${formatTime(buf.duration)}`;
+                drawWaveform();
+                playRaf = requestAnimationFrame(tickPlayhead);
+            }
+
+            // Interactive Waveform Scrubbing
+            const waveformWrap = document.getElementById('waveformWrap');
+            let isScrubbing = false;
+
+            function seekFromPointer(ev) {
+                const buf = getActivePlaybackBuffer();
+                if (!buf) return;
+                const rect = waveformWrap.getBoundingClientRect();
+                const frac = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
+                const targetSec = frac * buf.duration;
+                const wasPlaying = state.isPlaying;
+                if (wasPlaying) {
+                    startPlayback(targetSec);
+                } else {
+                    state.playheadSec = targetSec;
+                    document.getElementById('timecodeDisplay').textContent = `${formatTime(state.playheadSec)} / ${formatTime(buf.duration)}`;
+                    drawWaveform();
+                }
+            }
+
+            waveformWrap.addEventListener('mousedown', (e) => {
+                if (!getActiveTake()) return;
+                isScrubbing = true;
+                seekFromPointer(e);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (isScrubbing) seekFromPointer(e);
+            });
+            window.addEventListener('mouseup', () => { isScrubbing = false; });
+
+            // ── High-DPI Canvas Visualizers ──────────────────────────────────
+            function prepareCanvas(canvas) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const rect = canvas.getBoundingClientRect();
+                const w = Math.max(10, Math.floor(rect.width));
+                const h = Math.max(10, Math.floor(rect.height));
+                if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+                    canvas.width = Math.floor(w * dpr);
+                    canvas.height = Math.floor(h * dpr);
+                }
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { ctx, w, h };
+            }
+
+            function drawBufferBars(ctx, buffer, w, h, color) {
+                const data = buffer.getChannelData(0);
+                const len = data.length;
+                const mid = h / 2;
+                const amp = h * 0.44;
+                const step = Math.max(1, Math.floor(len / w));
+
+                ctx.fillStyle = color;
+                for (let x = 0; x < w; x++) {
+                    const start = Math.floor((x / w) * len);
+                    let minV = 1, maxV = -1;
+                    const end = Math.min(len, start + step);
+                    for (let i = start; i < end; i++) {
+                        const s = data[i];
+                        if (s < minV) minV = s;
+                        if (s > maxV) maxV = s;
+                    }
+                    const yTop = mid - maxV * amp;
+                    const yBot = mid - minV * amp;
+                    ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                }
+            }
+
+            function drawWaveform() {
+                const canvas = document.getElementById('waveformCanvas');
+                if (!canvas) return;
+                const { ctx, w, h } = prepareCanvas(canvas);
+                const styles = getComputedStyle(document.documentElement);
+                const bg = styles.getPropertyValue('--bg').trim();
+                const border = styles.getPropertyValue('--border-light').trim();
+                const accent = styles.getPropertyValue('--accent').trim();
+                const muted = styles.getPropertyValue('--text-muted').trim();
+
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle center baseline
+                ctx.strokeStyle = border;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2);
+                ctx.lineTo(w, h / 2);
+                ctx.stroke();
+
+                const take = getActiveTake();
+                if (!take) return;
+
+                if (state.playbackMode === 'processed' && take.processedBuffer) {
+                    // Ghost original silhouette behind processed waveform
+                    ctx.globalAlpha = 0.22;
+                    drawBufferBars(ctx, take.originalBuffer, w, h, muted);
+                    ctx.globalAlpha = 0.92;
+                    drawBufferBars(ctx, take.processedBuffer, w, h, accent);
+                    ctx.globalAlpha = 1;
+                } else {
+                    ctx.globalAlpha = 0.85;
+                    drawBufferBars(ctx, take.originalBuffer, w, h, muted);
+                    ctx.globalAlpha = 1;
+                }
+
+                // Playhead line
+                const activeBuf = getActivePlaybackBuffer();
+                if (activeBuf && activeBuf.duration > 0) {
+                    const px = clamp((state.playheadSec / activeBuf.duration) * w, 0, w);
+                    ctx.strokeStyle = styles.getPropertyValue('--text').trim();
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, h);
+                    ctx.stroke();
+                }
+            }
+
+            function drawSpectrum() {
+                const canvas = document.getElementById('spectrumCanvas');
+                if (!canvas) return;
+                const { ctx, w, h } = prepareCanvas(canvas);
+                const styles = getComputedStyle(document.documentElement);
+                const bg = styles.getPropertyValue('--bg').trim();
+                const border = styles.getPropertyValue('--border-light').trim();
+                const accent = styles.getPropertyValue('--accent').trim();
+                const muted = styles.getPropertyValue('--text-muted').trim();
+
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+
+                const padL = 10, padR = 10, padT = 12, padB = 22;
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+
+                // Frequency grid labels (log scale 70 Hz – 8500 Hz)
+                const freqs = [100, 250, 500, 1000, 2000, 4000, 8000];
+                const logMin = Math.log(70);
+                const logMax = Math.log(8500);
+
+                ctx.strokeStyle = border;
+                ctx.lineWidth = 1;
+                ctx.fillStyle = muted;
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+
+                for (const f of freqs) {
+                    const x = padL + ((Math.log(f) - logMin) / (logMax - logMin)) * plotW;
+                    ctx.beginPath();
+                    ctx.moveTo(x, padT);
+                    ctx.lineTo(x, padT + plotH);
+                    ctx.stroke();
+                    const lbl = f >= 1000 ? `${f / 1000}k` : `${f}`;
+                    ctx.fillText(lbl, x, h - 6);
+                }
+
+                const take = getActiveTake();
+                if (!take || !take.origAnalysis) return;
+
+                const plotCurve = (bands, strokeStyle, dashed, fillAlpha) => {
+                    if (!bands || bands.length === 0) return;
+                    ctx.save();
+                    ctx.strokeStyle = strokeStyle;
+                    ctx.lineWidth = dashed ? 1.4 : 2.0;
+                    if (dashed) ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    for (let i = 0; i < bands.length; i++) {
+                        const x = padL + (i / (bands.length - 1)) * plotW;
+                        const y = padT + (1 - bands[i]) * plotH;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    if (fillAlpha > 0) {
+                        ctx.lineTo(padL + plotW, padT + plotH);
+                        ctx.lineTo(padL, padT + plotH);
+                        ctx.closePath();
+                        ctx.fillStyle = strokeStyle;
+                        ctx.globalAlpha = fillAlpha;
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                };
+
+                plotCurve(take.origAnalysis.spectralBands, muted, true, 0);
+                if (take.procAnalysis) {
+                    plotCurve(take.procAnalysis.spectralBands, accent, false, 0.11);
+                }
+            }
+
+            function updateMetrics() {
+                const take = getActiveTake();
+                const elF0 = document.getElementById('m_f0');
+                const elFormant = document.getElementById('m_formant');
+                const elMode = document.getElementById('m_mode');
+                const elLevels = document.getElementById('m_levels');
+
+                if (!take || !take.procAnalysis) {
+                    elF0.textContent = '—';
+                    elFormant.textContent = '—';
+                    elMode.textContent = '—';
+                    elLevels.textContent = '—';
+                    return;
+                }
+
+                const origF0 = take.origAnalysis && take.origAnalysis.medianF0;
+                const procF0 = take.procAnalysis.medianF0;
+                const tuneSafe = DSP.isTunePreserved(state.params);
+
+                if (origF0 && procF0) {
+                    elF0.textContent = tuneSafe
+                        ? `${Math.round(origF0)} Hz (Unchanged)`
+                        : `${Math.round(origF0)} → ${Math.round(procF0)} Hz`;
+                } else {
+                    elF0.textContent = tuneSafe ? 'Locked (0.0 st)' : `${state.params.pitchSemitones >= 0 ? '+' : ''}${state.params.pitchSemitones.toFixed(1)} st`;
+                }
+
+                const fPct = Math.round((state.params.formantShift - 1) * 100);
+                elFormant.textContent = tuneSafe
+                    ? '1.00× (Bypassed)'
+                    : `${state.params.formantShift.toFixed(2)}× (${fPct >= 0 ? '+' : ''}${fPct}%)`;
+
+                elMode.textContent = tuneSafe ? 'Voice Cleanup (Keep Tune)' : 'Mathematical Transform';
+                elLevels.textContent = `${take.procAnalysis.peakDb.toFixed(1)} dBFS · ${take.procAnalysis.rmsDb.toFixed(1)} dB`;
+            }
+
+            // ── Export WAV ───────────────────────────────────────────────────
+            function exportActiveAudio() {
+                const take = getActiveTake();
+                if (!take || !take.processedBuffer) {
+                    showToast('No processed audio available to export');
+                    return;
+                }
+                const bitDepth = parseInt(document.getElementById('exportBitDepth').value, 10) || 16;
+                const wavBlob = DSP.encodeWav(take.processedBuffer, bitDepth);
+                const preset = getPresetById(state.activePresetId);
+                const tag = (preset ? preset.name : 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+                const safeBase = take.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
+                const filename = `${safeBase}_${tag}_${bitDepth}bit.wav`;
+                triggerDownload(wavBlob, filename);
+                showToast(`Downloaded ${filename}`);
+            }
+
+            function triggerDownload(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            // ── Keyboard Shortcuts ───────────────────────────────────────────
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+                    if (e.key === 'Escape') {
+                        closeSavePresetModal();
+                        closeRenameTakeModal();
+                    }
+                    if (e.key === 'Enter') {
+                        if (!document.getElementById('savePresetModal').classList.contains('hidden')) {
+                            confirmSaveCustomPreset();
+                        } else if (!document.getElementById('renameTakeModal').classList.contains('hidden')) {
+                            confirmRenameTake();
+                        }
+                    }
+                    return;
+                }
+                if (e.code === 'Space' && getActiveTake()) {
+                    e.preventDefault();
+                    togglePlayPause();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                drawWaveform();
+                drawSpectrum();
+                if (!state.isRecording) drawIdleMicMeter();
+            });
+
+            // ── Expose Handlers to Inline Attributes ─────────────────────────
+            window.toggleTheme = toggleTheme;
+            window.toggleRecording = toggleRecording;
+            window.triggerFileUpload = triggerFileUpload;
+            window.loadCalibrationSample = loadCalibrationSample;
+            window.selectPreset = selectPreset;
+            window.revertToActivePreset = revertToActivePreset;
+            window.resetToNeutral = resetToNeutral;
+            window.onParamChange = onParamChange;
+            window.onCustomPresetSelect = onCustomPresetSelect;
+            window.openSavePresetModal = openSavePresetModal;
+            window.closeSavePresetModal = closeSavePresetModal;
+            window.confirmSaveCustomPreset = confirmSaveCustomPreset;
+            window.updateSelectedCustomPreset = updateSelectedCustomPreset;
+            window.deleteSelectedCustomPreset = deleteSelectedCustomPreset;
+            window.exportCustomPresets = exportCustomPresets;
+            window.renderActiveTake = renderActiveTake;
+            window.setPlaybackMode = setPlaybackMode;
+            window.togglePlayPause = togglePlayPause;
+            window.restartPlayback = restartPlayback;
+            window.toggleLoop = toggleLoop;
+            window.onVolumeChange = onVolumeChange;
+            window.exportActiveAudio = exportActiveAudio;
+            window.selectTake = selectTake;
+            window.removeTake = removeTake;
+            window.openRenameTakeModal = openRenameTakeModal;
+            window.closeRenameTakeModal = closeRenameTakeModal;
+            window.confirmRenameTake = confirmRenameTake;
+            window.hideError = hideError;
+
+            // ── Init ─────────────────────────────────────────────────────────
+            loadPersistedData();
+            applyTheme(state.theme);
+            syncControlsFromParams();
+            renderPresetGrid();
+            renderTakesList();
+            updateStageHeader();
+            drawIdleMicMeter();
+            drawWaveform();
+            drawSpectrum();
+        })();
+    </script>
+</body>
+</html>
