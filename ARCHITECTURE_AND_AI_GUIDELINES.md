@@ -22,7 +22,7 @@ Utilities is a multi-module, privacy-first **Developer & Media Tool Suite** serv
 | Document Tools | PDF Workshop | `/PDF_Workshop/` | PDF splitting, token budgeting, manifests |
 | Document Tools | Persian Speech to Text | `/Persian_Text_to_Speech/` | Web Speech API & Persian typography |
 | Design & Media | Image Forge | `/Image_Forge/` | Canvas filters, grid slicing, format conversion |
-| Design & Media | Audio Forge | `/Audio_Forge/` | Waveform trimmer, EQ, effects, format conversion |
+| Design & Media | Audio Forge | `/Audio_Forge/` | Single-track waveform trimmer, loop player & region exporter |
 | Design & Media | **Voice Actor** | `/Voice_Actor/` | **Pure-math DSP voice transformation & tune-safe clarity** |
 | Design & Media | **Caption Studio** | `/Caption_Studio/` | **Drop-and-download English SRT generator (`gemini-3.5-transcribe`)** |
 | Design & Media | QR Forge | `/QR_Forge/` | Custom QR design, batch generation, scanner |
@@ -70,11 +70,15 @@ All modules adhere to the suite's **Modern Minimal Developer Workstation** aesth
 ### Image Forge (`/Image_Forge/`)
 - **Grid Slicing**: Standalone grid-slicing path (`rows × cols`) bypassing standard transform pipelines, producing `name_rowX_colY.ext` files bundled into a ZIP export, with persistent `localStorage` settings.
 
+### Audio Forge (`/Audio_Forge/`)
+- **Focused Single-Track Trimmer & Loop Player**: Operates on one active `AudioBuffer` at a time with a lightweight horizontal track-switcher bar that preserves per-track `[trimStart, trimEnd]` selections.
+- **Direct Region Export & Sequential Naming**: Exports `[trimStart .. trimEnd]` directly via `OfflineAudioContext` (WAV 16/24/32-bit, MP3 via `lamejs`, OGG/WebM), supporting persisted zero-indexed sequential naming (`name (0)`, `name (1)`, …) and continuous region/track loop playback.
+
 ---
 
 ## 4. Coding & Verification Standards
 
 1. **No Unwired Controls**: Every button, slider, toggle, and modal must have a real working handler.
 2. **Iframe Compatibility**: Never rely on `window.alert`, `window.confirm`, or `window.prompt`; use inline UI banners, toasts, or studio modals instead.
-3. **Persistence**: Store user preferences and custom presets in namespaced `localStorage` keys (e.g., `voiceactor-custom-presets`, `voiceactor-settings`, `imageforge-settings`).
+3. **Persistence**: Store user preferences and custom presets in namespaced `localStorage` keys (e.g., `voiceactor-custom-presets`, `voiceactor-settings`, `imageforge-settings`, `audioforge-settings`).
 4. **Verification**: Run build/compilation checks (`compile_applet`) after changes and verify static route mounting in `server.ts` and launcher registration in `/index.html`.
