@@ -22,7 +22,7 @@ Utilities is a multi-module, privacy-first **Developer & Media Tool Suite** serv
 | Document Tools | PDF Workshop | `/PDF_Workshop/` | PDF splitting, token budgeting, manifests |
 | Document Tools | Persian Speech to Text | `/Persian_Text_to_Speech/` | Web Speech API & Persian typography |
 | Design & Media | Image Forge | `/Image_Forge/` | Canvas filters, grid slicing, format conversion |
-| Design & Media | Audio Forge | `/Audio_Forge/` | Single-track waveform trimmer, loop player & region exporter |
+| Design & Media | Audio Forge | `/Audio_Forge/` | Single-track waveform trimmer, loop player & multi-track Audioboard sequence stitcher |
 | Design & Media | **Voice Actor** | `/Voice_Actor/` | **Pure-math DSP voice transformation & tune-safe clarity** |
 | Design & Media | **Caption Studio** | `/Caption_Studio/` | **Drop-and-download English SRT generator (`gemini-3.5-transcribe`)** |
 | Design & Media | QR Forge | `/QR_Forge/` | Custom QR design, batch generation, scanner |
@@ -71,8 +71,9 @@ All modules adhere to the suite's **Modern Minimal Developer Workstation** aesth
 - **Grid Slicing**: Standalone grid-slicing path (`rows × cols`) bypassing standard transform pipelines, producing `name_rowX_colY.ext` files bundled into a ZIP export, with persistent `localStorage` settings.
 
 ### Audio Forge (`/Audio_Forge/`)
-- **Focused Single-Track Trimmer & Loop Player**: Operates on one active `AudioBuffer` at a time with a lightweight horizontal track-switcher bar that preserves per-track `[trimStart, trimEnd]` selections.
-- **Direct Region Export & Sequential Naming**: Exports `[trimStart .. trimEnd]` directly via `OfflineAudioContext` (WAV 16/24/32-bit, MP3 via `lamejs`, OGG/WebM), supporting persisted zero-indexed sequential naming (`name (0)`, `name (1)`, …) and continuous region/track loop playback.
+- **Dual Mode (`Single Track | Audioboard`)**: Persisted via `audioforge-settings` (`mode`, `sequencePauseSec`, export format/rate/channels, loop/speed preferences, and zero-indexed sequential naming). Both modes share the same loaded `tracks[]` pool.
+- **Focused Single-Track Trimmer & Loop Player**: Operates on one active `AudioBuffer` at a time with a lightweight horizontal track-switcher bar that preserves per-track `[trimStart, trimEnd]` selections and exports `[trimStart .. trimEnd]` directly via `OfflineAudioContext` (WAV 16/24/32-bit, MP3 via `lamejs`, OGG/WebM).
+- **Audioboard Voice Sequencer**: Scrollable stack of thin waveform rows (track name + waveform) sharing one unified cursor and Play transport, emerald-green waveform recoloring with `#index` bands for appended spans, a compact sequence bar for preview/reorder/delete, optional inter-clip pause (default `0s`), and combined `OfflineAudioContext` audio stitching.
 
 ---
 
