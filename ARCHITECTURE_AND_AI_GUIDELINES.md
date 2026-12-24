@@ -71,9 +71,10 @@ All modules adhere to the suite's **Modern Minimal Developer Workstation** aesth
 - **Grid Slicing**: Standalone grid-slicing path (`rows × cols`) bypassing standard transform pipelines, producing `name_rowX_colY.ext` files bundled into a ZIP export, with persistent `localStorage` settings.
 
 ### Audio Forge (`/Audio_Forge/`)
-- **Dual Mode (`Single Track | Audioboard`)**: Persisted via `audioforge-settings` (`mode`, `sequencePauseSec`, export format/rate/channels, loop/speed preferences, and zero-indexed sequential naming). Both modes share the same loaded `tracks[]` pool.
+- **Dual Mode (`Single Track | Audioboard`)**: Persisted via `audioforge-settings` (`mode`, `sequencePauseSec`, `singleZoom`, `boardZoom`, `exportSpeed`, export format/rate/channels, loop/speed preferences, and zero-indexed sequential naming). Both modes share the same loaded `tracks[]` pool.
 - **Focused Single-Track Trimmer & Loop Player**: Operates on one active `AudioBuffer` at a time with a lightweight horizontal track-switcher bar that preserves per-track `[trimStart, trimEnd]` selections and exports `[trimStart .. trimEnd]` directly via `OfflineAudioContext` (WAV 16/24/32-bit, MP3 via `lamejs`, OGG/WebM).
-- **Audioboard Voice Sequencer**: Scrollable stack of thin waveform rows (track name + waveform) sharing one unified cursor and Play transport, emerald-green waveform recoloring with `#index` bands for appended spans, a compact sequence bar for preview/reorder/delete, optional inter-clip pause (default `0s`), and combined `OfflineAudioContext` audio stitching.
+- **Audioboard Voice Sequencer**: Scrollable stack of thin waveform rows (sticky track names + synchronized `1.0×`–`12.0×` zoomed waveforms) sharing one unified cursor and Play transport (`Space` play, `S` play selection, `A` append), emerald-green waveform recoloring with `#index` bands for appended spans, a compact sequence bar for preview/reorder/delete, optional inter-clip pause (default `0s`), and combined `OfflineAudioContext` audio stitching.
+- **Pitch-Preserving Export Speed**: Shared `0.50×`–`2.00×` **Export Speed (Keep Pitch)** control backed by a phase-locked multi-channel WSOLA time-stretcher (mono guide signal alignment so stereo L/R channels stay phase-coherent), bypassed completely at `1.00×`.
 
 ---
 

@@ -655,6 +655,49 @@
             flex-wrap: wrap;
         }
 
+        .zoom-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .zoom-group .zoom-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 3px;
+            padding: 3px 7px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            line-height: 1.2;
+            transition: background var(--transition), color var(--transition);
+            white-space: nowrap;
+        }
+
+        .zoom-group .zoom-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text);
+        }
+
+        .zoom-group .zoom-readout {
+            min-width: 40px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 0 3px;
+            user-select: none;
+        }
+
         .waveform-shell {
             flex: 1;
             min-height: 180px;
@@ -819,24 +862,25 @@
             flex: 1;
             min-height: 0;
             overflow-y: auto;
-            overflow-x: hidden;
-            padding: 10px 16px;
+            overflow-x: auto;
+            padding: 6px 0 10px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
             background: var(--bg);
         }
 
         .board-row {
             height: 58px;
             min-height: 58px;
+            width: 100%;
+            min-width: 100%;
             flex-shrink: 0;
             display: flex;
             align-items: stretch;
             background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            overflow: hidden;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
             transition: border-color var(--transition), background var(--transition);
         }
 
@@ -846,9 +890,12 @@
         }
 
         .board-row-label {
+            position: sticky;
+            left: 0;
+            z-index: 20;
             width: 168px;
-            min-width: 140px;
-            padding: 6px 10px;
+            min-width: 168px;
+            padding: 6px 10px 6px 14px;
             border-right: 1px solid var(--border-light);
             display: flex;
             align-items: center;
@@ -1235,6 +1282,33 @@
             cursor: pointer;
         }
 
+        .export-speed-wrap {
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .export-speed-wrap input[type="range"] {
+            width: 100%;
+            margin: 4px 0 6px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .export-speed-readout {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .export-speed-readout.modified {
+            color: var(--accent);
+        }
+
         .time-bubble {
             position: fixed;
             bottom: 76px;
@@ -1328,7 +1402,7 @@
             }
             .board-row-label {
                 width: 120px;
-                min-width: 110px;
+                min-width: 120px;
             }
             .time-bubble {
                 display: none !important;
@@ -1385,7 +1459,7 @@
 
                     <div class="grid-2">
                         <button class="btn btn-sm" type="button" onclick="selectFullTrack()">Select Full Track</button>
-                        <button class="btn btn-sm" type="button" onclick="playSelection()">▶ Play Selection</button>
+                        <button class="btn btn-sm" type="button" onclick="playSelection()" title="Shortcut: S">▶ Play Selection (S)</button>
                     </div>
 
                     <div class="grid-2" style="margin-bottom:0;">
@@ -1449,7 +1523,7 @@
                     </div>
 
                     <div class="grid-2">
-                        <button class="btn btn-sm" type="button" onclick="playBoardSelection()" title="Shortcut: P">▶ Play Region</button>
+                        <button class="btn btn-sm" type="button" onclick="playBoardSelection()" title="Shortcut: S">▶ Play Region (S)</button>
                         <button class="btn btn-sm" type="button" onclick="clearBoardSelection()">Clear Region</button>
                     </div>
 
@@ -1527,6 +1601,20 @@
                     </select>
                 </div>
 
+                <div class="export-speed-wrap" title="Cleanly speeds up or slows down exported audio without changing pitch (WSOLA time-stretch)">
+                    <label class="field-label" for="exportSpeedInput" style="margin-bottom:2px;">
+                        <span>Export Speed (Keep Pitch)</span>
+                        <span class="export-speed-readout" id="exportSpeedReadout">1.00×</span>
+                    </label>
+                    <input type="range" id="exportSpeedInput" min="0.5" max="2.0" step="0.05" value="1.0" oninput="onExportSpeedChanged(this.value)" />
+                    <div class="grid-4" style="margin-bottom:0;">
+                        <button class="btn btn-sm export-speed-btn" type="button" data-espeed="1" onclick="setExportSpeed(1)">1.0×</button>
+                        <button class="btn btn-sm export-speed-btn" type="button" data-espeed="1.15" onclick="setExportSpeed(1.15)">1.15×</button>
+                        <button class="btn btn-sm export-speed-btn" type="button" data-espeed="1.25" onclick="setExportSpeed(1.25)">1.25×</button>
+                        <button class="btn btn-sm export-speed-btn" type="button" data-espeed="1.5" onclick="setExportSpeed(1.5)">1.5×</button>
+                    </div>
+                </div>
+
                 <div class="export-stack" id="singleExportButtons">
                     <button class="btn primary" id="exportSelectionBtn" type="button" onclick="exportSelectedRegion()" disabled>💾 Export Selected Region</button>
                     <button class="btn" id="exportFullBtn" type="button" onclick="exportFullTrack()" disabled>Export Full Track</button>
@@ -1567,9 +1655,12 @@
                             <div class="track-meta-line" id="trackMetaLine">00:00.0 · 44.1 kHz · Stereo</div>
                         </div>
                         <div class="stage-actions">
-                            <button class="btn btn-sm" type="button" onclick="zoomWaveform(-0.5)" title="Zoom out">🔍-</button>
-                            <button class="btn btn-sm" type="button" onclick="zoomWaveform(0.5)" title="Zoom in">🔍+</button>
-                            <button class="btn btn-sm" type="button" onclick="resetZoom()" title="Fit full track">Fit</button>
+                            <div class="zoom-group" title="Zoom timeline (Ctrl+Scroll, + / -, Ctrl+0 to fit)">
+                                <button class="zoom-btn" type="button" onclick="stepSingleZoom(-1)" title="Zoom out (-)">−</button>
+                                <span class="zoom-readout" id="singleZoomReadout">1.0×</span>
+                                <button class="zoom-btn" type="button" onclick="stepSingleZoom(1)" title="Zoom in (+)">+</button>
+                                <button class="zoom-btn" type="button" onclick="resetZoom()" title="Fit full track (Ctrl+0)">Fit</button>
+                            </div>
                             <button class="btn btn-sm" type="button" onclick="fileInput.click()" title="Load another track">Change Track</button>
                         </div>
                     </div>
@@ -1589,7 +1680,7 @@
                     </div>
 
                     <div class="waveform-hint">
-                        <span>Drag waveform to select a region · Drag blue edges to fine-tune · Single click to seek</span>
+                        <span>Drag to select · Ctrl+Scroll or +/− to zoom · Space play · S play selection</span>
                         <span class="mono" id="selectionSummaryText">00:00.00 – 00:00.00</span>
                     </div>
 
@@ -1600,7 +1691,7 @@
                             <button class="t-btn" type="button" onclick="stopPlayback()" title="Stop">⏹</button>
                             <button class="t-btn" type="button" onclick="seekRelative(5)" title="Forward 5s (→)">5s ⏩</button>
                             <button class="t-btn" id="loopToggleBtn" type="button" onclick="toggleLoop()" title="Toggle loop playback (L)">🔁 Loop: OFF</button>
-                            <button class="t-btn" id="playRegionBtn" type="button" onclick="playSelection()" title="Play selected region (P)">▶ Region</button>
+                            <button class="t-btn" id="playRegionBtn" type="button" onclick="playSelection()" title="Play selected region (S)">▶ Region (S)</button>
                         </div>
 
                         <div class="time-readout">
@@ -1622,9 +1713,15 @@
                 <div class="board-topbar">
                     <div class="board-topbar-info">
                         <span class="board-topbar-title" id="boardTrackCountTitle">Audioboard (0 tracks)</span>
-                        <span class="board-topbar-hint">Click any waveform to move cursor · Drag to highlight a sentence · Press Space to play or A to append</span>
+                        <span class="board-topbar-hint">Space play · S play selection · A append · Ctrl+Scroll or +/− zoom</span>
                     </div>
                     <div class="stage-actions">
+                        <div class="zoom-group" title="Zoom all audioboard waveforms (Ctrl+Scroll, + / -, Ctrl+0 to fit)">
+                            <button class="zoom-btn" type="button" onclick="stepBoardZoom(-1)" title="Zoom out (-)">−</button>
+                            <span class="zoom-readout" id="boardZoomReadout">1.0×</span>
+                            <button class="zoom-btn" type="button" onclick="stepBoardZoom(1)" title="Zoom in (+)">+</button>
+                            <button class="zoom-btn" type="button" onclick="resetBoardZoom()" title="Fit all tracks to width (Ctrl+0)">Fit</button>
+                        </div>
                         <button class="btn btn-sm" type="button" onclick="fileInput.click()">+ Add Audio Files</button>
                         <button class="btn btn-sm danger-ghost" type="button" onclick="clearAllTracks()">Clear All</button>
                     </div>
@@ -1640,7 +1737,7 @@
                         <button class="t-btn play-btn" id="boardPlayBtn" type="button" onclick="toggleBoardPlayPause()" title="Play from cursor / Pause (Space)">▶</button>
                         <button class="t-btn" type="button" onclick="stopPlayback()" title="Stop">⏹</button>
                         <button class="t-btn" type="button" onclick="seekBoardRelative(2)" title="Forward 2s (→)">2s ⏩</button>
-                        <button class="t-btn" id="boardPlaySelBtn" type="button" onclick="playBoardSelection()" title="Play highlighted region (P)">▶ Selection</button>
+                        <button class="t-btn" id="boardPlaySelBtn" type="button" onclick="playBoardSelection()" title="Play highlighted region (S)">▶ Selection (S)</button>
                         <button class="t-btn active" id="boardAppendBtn" type="button" onclick="appendActiveBoardSelection()" disabled title="Append selected region in order (A)">➕ Append (A)</button>
                     </div>
 
@@ -1705,8 +1802,15 @@
             masterVolume: 0.9,
             sequentialNaming: true,
             sequentialCounter: 0,
-            sequencePauseSec: 0
+            sequencePauseSec: 0,
+            singleZoom: 1.0,
+            boardZoom: 1.0,
+            exportSpeed: 1.0
         };
+
+        const ZOOM_STEPS = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0];
+        const MAX_ZOOM = 12.0;
+        const MAX_CANVAS_PX = 16000;
 
         let settings = loadSettings();
 
@@ -1731,7 +1835,8 @@
         let currentBuffer = null;
         let trimStart = 0;
         let trimEnd = 0;
-        let zoomLevel = 1.0;
+        let zoomLevel = clamp(parseFloat(settings.singleZoom) || 1.0, 1.0, MAX_ZOOM);
+        let boardZoomLevel = clamp(parseFloat(settings.boardZoom) || 1.0, 1.0, MAX_ZOOM);
 
         // Audioboard State
         let boardCursor = {
@@ -1797,6 +1902,8 @@
         const speedReadout = document.getElementById('speedReadout');
 
         // Audioboard DOM Refs
+        const singleZoomReadout = document.getElementById('singleZoomReadout');
+        const boardZoomReadout = document.getElementById('boardZoomReadout');
         const boardTrackCountTitle = document.getElementById('boardTrackCountTitle');
         const boardTrackList = document.getElementById('boardTrackList');
         const boardPlayBtn = document.getElementById('boardPlayBtn');
@@ -1827,6 +1934,8 @@
         const channelSelect = document.getElementById('channelSelect');
         const bitrateSelect = document.getElementById('bitrateSelect');
         const bitrateGroup = document.getElementById('bitrateGroup');
+        const exportSpeedInput = document.getElementById('exportSpeedInput');
+        const exportSpeedReadout = document.getElementById('exportSpeedReadout');
         const undoBtn = document.getElementById('undoBtn');
         const toolbarExportBtn = document.getElementById('toolbarExportBtn');
         const exportSelectionBtn = document.getElementById('exportSelectionBtn');
@@ -1868,7 +1977,10 @@
                     sequentialCounter: Math.max(0, parseInt(parsed.sequentialCounter, 10) || 0),
                     playbackSpeed: clamp(parseFloat(parsed.playbackSpeed) || 1.0, 0.5, 2.0),
                     masterVolume: clamp(parseFloat(parsed.masterVolume) ?? 0.9, 0, 1),
-                    sequencePauseSec: clamp(parseFloat(parsed.sequencePauseSec) || 0, 0, 10)
+                    sequencePauseSec: clamp(parseFloat(parsed.sequencePauseSec) || 0, 0, 10),
+                    singleZoom: clamp(parseFloat(parsed.singleZoom) || 1.0, 1.0, 12.0),
+                    boardZoom: clamp(parseFloat(parsed.boardZoom) || 1.0, 1.0, 12.0),
+                    exportSpeed: clamp(parseFloat(parsed.exportSpeed) || 1.0, 0.5, 2.0)
                 };
             } catch {
                 return { ...DEFAULT_SETTINGS };
@@ -1885,6 +1997,11 @@
             settings.sequentialNaming = sequentialNamingCheck.checked;
             settings.masterVolume = parseFloat(masterVolumeInput.value);
             settings.sequencePauseSec = clamp(parseFloat(sequencePauseInput.value) || 0, 0, 10);
+            settings.singleZoom = zoomLevel;
+            settings.boardZoom = boardZoomLevel;
+            if (exportSpeedInput) {
+                settings.exportSpeed = clamp(parseFloat(exportSpeedInput.value) || 1.0, 0.5, 2.0);
+            }
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
             } catch {
@@ -1895,6 +2012,8 @@
         window.saveSettings = saveSettings;
 
         function applySettingsToUI() {
+            zoomLevel = clamp(parseFloat(settings.singleZoom) || 1.0, 1.0, MAX_ZOOM);
+            boardZoomLevel = clamp(parseFloat(settings.boardZoom) || 1.0, 1.0, MAX_ZOOM);
             exportFormatSelect.value = settings.exportFormat;
             sampleRateSelect.value = settings.sampleRate;
             channelSelect.value = settings.channels;
@@ -1905,10 +2024,13 @@
             masterVolumeInput.value = String(settings.masterVolume);
             boardVolumeInput.value = String(settings.masterVolume);
             sequencePauseInput.value = String(settings.sequencePauseSec);
+            if (exportSpeedInput) exportSpeedInput.value = String(settings.exportSpeed);
             updateVolumeIcon(settings.masterVolume);
             updateLoopUI();
             updateSpeedUI();
+            updateExportSpeedUI();
             updateFormatUI();
+            updateZoomReadouts();
             updateExportPreview();
             applyModeUI();
         }
@@ -2162,7 +2284,8 @@
             renderTrackSwitcher();
             syncRegionUI();
             updateExportPreview();
-            resetZoom();
+            if (waveformShell) waveformShell.scrollLeft = 0;
+            resizeWaveform();
             updatePlayheadPosition(playbackStartOffset);
         }
 
@@ -2362,6 +2485,43 @@
                 playbackStartTime = getAudioContext().currentTime;
                 sourceNode.playbackRate.value = speed;
             }
+        };
+
+        function updateExportSpeedUI() {
+            const spd = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            if (exportSpeedInput) exportSpeedInput.value = String(spd);
+            if (exportSpeedReadout) {
+                exportSpeedReadout.textContent = `${spd.toFixed(2)}×`;
+                exportSpeedReadout.classList.toggle('modified', Math.abs(spd - 1.0) > 0.005);
+            }
+            document.querySelectorAll('.export-speed-btn').forEach((btn) => {
+                const val = parseFloat(btn.dataset.espeed);
+                btn.classList.toggle('active', Math.abs(val - spd) < 0.005);
+            });
+            if (sequenceStatsLabel) {
+                const count = appendedSequence.length;
+                const pauseSec = settings.sequencePauseSec || 0;
+                let clipsTotal = 0;
+                appendedSequence.forEach(c => { clipsTotal += (c.end - c.start); });
+                const rawDur = count > 0 ? clipsTotal + (count - 1) * pauseSec : 0;
+                const finalDur = spd > 0 ? rawDur / spd : rawDur;
+                const speedTag = Math.abs(spd - 1.0) > 0.005 ? ` @ ${spd.toFixed(2)}×` : '';
+                sequenceStatsLabel.textContent = `${count} clip${count === 1 ? '' : 's'} · ${formatTime(finalDur, 1)}${speedTag}`;
+            }
+        }
+
+        window.onExportSpeedChanged = function (val) {
+            settings.exportSpeed = clamp(parseFloat(val) || 1.0, 0.5, 2.0);
+            updateExportSpeedUI();
+            saveSettings();
+        };
+
+        window.setExportSpeed = function (speed) {
+            const spd = clamp(parseFloat(speed) || 1.0, 0.5, 2.0);
+            settings.exportSpeed = spd;
+            updateExportSpeedUI();
+            saveSettings();
+            showToast(Math.abs(spd - 1.0) <= 0.005 ? 'Export speed reset to 1.00×' : `Export speed set to ${spd.toFixed(2)}× (pitch preserved)`);
         };
 
         function updateVolumeIcon(val) {
@@ -2623,7 +2783,7 @@
 
             const rect = waveformWrap.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            waveformCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            waveformCanvas.width = Math.max(1, Math.min(MAX_CANVAS_PX, Math.floor(rect.width * dpr)));
             waveformCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
             drawWaveform();
             updateTimelineRuler();
@@ -2860,17 +3020,124 @@
             syncRegionUI();
         };
 
+        function updateZoomReadouts() {
+            if (singleZoomReadout) singleZoomReadout.textContent = `${zoomLevel.toFixed(1)}×`;
+            if (boardZoomReadout) boardZoomReadout.textContent = `${boardZoomLevel.toFixed(1)}×`;
+        }
+
+        function getNextZoomStep(current, dir) {
+            if (dir > 0) {
+                for (let i = 0; i < ZOOM_STEPS.length; i++) {
+                    if (ZOOM_STEPS[i] > current + 0.05) return ZOOM_STEPS[i];
+                }
+                return MAX_ZOOM;
+            }
+            for (let i = ZOOM_STEPS.length - 1; i >= 0; i--) {
+                if (ZOOM_STEPS[i] < current - 0.05) return ZOOM_STEPS[i];
+            }
+            return 1.0;
+        }
+
+        function setSingleZoom(nextZoom, anchorClientX = null, anchorRatioOverride = null) {
+            if (!currentBuffer || !waveformShell) return;
+            const clampedZoom = clamp(nextZoom, 1.0, MAX_ZOOM);
+            if (Math.abs(clampedZoom - zoomLevel) < 0.001) return;
+
+            const shellRect = waveformShell.getBoundingClientRect();
+            const innerW = Math.max(1, waveformScrollInner.getBoundingClientRect().width);
+            const focusOffsetX = anchorClientX !== null
+                ? clamp(anchorClientX - shellRect.left, 0, shellRect.width)
+                : clamp((getCurrentPlaybackTime() / currentBuffer.duration) * innerW - waveformShell.scrollLeft, 0, shellRect.width);
+            const ratio = anchorRatioOverride !== null
+                ? clamp(anchorRatioOverride, 0, 1)
+                : anchorClientX !== null
+                    ? clamp((waveformShell.scrollLeft + focusOffsetX) / innerW, 0, 1)
+                    : clamp(getCurrentPlaybackTime() / currentBuffer.duration, 0, 1);
+
+            zoomLevel = clampedZoom;
+            updateZoomReadouts();
+            resizeWaveform();
+
+            const newWidth = Math.max(shellRect.width, Math.floor(shellRect.width * zoomLevel));
+            waveformShell.scrollLeft = clamp(ratio * newWidth - focusOffsetX, 0, Math.max(0, newWidth - shellRect.width));
+            saveSettings();
+        }
+
+        window.stepSingleZoom = function (dir) {
+            if (!currentBuffer) return;
+            const next = getNextZoomStep(zoomLevel, dir);
+            if (Math.abs(next - zoomLevel) < 0.001) return;
+            setSingleZoom(next);
+            showToast(`Zoom ${zoomLevel.toFixed(1)}×`);
+        };
+
         window.zoomWaveform = function (delta) {
             if (!currentBuffer) return;
-            zoomLevel = clamp(zoomLevel + delta, 1.0, 8.0);
-            resizeWaveform();
+            setSingleZoom(zoomLevel + delta);
             showToast(`Zoom ${zoomLevel.toFixed(1)}×`);
         };
 
         window.resetZoom = function () {
             zoomLevel = 1.0;
+            updateZoomReadouts();
             if (waveformShell) waveformShell.scrollLeft = 0;
             resizeWaveform();
+            saveSettings();
+        };
+
+        function setBoardZoom(nextZoom, anchorClientX = null) {
+            if (!tracks.length || !boardTrackList) return;
+            const clampedZoom = clamp(nextZoom, 1.0, MAX_ZOOM);
+            if (Math.abs(clampedZoom - boardZoomLevel) < 0.001) return;
+
+            const listRect = boardTrackList.getBoundingClientRect();
+            const firstLabel = boardTrackList.querySelector('.board-row-label');
+            const labelWidth = firstLabel ? firstLabel.offsetWidth : 168;
+            const viewportWaveWidth = Math.max(120, boardTrackList.clientWidth - labelWidth);
+            const oldWaveWidth = Math.max(viewportWaveWidth, Math.floor(viewportWaveWidth * boardZoomLevel));
+            const activeTrack = getBoardActiveTrack();
+
+            let focusInWave = viewportWaveWidth * 0.5;
+            let ratio = 0;
+            if (anchorClientX !== null) {
+                focusInWave = clamp(anchorClientX - listRect.left - labelWidth, 0, viewportWaveWidth);
+                ratio = clamp((boardTrackList.scrollLeft + focusInWave) / oldWaveWidth, 0, 1);
+            } else if (activeTrack && activeTrack.buffer.duration > 0) {
+                ratio = clamp(boardCursor.time / activeTrack.buffer.duration, 0, 1);
+                const cursorScreenX = ratio * oldWaveWidth - boardTrackList.scrollLeft;
+                focusInWave = (cursorScreenX >= 0 && cursorScreenX <= viewportWaveWidth)
+                    ? cursorScreenX
+                    : viewportWaveWidth * 0.35;
+            }
+
+            boardZoomLevel = clampedZoom;
+            updateZoomReadouts();
+            redrawAllBoardWaveforms();
+
+            const newWaveWidth = boardZoomLevel <= 1.001
+                ? viewportWaveWidth
+                : Math.floor(viewportWaveWidth * boardZoomLevel);
+            const maxScroll = Math.max(0, newWaveWidth - viewportWaveWidth);
+            boardTrackList.scrollLeft = boardZoomLevel <= 1.001
+                ? 0
+                : clamp(ratio * newWaveWidth - focusInWave, 0, maxScroll);
+            saveSettings();
+        }
+
+        window.stepBoardZoom = function (dir) {
+            if (!tracks.length) return;
+            const next = getNextZoomStep(boardZoomLevel, dir);
+            if (Math.abs(next - boardZoomLevel) < 0.001) return;
+            setBoardZoom(next);
+            showToast(`Audioboard zoom ${boardZoomLevel.toFixed(1)}×`);
+        };
+
+        window.resetBoardZoom = function () {
+            boardZoomLevel = 1.0;
+            updateZoomReadouts();
+            if (boardTrackList) boardTrackList.scrollLeft = 0;
+            redrawAllBoardWaveforms();
+            saveSettings();
         };
 
         // ── Destructive Single-Track Trim & Cut ──────────────────────────
@@ -3115,6 +3382,11 @@
             if (settings.mode !== 'audioboard' || !tracks.length) return;
             const rows = boardTrackList.querySelectorAll('.board-row');
             const dpr = window.devicePixelRatio || 1;
+            const firstLabel = boardTrackList.querySelector('.board-row-label');
+            const labelWidth = firstLabel ? firstLabel.offsetWidth : 168;
+            const viewportWaveWidth = Math.max(120, boardTrackList.clientWidth - labelWidth);
+            const isZoomed = boardZoomLevel > 1.001;
+            const targetWaveWidth = isZoomed ? Math.floor(viewportWaveWidth * boardZoomLevel) : viewportWaveWidth;
 
             rows.forEach((row) => {
                 const track = getTrackById(row.dataset.trackId);
@@ -3123,10 +3395,21 @@
                 const appendedLayer = row.querySelector('.board-appended-layer');
                 if (!track || !waveWrap || !canvas) return;
 
-                const rect = waveWrap.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0) return;
+                if (isZoomed) {
+                    row.style.width = `${labelWidth + targetWaveWidth}px`;
+                    waveWrap.style.flex = 'none';
+                    waveWrap.style.width = `${targetWaveWidth}px`;
+                } else {
+                    row.style.width = '100%';
+                    waveWrap.style.flex = '1';
+                    waveWrap.style.width = '';
+                }
 
-                canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+                const rect = waveWrap.getBoundingClientRect();
+                const drawCssW = isZoomed ? targetWaveWidth : rect.width;
+                if (drawCssW <= 0 || rect.height <= 0) return;
+
+                canvas.width = Math.max(1, Math.min(MAX_CANVAS_PX, Math.floor(drawCssW * dpr)));
                 canvas.height = Math.max(1, Math.floor(rect.height * dpr));
 
                 const clipsForTrack = [];
@@ -3557,9 +3840,12 @@
             const pauseSec = settings.sequencePauseSec || 0;
             let clipsTotal = 0;
             appendedSequence.forEach(c => { clipsTotal += (c.end - c.start); });
-            const totalDuration = count > 0 ? clipsTotal + (count - 1) * pauseSec : 0;
+            const rawTotalDuration = count > 0 ? clipsTotal + (count - 1) * pauseSec : 0;
+            const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            const finalDuration = exportSpeed > 0 ? rawTotalDuration / exportSpeed : rawTotalDuration;
+            const speedTag = Math.abs(exportSpeed - 1.0) > 0.005 ? ` @ ${exportSpeed.toFixed(2)}×` : '';
 
-            sequenceStatsLabel.textContent = `${count} clip${count === 1 ? '' : 's'} · ${formatTime(totalDuration, 1)}`;
+            sequenceStatsLabel.textContent = `${count} clip${count === 1 ? '' : 's'} · ${formatTime(finalDuration, 1)}${speedTag}`;
 
             const disabled = count === 0;
             previewSeqBtn.disabled = disabled;
@@ -3701,8 +3987,15 @@
                 return;
             }
 
+            const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            const willStretch = Math.abs(exportSpeed - 1.0) > 0.005;
+            if (willStretch) {
+                previewSeqBtn.disabled = true;
+                previewSeqBtn.textContent = '⏳ Preparing…';
+            }
+
             try {
-                const { buffer, timings } = await renderCombinedSequenceBuffer(false);
+                const { buffer, timings } = await renderCombinedSequenceBuffer(false, true);
                 const ctx = getAudioContext();
                 stopSourceOnly();
                 boardPlayBtn.textContent = '▶';
@@ -3721,6 +4014,7 @@
                 sourceNode.start(0);
 
                 isPlaying = true;
+                previewSeqBtn.disabled = false;
                 previewSeqBtn.textContent = '⏹ Stop Preview';
                 previewSeqBtn.classList.add('active');
 
@@ -3732,11 +4026,164 @@
 
                 rafId = requestAnimationFrame(updatePlaybackProgress);
             } catch (err) {
+                previewSeqBtn.disabled = appendedSequence.length === 0;
+                previewSeqBtn.textContent = '▶ Preview Sequence';
+                previewSeqBtn.classList.remove('active');
                 showToast(`Preview error: ${err.message}`);
             }
         };
 
-        async function renderCombinedSequenceBuffer(useExportSettings = true) {
+        // ── Phase-Locked Multi-Channel WSOLA Time-Stretcher (Pitch-Safe) ──
+        function yieldToUI() {
+            return new Promise((resolve) => setTimeout(resolve, 0));
+        }
+
+        async function timeStretchAudioBuffer(audioBuffer, speed) {
+            const safeSpeed = clamp(parseFloat(speed) || 1.0, 0.5, 2.0);
+            if (Math.abs(safeSpeed - 1.0) <= 0.005) {
+                return audioBuffer;
+            }
+
+            const stretchFactor = 1.0 / safeSpeed;
+            const numChannels = audioBuffer.numberOfChannels;
+            const sampleRate = audioBuffer.sampleRate;
+            const inLen = audioBuffer.length;
+            const outLen = Math.max(1, Math.round(inLen * stretchFactor));
+
+            const inputs = [];
+            const outputs = [];
+            for (let ch = 0; ch < numChannels; ch++) {
+                inputs.push(audioBuffer.getChannelData(ch));
+                outputs.push(new Float32Array(outLen));
+            }
+            const norm = new Float32Array(outLen);
+
+            // Mono guide signal guarantees identical frame offsets across L/R (zero stereo phasing)
+            let guide;
+            if (numChannels === 1) {
+                guide = inputs[0];
+            } else {
+                guide = new Float32Array(inLen);
+                const invCh = 1 / numChannels;
+                for (let ch = 0; ch < numChannels; ch++) {
+                    const data = inputs[ch];
+                    for (let i = 0; i < inLen; i++) {
+                        guide[i] += data[i] * invCh;
+                    }
+                }
+            }
+
+            // 26 ms Hann window, 50% overlap (COLA), ±12 ms pitch-period search
+            let winLen = Math.round(0.026 * sampleRate);
+            if (winLen % 2 !== 0) winLen++;
+            winLen = clamp(winLen, 256, 2048);
+            const synHop = winLen >> 1;
+            const delta = Math.round(0.012 * sampleRate);
+
+            const win = new Float32Array(winLen);
+            for (let i = 0; i < winLen; i++) {
+                win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (winLen - 1)));
+            }
+
+            const firstCopy = Math.min(winLen, inLen, outLen);
+            for (let i = 0; i < firstCopy; i++) {
+                const w = win[i];
+                for (let ch = 0; ch < numChannels; ch++) {
+                    outputs[ch][i] += inputs[ch][i] * w;
+                }
+                norm[i] += w;
+            }
+
+            let prevBestIn = 0;
+            const totalFrames = Math.ceil(outLen / synHop);
+
+            for (let frame = 1; frame < totalFrames; frame++) {
+                const outPos = frame * synHop;
+                if (outPos >= outLen) break;
+
+                const targetIn = Math.round(outPos / stretchFactor);
+                const naturalIn = prevBestIn + synHop;
+
+                const minD = Math.max(-delta, -targetIn);
+                const maxD = Math.min(delta, inLen - winLen - targetIn);
+
+                let bestOffset = 0;
+                if (minD <= maxD && naturalIn + synHop < inLen) {
+                    let bestScore = -Infinity;
+                    const corrLen = Math.min(synHop, inLen - naturalIn);
+
+                    // Coarse correlation search (step 3, stride 2)
+                    for (let d = minD; d <= maxD; d += 3) {
+                        const cand = targetIn + d;
+                        let dot = 0, eA = 0, eB = 0;
+                        for (let j = 0; j < corrLen; j += 2) {
+                            const a = guide[cand + j];
+                            const b = guide[naturalIn + j];
+                            dot += a * b;
+                            eA += a * a;
+                            eB += b * b;
+                        }
+                        const score = dot / (Math.sqrt(eA * eB) + 1e-9);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestOffset = d;
+                        }
+                    }
+
+                    // Fine single-sample refinement around best coarse match
+                    const fineStart = Math.max(minD, bestOffset - 3);
+                    const fineEnd = Math.min(maxD, bestOffset + 3);
+                    for (let d = fineStart; d <= fineEnd; d++) {
+                        const cand = targetIn + d;
+                        let dot = 0, eA = 0, eB = 0;
+                        for (let j = 0; j < corrLen; j++) {
+                            const a = guide[cand + j];
+                            const b = guide[naturalIn + j];
+                            dot += a * b;
+                            eA += a * a;
+                            eB += b * b;
+                        }
+                        const score = dot / (Math.sqrt(eA * eB) + 1e-9);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestOffset = d;
+                        }
+                    }
+                }
+
+                const chosenIn = clamp(targetIn + bestOffset, 0, Math.max(0, inLen - 1));
+                prevBestIn = chosenIn;
+
+                const copyLen = Math.min(winLen, inLen - chosenIn, outLen - outPos);
+                for (let i = 0; i < copyLen; i++) {
+                    const w = win[i];
+                    const srcIdx = chosenIn + i;
+                    const dstIdx = outPos + i;
+                    for (let ch = 0; ch < numChannels; ch++) {
+                        outputs[ch][dstIdx] += inputs[ch][srcIdx] * w;
+                    }
+                    norm[dstIdx] += w;
+                }
+
+                if (frame % 80 === 0) {
+                    await yieldToUI();
+                }
+            }
+
+            const ctx = getAudioContext();
+            const outBuffer = ctx.createBuffer(numChannels, outLen, sampleRate);
+            for (let ch = 0; ch < numChannels; ch++) {
+                const dst = outBuffer.getChannelData(ch);
+                const src = outputs[ch];
+                for (let i = 0; i < outLen; i++) {
+                    const val = norm[i] > 1e-4 ? src[i] / norm[i] : src[i];
+                    dst[i] = val > 1 ? 1 : (val < -1 ? -1 : val);
+                }
+            }
+            return outBuffer;
+        }
+
+        async function renderCombinedSequenceBuffer(useExportSettings = true, applyExportSpeed = false) {
             if (!appendedSequence.length) throw new Error('Sequence is empty');
 
             const firstTrack = getTrackById(appendedSequence[0].trackId) || tracks[0];
@@ -3780,7 +4227,16 @@
                 src.start(item.startAt, item.offset, item.duration);
             }
 
-            const buffer = await offline.startRendering();
+            let buffer = await offline.startRendering();
+            const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            if (applyExportSpeed && Math.abs(exportSpeed - 1.0) > 0.005) {
+                buffer = await timeStretchAudioBuffer(buffer, exportSpeed);
+                const invSpeed = 1.0 / exportSpeed;
+                for (let i = 0; i < timings.length; i++) {
+                    timings[i].startAt *= invSpeed;
+                    timings[i].endAt *= invSpeed;
+                }
+            }
             return { buffer, timings };
         }
 
@@ -3792,14 +4248,18 @@
 
             const prevDockLabel = dockExportCombinedBtn.textContent;
             const prevSideLabel = exportCombinedBtn.textContent;
+            const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            const statusText = Math.abs(exportSpeed - 1.0) > 0.005
+                ? `⏳ Processing (${exportSpeed.toFixed(2)}×)…`
+                : '⏳ Stitching…';
             dockExportCombinedBtn.disabled = true;
             exportCombinedBtn.disabled = true;
             toolbarExportBtn.disabled = true;
-            dockExportCombinedBtn.textContent = '⏳ Stitching…';
-            exportCombinedBtn.textContent = '⏳ Stitching…';
+            dockExportCombinedBtn.textContent = statusText;
+            exportCombinedBtn.textContent = statusText;
 
             try {
-                const { buffer } = await renderCombinedSequenceBuffer(true);
+                const { buffer } = await renderCombinedSequenceBuffer(true, true);
                 const format = exportFormatSelect.value;
                 const blob = await encodeRenderedBuffer(buffer, format);
 
@@ -3811,7 +4271,8 @@
                     settings.sequentialCounter += 1;
                     saveSettings();
                 }
-                showToast(`Exported ${fileName}`);
+                const spdNote = Math.abs(exportSpeed - 1.0) > 0.005 ? ` (${exportSpeed.toFixed(2)}×, pitch kept)` : '';
+                showToast(`Exported ${fileName}${spdNote}`);
             } catch (err) {
                 showToast(`Export failed: ${err.message}`);
             } finally {
@@ -3838,7 +4299,12 @@
             src.buffer = sourceBuf;
             src.connect(offline.destination);
             src.start(0, safeStart, duration);
-            return offline.startRendering();
+            let rendered = await offline.startRendering();
+            const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
+            if (Math.abs(exportSpeed - 1.0) > 0.005) {
+                rendered = await timeStretchAudioBuffer(rendered, exportSpeed);
+            }
+            return rendered;
         }
 
         async function encodeRenderedBuffer(rendered, format) {
@@ -4043,18 +4509,56 @@
             setTimeout(() => URL.revokeObjectURL(url), 4000);
         }
 
+        // ── Timeline Wheel Zoom (Ctrl/Cmd + Scroll, Shift + Scroll pan) ──
+        if (waveformShell) {
+            waveformShell.addEventListener('wheel', (e) => {
+                if (!currentBuffer) return;
+                if (e.ctrlKey || e.metaKey || e.altKey) {
+                    e.preventDefault();
+                    const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+                    setSingleZoom(zoomLevel * factor, e.clientX);
+                } else if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.preventDefault();
+                    waveformShell.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+        }
+
+        if (boardTrackList) {
+            boardTrackList.addEventListener('wheel', (e) => {
+                if (!tracks.length) return;
+                if (e.ctrlKey || e.metaKey || e.altKey) {
+                    e.preventDefault();
+                    const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+                    setBoardZoom(boardZoomLevel * factor, e.clientX);
+                } else if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.preventDefault();
+                    boardTrackList.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+        }
+
         // ── Keyboard Shortcuts ───────────────────────────────────────────
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
 
             if (settings.mode === 'audioboard') {
-                if (e.code === 'Space') {
+                if ((e.ctrlKey || e.metaKey) && e.code === 'Digit0') {
+                    e.preventDefault();
+                    resetBoardZoom();
+                } else if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+                    e.preventDefault();
+                    stepBoardZoom(1);
+                } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+                    e.preventDefault();
+                    stepBoardZoom(-1);
+                } else if (e.code === 'Space') {
                     e.preventDefault();
                     toggleBoardPlayPause();
                 } else if (e.code === 'KeyA') {
                     e.preventDefault();
                     appendActiveBoardSelection();
-                } else if (e.code === 'KeyP') {
+                } else if (e.code === 'KeyS') {
                     e.preventDefault();
                     playBoardSelection();
                 } else if (e.code === 'KeyI') {
@@ -4073,12 +4577,22 @@
                 return;
             }
 
-            if (e.code === 'Space') {
+            if ((e.ctrlKey || e.metaKey) && e.code === 'Digit0') {
+                e.preventDefault();
+                resetZoom();
+            } else if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+                e.preventDefault();
+                stepSingleZoom(1);
+            } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+                e.preventDefault();
+                stepSingleZoom(-1);
+            } else if (e.code === 'Space') {
                 e.preventDefault();
                 togglePlayPause();
             } else if (e.code === 'KeyL') {
                 toggleLoop();
-            } else if (e.code === 'KeyP') {
+            } else if (e.code === 'KeyS') {
+                e.preventDefault();
                 playSelection();
             } else if (e.code === 'KeyI') {
                 setTrimStartToPlayhead();
