@@ -952,6 +952,151 @@
             background: rgba(128, 128, 128, 0.14);
         }
 
+        .board-row-vol {
+            height: 20px;
+            min-width: 22px;
+            padding: 0 4px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            cursor: pointer;
+            opacity: 0.72;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            transition: background var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition);
+        }
+
+        .board-row:hover .board-row-vol,
+        .board-row-vol:focus-visible,
+        .board-row-vol.open,
+        .board-row-vol.modified {
+            opacity: 1;
+        }
+
+        .board-row-vol:hover,
+        .board-row-vol.open {
+            background: rgba(128, 128, 128, 0.14);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .board-row-vol.modified {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .level-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .level-inline input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .track-vol-popover {
+            position: fixed;
+            z-index: 420;
+            width: 228px;
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track-vol-popover.hidden {
+            display: none;
+        }
+
+        .track-vol-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .track-vol-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-vol-readout {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .track-vol-popover input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .track-vol-presets {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .track-vol-presets button {
+            flex: 1;
+            padding: 3px 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            cursor: pointer;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+
+        .track-vol-presets button:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .track-vol-presets button.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
         .board-wave-wrap {
             position: relative;
             flex: 1;
@@ -1765,6 +1910,10 @@
                                 <span>Pause (s):</span>
                                 <input class="mono" type="number" id="sequencePauseInput" min="0" max="10" step="0.05" value="0" onchange="onSequencePauseChanged(this.value)" />
                             </label>
+                            <label class="level-inline" title="Match loudness across appended clips with gentle peak limiting on preview and export">
+                                <input type="checkbox" id="boardLevelVolumeCheck" onchange="onBoardLevelVolumeChanged(this.checked)" />
+                                <span>Match volume</span>
+                            </label>
                             <button class="btn btn-sm" id="previewSeqBtn" type="button" onclick="togglePreviewSequence()" disabled>▶ Preview Sequence</button>
                             <button class="btn btn-sm danger-ghost" id="clearSeqBtn" type="button" onclick="clearSequence()" disabled>Clear Sequence</button>
                             <button class="btn btn-sm success-btn" id="dockExportCombinedBtn" type="button" onclick="exportCombinedSequence()" disabled>💾 Export Combined</button>
@@ -1782,6 +1931,19 @@
     <div class="time-bubble" id="timeBubble">00:00.00</div>
     <div class="global-drop-overlay" id="globalDropOverlay">
         <div class="global-drop-card">Drop audio files to load into Audio Forge</div>
+    </div>
+    <div class="track-vol-popover hidden" id="trackVolumePopover" role="dialog" aria-label="Track volume">
+        <div class="track-vol-head">
+            <span class="track-vol-title" id="trackVolTitle">Track</span>
+            <span class="track-vol-readout" id="trackVolReadout">100% (0.0 dB)</span>
+        </div>
+        <input type="range" id="trackVolSlider" min="0" max="2.5" step="0.05" value="1" oninput="onTrackVolSliderInput(this.value)" aria-label="Track gain" />
+        <div class="track-vol-presets" id="trackVolPresets">
+            <button type="button" data-gain="0.5" onclick="setActiveTrackGain(0.5)">50%</button>
+            <button type="button" data-gain="1" onclick="setActiveTrackGain(1)">100%</button>
+            <button type="button" data-gain="1.5" onclick="setActiveTrackGain(1.5)">150%</button>
+            <button type="button" data-gain="2" onclick="setActiveTrackGain(2)">200%</button>
+        </div>
     </div>
     <div class="toast" id="toast"></div>
 
@@ -1805,7 +1967,8 @@
             sequencePauseSec: 0,
             singleZoom: 1.0,
             boardZoom: 1.0,
-            exportSpeed: 1.0
+            exportSpeed: 1.0,
+            boardLevelVolume: false
         };
 
         const ZOOM_STEPS = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0];
@@ -1818,6 +1981,9 @@
         let audioCtx = null;
         let sourceNode = null;
         let gainNode = null;
+        let activeTrackGainNode = null;
+        let activeTrackGainTrackId = null;
+        let openVolPopoverTrackId = null;
         let isPlaying = false;
         let playbackKind = 'single'; // 'single' | 'board-cursor' | 'board-sel' | 'board-seq' | 'board-chip'
         let playbackStartTime = 0;
@@ -1830,7 +1996,7 @@
         let rafId = null;
 
         // Shared Loaded Tracks Pool
-        const tracks = []; // { id, originalName, baseName, size, buffer, trimStart, trimEnd, history: [] }
+        const tracks = []; // { id, originalName, baseName, size, buffer, gain, trimStart, trimEnd, history: [] }
         let activeTrackId = null;
         let currentBuffer = null;
         let trimStart = 0;
@@ -1916,6 +2082,11 @@
         const boardCurTimeDisplay = document.getElementById('boardCurTimeDisplay');
         const boardTotalTimeDisplay = document.getElementById('boardTotalTimeDisplay');
         const sequencePauseInput = document.getElementById('sequencePauseInput');
+        const boardLevelVolumeCheck = document.getElementById('boardLevelVolumeCheck');
+        const trackVolumePopover = document.getElementById('trackVolumePopover');
+        const trackVolTitle = document.getElementById('trackVolTitle');
+        const trackVolReadout = document.getElementById('trackVolReadout');
+        const trackVolSlider = document.getElementById('trackVolSlider');
         const sequenceStatsLabel = document.getElementById('sequenceStatsLabel');
         const sequenceStrip = document.getElementById('sequenceStrip');
         const previewSeqBtn = document.getElementById('previewSeqBtn');
@@ -1980,7 +2151,8 @@
                     sequencePauseSec: clamp(parseFloat(parsed.sequencePauseSec) || 0, 0, 10),
                     singleZoom: clamp(parseFloat(parsed.singleZoom) || 1.0, 1.0, 12.0),
                     boardZoom: clamp(parseFloat(parsed.boardZoom) || 1.0, 1.0, 12.0),
-                    exportSpeed: clamp(parseFloat(parsed.exportSpeed) || 1.0, 0.5, 2.0)
+                    exportSpeed: clamp(parseFloat(parsed.exportSpeed) || 1.0, 0.5, 2.0),
+                    boardLevelVolume: !!parsed.boardLevelVolume
                 };
             } catch {
                 return { ...DEFAULT_SETTINGS };
@@ -1997,6 +2169,9 @@
             settings.sequentialNaming = sequentialNamingCheck.checked;
             settings.masterVolume = parseFloat(masterVolumeInput.value);
             settings.sequencePauseSec = clamp(parseFloat(sequencePauseInput.value) || 0, 0, 10);
+            if (boardLevelVolumeCheck) {
+                settings.boardLevelVolume = !!boardLevelVolumeCheck.checked;
+            }
             settings.singleZoom = zoomLevel;
             settings.boardZoom = boardZoomLevel;
             if (exportSpeedInput) {
@@ -2024,6 +2199,7 @@
             masterVolumeInput.value = String(settings.masterVolume);
             boardVolumeInput.value = String(settings.masterVolume);
             sequencePauseInput.value = String(settings.sequencePauseSec);
+            if (boardLevelVolumeCheck) boardLevelVolumeCheck.checked = !!settings.boardLevelVolume;
             if (exportSpeedInput) exportSpeedInput.value = String(settings.exportSpeed);
             updateVolumeIcon(settings.masterVolume);
             updateLoopUI();
@@ -2200,6 +2376,7 @@
                         baseName,
                         size: file.size,
                         buffer: decoded,
+                        gain: 1.0,
                         trimStart: 0,
                         trimEnd: decoded.duration,
                         history: []
@@ -2301,6 +2478,7 @@
             const idx = tracks.findIndex(t => t.id === trackId);
             if (idx === -1) return;
 
+            if (openVolPopoverTrackId === trackId) closeTrackVolumePopover();
             const wasSingleActive = trackId === activeTrackId;
             const wasBoardCursor = trackId === boardCursor.trackId;
             tracks.splice(idx, 1);
@@ -2548,11 +2726,155 @@
                 } catch {}
                 sourceNode = null;
             }
+            if (activeTrackGainNode) {
+                try {
+                    activeTrackGainNode.disconnect();
+                } catch {}
+                activeTrackGainNode = null;
+                activeTrackGainTrackId = null;
+            }
             if (rafId) {
                 cancelAnimationFrame(rafId);
                 rafId = null;
             }
         }
+
+        window.onBoardLevelVolumeChanged = function (checked) {
+            settings.boardLevelVolume = !!checked;
+            saveSettings();
+            showToast(settings.boardLevelVolume ? 'Export volume matching enabled' : 'Export volume matching disabled');
+        };
+
+        function formatGainDb(gain) {
+            if (gain <= 0.001) return 'Mute';
+            const db = 20 * Math.log10(gain);
+            return `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
+        }
+
+        function updateTrackVolButtonUI(btn, track) {
+            if (!btn || !track) return;
+            const g = clamp(typeof track.gain === 'number' ? track.gain : 1.0, 0, 2.5);
+            const isModified = Math.abs(g - 1.0) > 0.01;
+            btn.classList.toggle('modified', isModified);
+            btn.classList.toggle('open', openVolPopoverTrackId === track.id);
+            if (isModified) {
+                btn.textContent = g <= 0.001 ? '🔇' : `${Math.round(g * 100)}%`;
+            } else {
+                btn.textContent = '🔊';
+            }
+            btn.title = `Track volume: ${Math.round(g * 100)}% (${formatGainDb(g)})`;
+        }
+
+        function positionVolumePopover(anchorEl) {
+            if (!anchorEl || !trackVolumePopover) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const popW = 228;
+            const popH = 112;
+            let left = rect.right + 8;
+            if (left + popW > window.innerWidth - 10) {
+                left = Math.max(10, rect.left - popW - 8);
+            }
+            let top = rect.top + (rect.height - popH) / 2;
+            top = clamp(top, 10, Math.max(10, window.innerHeight - popH - 10));
+            trackVolumePopover.style.left = `${Math.round(left)}px`;
+            trackVolumePopover.style.top = `${Math.round(top)}px`;
+        }
+
+        function updateVolumePopoverUI(track) {
+            if (!track) return;
+            const g = clamp(typeof track.gain === 'number' ? track.gain : 1.0, 0, 2.5);
+            trackVolTitle.textContent = track.baseName || track.originalName;
+            trackVolReadout.textContent = `${Math.round(g * 100)}% (${formatGainDb(g)})`;
+            trackVolSlider.value = String(g);
+            trackVolumePopover.querySelectorAll('.track-vol-presets button').forEach((b) => {
+                const val = parseFloat(b.dataset.gain);
+                b.classList.toggle('active', Math.abs(val - g) < 0.02);
+            });
+        }
+
+        function closeTrackVolumePopover() {
+            if (!openVolPopoverTrackId) return;
+            openVolPopoverTrackId = null;
+            trackVolumePopover.classList.add('hidden');
+            boardTrackList.querySelectorAll('.board-row-vol.open').forEach((b) => b.classList.remove('open'));
+        }
+
+        function toggleTrackVolumePopover(trackId, anchorBtn, ev) {
+            if (ev) ev.stopPropagation();
+            if (openVolPopoverTrackId === trackId) {
+                closeTrackVolumePopover();
+                return;
+            }
+            const track = getTrackById(trackId);
+            if (!track) return;
+            closeTrackVolumePopover();
+            openVolPopoverTrackId = trackId;
+            updateVolumePopoverUI(track);
+            trackVolumePopover.classList.remove('hidden');
+            positionVolumePopover(anchorBtn);
+            anchorBtn.classList.add('open');
+        }
+
+        function applyTrackGainValue(trackId, rawGain) {
+            const track = getTrackById(trackId);
+            if (!track) return;
+            const g = clamp(parseFloat(rawGain), 0, 2.5);
+            track.gain = Number.isFinite(g) ? g : 1.0;
+
+            if (activeTrackGainNode && activeTrackGainTrackId === track.id) {
+                activeTrackGainNode.gain.value = track.gain;
+            }
+
+            if (openVolPopoverTrackId === track.id) {
+                updateVolumePopoverUI(track);
+            }
+
+            const row = boardTrackList.querySelector(`.board-row[data-track-id="${track.id}"]`);
+            if (row) {
+                const volBtn = row.querySelector('.board-row-vol');
+                updateTrackVolButtonUI(volBtn, track);
+                const canvas = row.querySelector('canvas.board-wave-canvas');
+                if (canvas) {
+                    const clipsForTrack = [];
+                    appendedSequence.forEach((clip, idx) => {
+                        if (clip.trackId === track.id) {
+                            clipsForTrack.push({ start: clip.start, end: clip.end, seqIndex: idx });
+                        }
+                    });
+                    drawBufferWaveform(canvas, track.buffer, clipsForTrack, track.gain);
+                }
+            }
+        }
+
+        window.onTrackVolSliderInput = function (val) {
+            if (!openVolPopoverTrackId) return;
+            applyTrackGainValue(openVolPopoverTrackId, val);
+        };
+
+        window.setActiveTrackGain = function (val) {
+            if (!openVolPopoverTrackId) return;
+            applyTrackGainValue(openVolPopoverTrackId, val);
+        };
+
+        document.addEventListener('mousedown', (e) => {
+            if (!openVolPopoverTrackId) return;
+            if (trackVolumePopover.contains(e.target)) return;
+            if (e.target.closest && e.target.closest('.board-row-vol')) return;
+            closeTrackVolumePopover();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && openVolPopoverTrackId) {
+                closeTrackVolumePopover();
+            }
+        });
+        if (boardTrackList) {
+            boardTrackList.addEventListener('scroll', () => {
+                if (openVolPopoverTrackId) closeTrackVolumePopover();
+            }, { passive: true });
+        }
+        window.addEventListener('resize', () => {
+            if (openVolPopoverTrackId) closeTrackVolumePopover();
+        });
 
         // ── Single-Track Playback ────────────────────────────────────────
         function getPlaybackBounds(forceSelection = false) {
@@ -2798,7 +3120,7 @@
             }
         });
 
-        function drawBufferWaveform(canvas, buffer, appendedSpans = []) {
+        function drawBufferWaveform(canvas, buffer, appendedSpans = [], gainScale = 1.0) {
             if (!canvas || !buffer) return;
             const ctx = canvas.getContext('2d');
             const width = canvas.width;
@@ -2825,6 +3147,7 @@
             const duration = buffer.duration;
             const samplesPerPixel = Math.max(1, totalSamples / width);
             const sampleStride = Math.max(1, Math.floor(samplesPerPixel / 14));
+            const visualGain = Number.isFinite(gainScale) ? gainScale : 1.0;
 
             for (let x = 0; x < width; x++) {
                 const startIdx = Math.floor(x * samplesPerPixel);
@@ -2833,7 +3156,7 @@
                 let max = -1.0;
 
                 for (let j = startIdx; j < endIdx; j += sampleStride) {
-                    const s = (leftData[j] + rightData[j]) * 0.5;
+                    const s = clamp((leftData[j] + rightData[j]) * 0.5 * visualGain, -1.0, 1.0);
                     if (s < min) min = s;
                     if (s > max) max = s;
                 }
@@ -3292,6 +3615,12 @@
                 nameEl.className = 'board-row-name';
                 nameEl.textContent = track.baseName || track.originalName;
 
+                const volBtn = document.createElement('button');
+                volBtn.type = 'button';
+                volBtn.className = 'board-row-vol';
+                updateTrackVolButtonUI(volBtn, track);
+                volBtn.onclick = (e) => toggleTrackVolumePopover(track.id, volBtn, e);
+
                 const removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
                 removeBtn.className = 'board-row-remove';
@@ -3300,6 +3629,7 @@
                 removeBtn.onclick = (e) => removeTrack(track.id, e);
 
                 labelCell.appendChild(nameEl);
+                labelCell.appendChild(volBtn);
                 labelCell.appendChild(removeBtn);
 
                 const waveWrap = document.createElement('div');
@@ -3419,7 +3749,7 @@
                     }
                 });
 
-                drawBufferWaveform(canvas, track.buffer, clipsForTrack);
+                drawBufferWaveform(canvas, track.buffer, clipsForTrack, typeof track.gain === 'number' ? track.gain : 1.0);
 
                 if (appendedLayer) {
                     appendedLayer.innerHTML = '';
@@ -3594,7 +3924,11 @@
             const safeStart = clamp(startTime, 0, Math.max(0, track.buffer.duration - 0.02));
             sourceNode = ctx.createBufferSource();
             sourceNode.buffer = track.buffer;
-            sourceNode.connect(gainNode);
+            activeTrackGainNode = ctx.createGain();
+            activeTrackGainNode.gain.value = clamp(typeof track.gain === 'number' ? track.gain : 1.0, 0, 2.5);
+            activeTrackGainTrackId = track.id;
+            sourceNode.connect(activeTrackGainNode);
+            activeTrackGainNode.connect(gainNode);
 
             if (endLimit !== null && endLimit > safeStart) {
                 sourceNode.start(0, safeStart, Math.max(0.02, endLimit - safeStart));
@@ -3969,7 +4303,11 @@
             const dur = Math.max(0.02, clip.end - clip.start);
             sourceNode = ctx.createBufferSource();
             sourceNode.buffer = track.buffer;
-            sourceNode.connect(gainNode);
+            activeTrackGainNode = ctx.createGain();
+            activeTrackGainNode.gain.value = clamp(typeof track.gain === 'number' ? track.gain : 1.0, 0, 2.5);
+            activeTrackGainTrackId = track.id;
+            sourceNode.connect(activeTrackGainNode);
+            activeTrackGainNode.connect(gainNode);
             sourceNode.start(0, clip.start, dur);
 
             isPlaying = true;
@@ -4223,11 +4561,17 @@
                 const item = timings[i];
                 const src = offline.createBufferSource();
                 src.buffer = item.track.buffer;
-                src.connect(offline.destination);
+                const trackGain = offline.createGain();
+                trackGain.gain.value = clamp(typeof item.track.gain === 'number' ? item.track.gain : 1.0, 0, 2.5);
+                src.connect(trackGain);
+                trackGain.connect(offline.destination);
                 src.start(item.startAt, item.offset, item.duration);
             }
 
             let buffer = await offline.startRendering();
+            if (settings.boardLevelVolume) {
+                levelSequenceBufferInPlace(buffer, timings);
+            }
             const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
             if (applyExportSpeed && Math.abs(exportSpeed - 1.0) > 0.005) {
                 buffer = await timeStretchAudioBuffer(buffer, exportSpeed);
@@ -4238,6 +4582,106 @@
                 }
             }
             return { buffer, timings };
+        }
+
+        function levelSequenceBufferInPlace(buffer, timings) {
+            if (!buffer || !buffer.length || !timings.length) return;
+            const sr = buffer.sampleRate;
+            const numCh = buffer.numberOfChannels;
+            const channels = [];
+            for (let ch = 0; ch < numCh; ch++) {
+                channels.push(buffer.getChannelData(ch));
+            }
+
+            // Target active-speech RMS (~ -18 dBFS), with noise gate & max boost cap
+            const targetRms = 0.126;
+            const minActiveSample = 0.008;  // ~ -42 dBFS frame activity threshold
+            const silenceGuardRms = 0.0018; // ~ -55 dBFS skip pure silence clips
+            const maxBoostGain = 5.0;       // max +14 dB boost so background hiss stays controlled
+            const minGain = 0.25;           // max -12 dB cut
+            const frameLen = Math.max(1, Math.floor(sr * 0.02)); // 20 ms windows
+
+            for (let t = 0; t < timings.length; t++) {
+                const item = timings[t];
+                const startSample = clamp(Math.floor(item.startAt * sr), 0, buffer.length);
+                const endSample = clamp(Math.ceil(item.endAt * sr), startSample, buffer.length);
+                if (endSample - startSample < 8) continue;
+
+                // Measure active-speech RMS across 20 ms windows (stereo-linked)
+                let activeSumSq = 0;
+                let activeFrames = 0;
+                let overallSumSq = 0;
+                let totalCount = 0;
+
+                for (let pos = startSample; pos < endSample; pos += frameLen) {
+                    const winEnd = Math.min(endSample, pos + frameLen);
+                    let fSumSq = 0;
+                    let fCount = 0;
+                    for (let i = pos; i < winEnd; i++) {
+                        let monoSq = 0;
+                        for (let ch = 0; ch < numCh; ch++) {
+                            const s = channels[ch][i];
+                            monoSq += s * s;
+                        }
+                        monoSq /= numCh;
+                        fSumSq += monoSq;
+                        fCount++;
+                    }
+                    const fRms = Math.sqrt(fSumSq / Math.max(1, fCount));
+                    overallSumSq += fSumSq;
+                    totalCount += fCount;
+                    if (fRms >= minActiveSample) {
+                        activeSumSq += fSumSq;
+                        activeFrames += fCount;
+                    }
+                }
+
+                const overallRms = Math.sqrt(overallSumSq / Math.max(1, totalCount));
+                const measuredRms = activeFrames >= frameLen * 2
+                    ? Math.sqrt(activeSumSq / activeFrames)
+                    : overallRms;
+
+                if (measuredRms < silenceGuardRms) continue;
+
+                const clipGain = clamp(targetRms / measuredRms, minGain, maxBoostGain);
+                const fadeLen = Math.min(Math.floor(sr * 0.008), Math.floor((endSample - startSample) / 4));
+
+                for (let i = startSample; i < endSample; i++) {
+                    let g = clipGain;
+                    if (fadeLen > 0) {
+                        const distStart = i - startSample;
+                        const distEnd = endSample - 1 - i;
+                        if (distStart < fadeLen) {
+                            g = 1.0 + (clipGain - 1.0) * (distStart / fadeLen);
+                        } else if (distEnd < fadeLen) {
+                            g = 1.0 + (clipGain - 1.0) * (distEnd / fadeLen);
+                        }
+                    }
+                    for (let ch = 0; ch < numCh; ch++) {
+                        channels[ch][i] *= g;
+                    }
+                }
+            }
+
+            // Gentle stereo-linked soft-knee peak limiter (threshold 0.85, ceiling 0.97)
+            const threshold = 0.85;
+            const ceiling = 0.97;
+            const headroom = ceiling - threshold;
+            for (let i = 0; i < buffer.length; i++) {
+                let peak = 0;
+                for (let ch = 0; ch < numCh; ch++) {
+                    const a = Math.abs(channels[ch][i]);
+                    if (a > peak) peak = a;
+                }
+                if (peak > threshold) {
+                    const over = peak - threshold;
+                    const limited = threshold + headroom * Math.tanh(over / headroom);
+                    const scale = limited / peak;
+                    for (let ch = 0; ch < numCh; ch++) {
+                        channels[ch][i] *= scale;
+                    }
+                }
+            }
         }
 
         window.exportCombinedSequence = async function () {
@@ -4251,7 +4695,9 @@
             const exportSpeed = clamp(parseFloat(settings.exportSpeed) || 1.0, 0.5, 2.0);
             const statusText = Math.abs(exportSpeed - 1.0) > 0.005
                 ? `⏳ Processing (${exportSpeed.toFixed(2)}×)…`
-                : '⏳ Stitching…';
+                : settings.boardLevelVolume
+                    ? '⏳ Leveling & Stitching…'
+                    : '⏳ Stitching…';
             dockExportCombinedBtn.disabled = true;
             exportCombinedBtn.disabled = true;
             toolbarExportBtn.disabled = true;
@@ -4271,8 +4717,11 @@
                     settings.sequentialCounter += 1;
                     saveSettings();
                 }
-                const spdNote = Math.abs(exportSpeed - 1.0) > 0.005 ? ` (${exportSpeed.toFixed(2)}×, pitch kept)` : '';
-                showToast(`Exported ${fileName}${spdNote}`);
+                const notes = [];
+                if (settings.boardLevelVolume) notes.push('volume matched');
+                if (Math.abs(exportSpeed - 1.0) > 0.005) notes.push(`${exportSpeed.toFixed(2)}× pitch kept`);
+                const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
+                showToast(`Exported ${fileName}${noteStr}`);
             } catch (err) {
                 showToast(`Export failed: ${err.message}`);
             } finally {
