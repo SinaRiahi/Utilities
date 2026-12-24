@@ -23,6 +23,7 @@ Utilities is a multi-module, privacy-first **Developer & Media Tool Suite** serv
 | Document Tools | Persian Speech to Text | `/Persian_Text_to_Speech/` | Web Speech API & Persian typography |
 | Design & Media | Image Forge | `/Image_Forge/` | Canvas filters, grid slicing, format conversion |
 | Design & Media | Audio Forge | `/Audio_Forge/` | Single-track waveform trimmer, loop player & multi-track Audioboard sequence stitcher |
+| Design & Media | **Video Forge** | `/Video_Forge/` | **Client-side audio extraction (WAV/MP3), trim/cut, MP4/WebM resize & convert, GIF & snapshots** |
 | Design & Media | **Voice Actor** | `/Voice_Actor/` | **Pure-math DSP voice transformation & tune-safe clarity** |
 | Design & Media | **Caption Studio** | `/Caption_Studio/` | **Drop-and-download English SRT generator (`gemini-3.5-transcribe`)** |
 | Design & Media | QR Forge | `/QR_Forge/` | Custom QR design, batch generation, scanner |
@@ -75,6 +76,11 @@ All modules adhere to the suite's **Modern Minimal Developer Workstation** aesth
 - **Focused Single-Track Trimmer & Loop Player**: Operates on one active `AudioBuffer` at a time with a lightweight horizontal track-switcher bar that preserves per-track `[trimStart, trimEnd]` selections and exports `[trimStart .. trimEnd]` directly via `OfflineAudioContext` (WAV 16/24/32-bit, MP3 via `lamejs`, OGG/WebM).
 - **Audioboard Voice Sequencer**: Scrollable stack of thin waveform rows (sticky track names + synchronized `1.0×`–`12.0×` zoomed waveforms) sharing one unified cursor and Play transport (`Space` play, `S` play selection, `A` append), emerald-green waveform recoloring with `#index` bands for appended spans, a compact sequence bar for preview/reorder/delete, optional inter-clip pause (default `0s`), and combined `OfflineAudioContext` audio stitching.
 - **Pitch-Preserving Export Speed**: Shared `0.50×`–`2.00×` **Export Speed (Keep Pitch)** control backed by a phase-locked multi-channel WSOLA time-stretcher (mono guide signal alignment so stereo L/R channels stay phase-coherent), bypassed completely at `1.00×`.
+
+### Video Forge (`/Video_Forge/`)
+- **100% Client-Side Video Utility**: Zero server uploads. Shares the suite's dual Light/Dark theme (`utils-theme`) and persists preferences in `videoforge-settings`.
+- **Non-Destructive Filmstrip Timeline**: Generates preview thumbnails via offscreen canvas seek loop with draggable `[In .. Out]` handles and optional crimson cut-out segments (skipped live during preview playback and excluded from exports).
+- **Multi-Encoder Export Pipeline**: Extracts audio (full or trimmed) as 16/24-bit WAV or MP3 (`lamejs`), converts/resizes video to **MP4** (WebCodecs `VideoEncoder`/`AudioEncoder` + `mp4-muxer` with native MP4 `MediaRecorder` fallback) or **WebM** (`MediaRecorder`), creates looping animated **GIF** (`gifenc`), and captures exact frame snapshots (PNG/JPEG/WebP).
 
 ---
 

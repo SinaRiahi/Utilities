@@ -9,8 +9,8 @@
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
-    <title>Caption Studio — Fast Video &amp; Audio to SRT Subtitles</title>
-    <meta name="description" content="Drop any English video or audio file to quickly generate clean, timestamped SubRip (.srt) subtitles." />
+    <title>Caption Studio — Fast Video &amp; Audio to SRT, VTT &amp; TXT</title>
+    <meta name="description" content="Drop any English video or audio file to generate timestamped subtitles with live preview, cue editing, speaker labels, and SRT/VTT/TXT export." />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -194,9 +194,14 @@
             color: #ffffff;
         }
 
-        .btn.danger {
-            color: var(--danger);
+        .btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600;
         }
+
+        .btn.danger { color: var(--danger); }
 
         .btn.danger:hover:not(:disabled) {
             background: var(--danger-light);
@@ -205,20 +210,30 @@
         }
 
         .btn-sm {
-            padding: 5px 9px;
+            padding: 4px 8px;
             font-size: 11.5px;
         }
 
-        /* ── Centered Minimal Studio Workspace ──────────────────────────── */
+        .btn-xs {
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+
+        /* ── Main Studio Workspace ──────────────────────────────────────── */
         .studio-main {
             width: 100%;
             max-width: 860px;
             margin: 0 auto;
-            padding: 32px 20px 48px;
+            padding: 28px 20px 48px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 14px;
             flex: 1;
+            transition: max-width 0.2s ease;
+        }
+
+        .studio-main.wide {
+            max-width: 1080px;
         }
 
         .studio-head {
@@ -245,7 +260,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 11px 14px;
+            padding: 10px 14px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--danger);
             background: var(--danger-light);
@@ -257,7 +272,7 @@
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 18px;
+            padding: 16px;
         }
 
         /* ── Drop Zone ──────────────────────────────────────────────────── */
@@ -283,7 +298,7 @@
         }
 
         .drop-zone.compact {
-            padding: 20px 18px;
+            padding: 14px 16px;
             flex-direction: row;
             justify-content: space-between;
             text-align: left;
@@ -291,33 +306,47 @@
         }
 
         .drop-title {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 600;
             color: var(--text);
         }
 
         .drop-sub {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--text-muted);
         }
 
-        /* ── Minimal Settings Bar ───────────────────────────────────────── */
-        .prefs-bar {
+        /* ── Preferences Bar ────────────────────────────────────────────── */
+        .prefs-wrap {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            flex-wrap: wrap;
-            padding: 12px 16px;
+            flex-direction: column;
+            gap: 10px;
+            padding: 11px 14px;
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             border-radius: var(--radius);
         }
 
+        .prefs-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .prefs-left,
+        .prefs-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .pref-group {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             font-size: 12.5px;
             color: var(--text-secondary);
         }
@@ -327,8 +356,9 @@
             white-space: nowrap;
         }
 
-        .studio-select {
-            padding: 6px 10px;
+        .studio-select,
+        .studio-input {
+            padding: 5px 9px;
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             background: var(--bg);
@@ -337,20 +367,47 @@
             font-family: var(--font-sans);
         }
 
+        .studio-input.mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .vocab-drawer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .vocab-drawer label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .vocab-drawer input {
+            flex: 1;
+            min-width: 220px;
+        }
+
         .checkbox-row {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             font-size: 12.5px;
             color: var(--text-secondary);
             cursor: pointer;
             user-select: none;
+            white-space: nowrap;
         }
 
         .checkbox-row input[type="checkbox"] {
             accent-color: var(--accent);
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             cursor: pointer;
         }
 
@@ -360,7 +417,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .progress-file {
@@ -397,13 +454,7 @@
             transition: width 0.2s ease;
         }
 
-        /* ── Batch Queue (Only Shown When 2+ Files Dropped) ─────────────── */
-        .queue-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        /* ── Batch Queue ────────────────────────────────────────────────── */
         .queue-header {
             display: flex;
             align-items: center;
@@ -418,12 +469,18 @@
             color: var(--text);
         }
 
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
         .queue-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 9px 12px;
+            padding: 8px 12px;
             background: var(--bg);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-sm);
@@ -465,7 +522,7 @@
         .status-err { color: var(--danger); font-weight: 600; }
         .status-busy { color: var(--accent); font-weight: 600; }
 
-        /* ── SRT Output Panel ───────────────────────────────────────────── */
+        /* ── Result Workspace (Preview + Editor) ────────────────────────── */
         .result-header {
             display: flex;
             align-items: center;
@@ -492,7 +549,7 @@
         }
 
         .result-stats {
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-muted);
         }
 
@@ -503,6 +560,328 @@
             flex-wrap: wrap;
         }
 
+        /* Synced Media Preview */
+        .preview-box {
+            margin-bottom: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .video-stage {
+            position: relative;
+            background: #0d0e11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-height: 360px;
+        }
+
+        .video-stage video {
+            width: 100%;
+            max-height: 360px;
+            display: block;
+            background: #0d0e11;
+        }
+
+        .caption-overlay {
+            position: absolute;
+            bottom: 46px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 88%;
+            padding: 5px 12px;
+            border-radius: 4px;
+            background: rgba(12, 13, 18, 0.82);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.38;
+            text-align: center;
+            white-space: pre-line;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        }
+
+        .audio-stage {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .audio-stage audio {
+            width: 100%;
+            height: 36px;
+        }
+
+        .audio-live-caption {
+            min-height: 44px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.45;
+            white-space: pre-line;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .audio-live-caption.empty {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 12px;
+        }
+
+        /* Editor Toolbar (Tabs + Tool Toggles) */
+        .editor-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .tab-group {
+            display: inline-flex;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .editor-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Inline Sub-Drawers (Shift / Find & Replace / Speaker Rename) */
+        .tool-drawer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 9px 11px;
+            margin-bottom: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+        }
+
+        .tool-drawer-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .tool-drawer .studio-input {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .tool-drawer .offset-input {
+            width: 82px;
+            text-align: right;
+        }
+
+        .speaker-rename-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 2px 4px 2px 7px;
+        }
+
+        .speaker-rename-chip span {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .speaker-rename-chip input {
+            width: 104px;
+            border: 1px solid var(--border-light);
+            border-radius: 3px;
+            padding: 2px 5px;
+            font-size: 11.5px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+        }
+
+        /* Visual Cue Editor List */
+        .cue-list {
+            max-height: 460px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+
+        .cue-empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .cue-row {
+            display: grid;
+            grid-template-columns: 36px 196px minmax(0, 1fr) auto;
+            gap: 8px;
+            align-items: start;
+            padding: 8px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .cue-row:hover {
+            border-color: var(--border);
+        }
+
+        .cue-row.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .cue-idx-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding-top: 2px;
+        }
+
+        .cue-num {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .cue-time-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cue-time-pair {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cue-ts {
+            width: 90px;
+            padding: 3px 5px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+        }
+
+        .cue-time-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        .cps-warn {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .cue-body-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .cue-speaker-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cue-speaker-input {
+            width: 140px;
+            max-width: 100%;
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+        }
+
+        .cue-text-input {
+            width: 100%;
+            min-height: 44px;
+            resize: vertical;
+            padding: 5px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .cue-actions-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Raw SRT Editor */
         .srt-editor {
             width: 100%;
             min-height: 360px;
@@ -529,6 +908,11 @@
             flex-wrap: wrap;
         }
 
+        .match-count {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
         /* ── Toast ──────────────────────────────────────────────────────── */
         .toast {
             position: fixed;
@@ -553,10 +937,26 @@
 
         .hidden { display: none !important; }
 
-        @media (max-width: 640px) {
-            .studio-main { padding: 20px 14px 36px; }
+        @media (max-width: 760px) {
+            .studio-main { padding: 18px 12px 36px; }
             .drop-zone.compact { flex-direction: column; text-align: center; }
+            .cue-row {
+                grid-template-columns: 32px minmax(0, 1fr);
+                grid-template-areas:
+                    "idx time"
+                    "body body"
+                    "acts acts";
+            }
+            .cue-idx-col { grid-area: idx; }
+            .cue-time-col { grid-area: time; }
+            .cue-body-col { grid-area: body; }
+            .cue-actions-col {
+                grid-area: acts;
+                flex-direction: row;
+                justify-content: flex-end;
+            }
             .srt-editor { min-height: 280px; }
+            .caption-overlay { font-size: 13px; bottom: 42px; }
         }
     </style>
 </head>
@@ -570,17 +970,17 @@
         <button type="button" id="themeBtn" onclick="toggleTheme()">Theme</button>
         <button type="button" onclick="openFilePicker()">New File</button>
         <span class="spacer"></span>
-        <span class="toolbar-meta mono" id="toolbarMeta">English · SubRip (.srt)</span>
-        <button type="button" class="accent" id="toolbarDownloadBtn" onclick="downloadActiveSrt()" disabled>Download .SRT</button>
+        <span class="toolbar-meta mono" id="toolbarMeta">English · SRT / VTT / TXT</span>
+        <button type="button" class="accent" id="toolbarDownloadBtn" onclick="downloadActiveExport()" disabled>Download .SRT</button>
     </header>
 
     <input type="file" id="mediaInput" class="hidden" accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple />
 
-    <!-- ── Main Centered Studio ─────────────────────────────────────────── -->
-    <main class="studio-main">
+    <!-- ── Main Workspace ───────────────────────────────────────────────── -->
+    <main class="studio-main" id="studioMain">
         <div class="studio-head">
-            <h1>Video &amp; Audio to SRT</h1>
-            <p>Drop an English video or audio file to extract clean, timestamped SubRip subtitles ready to download.</p>
+            <h1>Video &amp; Audio to Subtitles</h1>
+            <p>Drop an English video or audio file to generate timestamped captions, preview them live, and export SRT, VTT, or TXT.</p>
         </div>
 
         <div class="alert-banner hidden" id="errorBanner" role="alert">
@@ -597,20 +997,43 @@
             <button type="button" class="btn accent" onclick="event.stopPropagation(); openFilePicker()">Select File</button>
         </div>
 
-        <!-- Minimal Preferences Row -->
-        <div class="prefs-bar">
-            <div class="pref-group">
-                <label for="densitySelect">Line Style</label>
-                <select id="densitySelect" class="studio-select" onchange="savePrefs()">
-                    <option value="standard">Standard (42 chars · 2 lines)</option>
-                    <option value="short">Short (28 chars · 1 line)</option>
-                    <option value="compact">Compact (Longer blocks)</option>
-                </select>
+        <!-- Preferences Row -->
+        <div class="prefs-wrap">
+            <div class="prefs-bar">
+                <div class="prefs-left">
+                    <div class="pref-group">
+                        <label for="densitySelect">Line Style</label>
+                        <select id="densitySelect" class="studio-select" onchange="onDensityChange()">
+                            <option value="standard">Standard (42 chars · 2 lines)</option>
+                            <option value="short">Short (28 chars · 1 line)</option>
+                            <option value="compact">Compact (50 chars · 2 lines)</option>
+                        </select>
+                    </div>
+                    <label class="checkbox-row" title="Tag distinct speakers consistently as Speaker 1, Speaker 2, etc.">
+                        <input type="checkbox" id="speakerLabelsCheck" onchange="savePrefs()" />
+                        <span>Label speakers</span>
+                    </label>
+                    <button type="button" class="btn btn-sm" id="vocabToggleBtn" onclick="toggleVocabDrawer()">Vocabulary</button>
+                </div>
+                <div class="prefs-right">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="autoDownloadCheck" onchange="savePrefs()" />
+                        <span>Auto-download .srt</span>
+                    </label>
+                </div>
             </div>
-            <label class="checkbox-row">
-                <input type="checkbox" id="autoDownloadCheck" onchange="savePrefs()" />
-                <span>Auto-download .srt when finished</span>
-            </label>
+            <div class="vocab-drawer hidden" id="vocabDrawer">
+                <label for="vocabHintsInput">Names &amp; terms</label>
+                <input
+                    type="text"
+                    id="vocabHintsInput"
+                    class="studio-input"
+                    maxlength="500"
+                    placeholder="Comma-separated spellings, e.g. Brambleton, Zorp, API key, Audio Forge"
+                    oninput="savePrefs()"
+                />
+                <button type="button" class="btn btn-sm" onclick="clearVocabHints()">Clear</button>
+            </div>
         </div>
 
         <!-- Active Processing Progress Card -->
@@ -640,7 +1063,7 @@
             <div class="queue-list" id="queueList"></div>
         </section>
 
-        <!-- SRT Result & Quick-Edit Panel -->
+        <!-- Result & Synced Editor Panel -->
         <section class="panel hidden" id="resultPanel">
             <div class="result-header">
                 <div class="result-info">
@@ -648,20 +1071,98 @@
                     <div class="result-stats mono" id="resultStats">0 cues · English</div>
                 </div>
                 <div class="result-actions">
-                    <button type="button" class="btn" onclick="copyActiveSrt()">Copy SRT</button>
-                    <button type="button" class="btn accent" onclick="downloadActiveSrt()">Download .SRT</button>
+                    <select id="exportFormatSelect" class="studio-select mono" aria-label="Export format" onchange="onExportFormatChange()">
+                        <option value="srt">.SRT (SubRip)</option>
+                        <option value="vtt">.VTT (WebVTT)</option>
+                        <option value="txt">.TXT (Transcript)</option>
+                    </select>
+                    <label class="checkbox-row hidden" id="includeSpeakersWrap" title="Include speaker prefixes when copying or exporting">
+                        <input type="checkbox" id="includeSpeakersCheck" onchange="onIncludeSpeakersChange()" />
+                        <span>Speakers</span>
+                    </label>
+                    <button type="button" class="btn" id="copyExportBtn" onclick="copyActiveExport()">Copy</button>
+                    <button type="button" class="btn accent" id="downloadExportBtn" onclick="downloadActiveExport()">Download .SRT</button>
                     <button type="button" class="btn" onclick="resetToNewFile()">Clear</button>
                 </div>
             </div>
-            <textarea
-                id="srtEditor"
-                class="srt-editor"
-                spellcheck="false"
-                aria-label="Generated SRT subtitle output"
-                oninput="onSrtEdit()"
-            ></textarea>
+
+            <!-- Synced Local Media Preview -->
+            <div class="preview-box hidden" id="previewBox">
+                <div class="video-stage hidden" id="videoStage">
+                    <video id="previewVideo" controls playsinline preload="metadata"></video>
+                    <div class="caption-overlay hidden" id="videoCaptionOverlay"></div>
+                </div>
+                <div class="audio-stage hidden" id="audioStage">
+                    <audio id="previewAudio" controls preload="metadata"></audio>
+                    <div class="audio-live-caption empty" id="audioLiveCaption">Live subtitle preview appears here during playback</div>
+                </div>
+            </div>
+
+            <!-- Dual Editor Mode Bar -->
+            <div class="editor-bar">
+                <div class="tab-group" role="tablist" aria-label="Subtitle editor mode">
+                    <button type="button" class="tab-btn active" id="tabCuesBtn" role="tab" aria-selected="true" onclick="setEditorTab('cues')">Cue Editor</button>
+                    <button type="button" class="tab-btn" id="tabRawBtn" role="tab" aria-selected="false" onclick="setEditorTab('raw')">Raw SRT</button>
+                </div>
+                <div class="editor-tools">
+                    <label class="checkbox-row" id="autoScrollWrap">
+                        <input type="checkbox" id="autoScrollCheck" onchange="savePrefs()" />
+                        <span>Follow playback</span>
+                    </label>
+                    <button type="button" class="btn btn-sm" id="previewToggleBtn" onclick="togglePreview()">Hide Preview</button>
+                    <button type="button" class="btn btn-sm" id="shiftToggleBtn" onclick="toggleShiftDrawer()">Shift Timing</button>
+                    <button type="button" class="btn btn-sm" id="findToggleBtn" onclick="toggleFindDrawer()">Find &amp; Replace</button>
+                </div>
+            </div>
+
+            <!-- Speaker Rename Bar (Shown When Speakers Exist) -->
+            <div class="tool-drawer hidden" id="speakerRenameBar">
+                <span class="tool-drawer-label">Rename speakers:</span>
+                <div id="speakerChipsWrap" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Timing Shift Drawer -->
+            <div class="tool-drawer hidden" id="shiftDrawer">
+                <span class="tool-drawer-label">Shift all cues:</span>
+                <button type="button" class="btn btn-sm mono" onclick="applyTimingShift(-500)">−500ms</button>
+                <button type="button" class="btn btn-sm mono" onclick="applyTimingShift(-100)">−100ms</button>
+                <button type="button" class="btn btn-sm mono" onclick="applyTimingShift(100)">+100ms</button>
+                <button type="button" class="btn btn-sm mono" onclick="applyTimingShift(500)">+500ms</button>
+                <input type="number" id="customShiftInput" class="studio-input mono offset-input" value="250" step="50" aria-label="Custom shift in milliseconds" />
+                <span style="color:var(--text-muted);">ms</span>
+                <button type="button" class="btn btn-sm accent" onclick="applyCustomTimingShift()">Apply</button>
+            </div>
+
+            <!-- Find & Replace Drawer -->
+            <div class="tool-drawer hidden" id="findDrawer">
+                <input type="text" id="findInput" class="studio-input" placeholder="Find text…" oninput="updateFindCount()" style="min-width:150px;" />
+                <input type="text" id="replaceInput" class="studio-input" placeholder="Replace with…" style="min-width:150px;" />
+                <label class="checkbox-row">
+                    <input type="checkbox" id="findCaseCheck" onchange="updateFindCount()" />
+                    <span>Match case</span>
+                </label>
+                <span class="match-count mono" id="findMatchCount">0 matches</span>
+                <button type="button" class="btn btn-sm accent" onclick="applyReplaceAll()">Replace All</button>
+            </div>
+
+            <!-- Visual Cue Editor -->
+            <div id="cueEditorView">
+                <div class="cue-list" id="cueList"></div>
+            </div>
+
+            <!-- Raw SRT Text Editor -->
+            <div id="rawEditorView" class="hidden">
+                <textarea
+                    id="srtEditor"
+                    class="srt-editor"
+                    spellcheck="false"
+                    aria-label="Generated SRT subtitle output"
+                    oninput="onSrtEdit()"
+                ></textarea>
+            </div>
+
             <div class="editor-foot">
-                <span>You can edit any text or timestamp directly above before downloading.</span>
+                <span id="editorHint">Click any play button to jump to that line · Press Space to play/pause</span>
                 <span class="mono" id="editorValidation">Valid SRT format</span>
             </div>
         </section>
@@ -675,20 +1176,40 @@
 
             const PREFS_KEY = 'captionstudio-prefs';
             const TARGET_SAMPLE_RATE = 16000;
-            const CHUNK_DURATION_SEC = 240; // 4 minutes per 16kHz mono WAV chunk (~7.6 MB)
+            const CHUNK_DURATION_SEC = 240; // Target 4 min per 16kHz mono WAV chunk (~7.6 MB)
+            const SPLIT_SEARCH_SEC = 25;    // Scan ±25s around target boundary for quietest pause
+            const MIN_CUE_DUR_SEC = 0.35;
             const MAX_DIRECT_FALLBACK_BYTES = 24 * 1024 * 1024;
+            const FAST_CPS_THRESHOLD = 20;
 
             const state = {
                 theme: localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light',
                 density: 'standard',
                 autoDownload: false,
+                speakerLabels: false,
+                includeSpeakersInExport: true,
+                exportFormat: 'srt',
+                vocabHints: '',
+                autoScroll: true,
+                activeTab: 'cues',
+                previewVisible: true,
+                vocabOpen: false,
+                shiftOpen: false,
+                findOpen: false,
                 jobs: [],
                 activeJobId: null,
+                activeCueId: null,
                 isRunning: false,
-                abortController: null
+                abortController: null,
+                boundMediaJobId: null,
+                rafId: null
             };
 
             let toastTimer = null;
+            let rawSyncTimer = null;
+
+            const videoEl = document.getElementById('previewVideo');
+            const audioEl = document.getElementById('previewAudio');
 
             // ── Theme Sync ───────────────────────────────────────────────────
             function applyTheme(theme) {
@@ -714,25 +1235,93 @@
                 try {
                     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
                     if (saved) {
-                        if (['standard', 'short', 'compact'].includes(saved.density)) {
-                            state.density = saved.density;
-                        }
+                        if (['standard', 'short', 'compact'].includes(saved.density)) state.density = saved.density;
+                        if (['srt', 'vtt', 'txt'].includes(saved.exportFormat)) state.exportFormat = saved.exportFormat;
                         state.autoDownload = !!saved.autoDownload;
+                        state.speakerLabels = !!saved.speakerLabels;
+                        if (typeof saved.includeSpeakersInExport === 'boolean') {
+                            state.includeSpeakersInExport = saved.includeSpeakersInExport;
+                        }
+                        if (typeof saved.autoScroll === 'boolean') {
+                            state.autoScroll = saved.autoScroll;
+                        }
+                        if (typeof saved.vocabHints === 'string') {
+                            state.vocabHints = saved.vocabHints.slice(0, 500);
+                        }
                     }
                 } catch (_) {}
+
                 document.getElementById('densitySelect').value = state.density;
                 document.getElementById('autoDownloadCheck').checked = state.autoDownload;
+                document.getElementById('speakerLabelsCheck').checked = state.speakerLabels;
+                document.getElementById('includeSpeakersCheck').checked = state.includeSpeakersInExport;
+                document.getElementById('exportFormatSelect').value = state.exportFormat;
+                document.getElementById('vocabHintsInput').value = state.vocabHints;
+                document.getElementById('autoScrollCheck').checked = state.autoScroll;
+
+                if (state.vocabHints.trim()) {
+                    state.vocabOpen = true;
+                    document.getElementById('vocabDrawer').classList.remove('hidden');
+                    document.getElementById('vocabToggleBtn').classList.add('active');
+                }
+                updateExportButtonLabels();
             }
 
             function savePrefs() {
                 state.density = document.getElementById('densitySelect').value;
                 state.autoDownload = document.getElementById('autoDownloadCheck').checked;
+                state.speakerLabels = document.getElementById('speakerLabelsCheck').checked;
+                state.includeSpeakersInExport = document.getElementById('includeSpeakersCheck').checked;
+                state.exportFormat = document.getElementById('exportFormatSelect').value;
+                state.vocabHints = document.getElementById('vocabHintsInput').value.slice(0, 500);
+                state.autoScroll = document.getElementById('autoScrollCheck').checked;
                 try {
                     localStorage.setItem(PREFS_KEY, JSON.stringify({
                         density: state.density,
-                        autoDownload: state.autoDownload
+                        autoDownload: state.autoDownload,
+                        speakerLabels: state.speakerLabels,
+                        includeSpeakersInExport: state.includeSpeakersInExport,
+                        exportFormat: state.exportFormat,
+                        vocabHints: state.vocabHints,
+                        autoScroll: state.autoScroll
                     }));
                 } catch (_) {}
+            }
+
+            function toggleVocabDrawer() {
+                state.vocabOpen = !state.vocabOpen;
+                document.getElementById('vocabDrawer').classList.toggle('hidden', !state.vocabOpen);
+                document.getElementById('vocabToggleBtn').classList.toggle('active', state.vocabOpen);
+                if (state.vocabOpen) {
+                    document.getElementById('vocabHintsInput').focus();
+                }
+            }
+
+            function clearVocabHints() {
+                document.getElementById('vocabHintsInput').value = '';
+                savePrefs();
+                showToast('Vocabulary hints cleared');
+            }
+
+            function toggleShiftDrawer() {
+                state.shiftOpen = !state.shiftOpen;
+                document.getElementById('shiftDrawer').classList.toggle('hidden', !state.shiftOpen);
+                document.getElementById('shiftToggleBtn').classList.toggle('active', state.shiftOpen);
+            }
+
+            function toggleFindDrawer() {
+                state.findOpen = !state.findOpen;
+                document.getElementById('findDrawer').classList.toggle('hidden', !state.findOpen);
+                document.getElementById('findToggleBtn').classList.toggle('active', state.findOpen);
+                if (state.findOpen) {
+                    document.getElementById('findInput').focus();
+                    updateFindCount();
+                }
+            }
+
+            function togglePreview() {
+                state.previewVisible = !state.previewVisible;
+                renderUI();
             }
 
             // ── UI Helpers ───────────────────────────────────────────────────
@@ -741,7 +1330,7 @@
                 el.textContent = msg;
                 el.classList.add('show');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
             }
 
             function showError(msg) {
@@ -767,7 +1356,7 @@
                 return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             }
 
-            function formatSrtTimestamp(sec) {
+            function formatTimestamp(sec, decimalSep) {
                 const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
                 const totalMs = Math.round(safe * 1000);
                 const h = Math.floor(totalMs / 3600000);
@@ -777,20 +1366,200 @@
                 return (
                     String(h).padStart(2, '0') + ':' +
                     String(m).padStart(2, '0') + ':' +
-                    String(s).padStart(2, '0') + ',' +
+                    String(s).padStart(2, '0') + decimalSep +
                     String(ms).padStart(3, '0')
                 );
+            }
+
+            function formatSrtTimestamp(sec) {
+                return formatTimestamp(sec, ',');
+            }
+
+            function formatVttTimestamp(sec) {
+                return formatTimestamp(sec, '.');
+            }
+
+            function parseTimestampInput(raw) {
+                const cleaned = String(raw || '').trim().replace(',', '.');
+                if (!cleaned) return null;
+                const parts = cleaned.split(':');
+                if (parts.length === 3) {
+                    const h = Number(parts[0]);
+                    const m = Number(parts[1]);
+                    const s = Number(parts[2]);
+                    if (Number.isFinite(h) && Number.isFinite(m) && Number.isFinite(s) && h >= 0 && m >= 0 && s >= 0) {
+                        return h * 3600 + m * 60 + s;
+                    }
+                } else if (parts.length === 2) {
+                    const m = Number(parts[0]);
+                    const s = Number(parts[1]);
+                    if (Number.isFinite(m) && Number.isFinite(s) && m >= 0 && s >= 0) {
+                        return m * 60 + s;
+                    }
+                } else if (parts.length === 1) {
+                    const s = Number(parts[0]);
+                    if (Number.isFinite(s) && s >= 0) return s;
+                }
+                return null;
             }
 
             function getActiveJob() {
                 return state.jobs.find((j) => j.id === state.activeJobId) || null;
             }
 
+            function makeCueId() {
+                return 'c_' + Math.random().toString(36).slice(2, 9);
+            }
+
+            function isVideoFile(file) {
+                if (/^video\//i.test(file.type || '')) return true;
+                return /\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name || '');
+            }
+
+            function getActiveMediaEl() {
+                const job = getActiveJob();
+                if (!job) return null;
+                return job.isVideo ? videoEl : audioEl;
+            }
+
             function openFilePicker() {
                 document.getElementById('mediaInput').click();
             }
 
-            // ── Client-Side Audio Extraction (16 kHz Mono 16-bit PCM WAV) ────
+            // ── Wrapping & Format Serializers ────────────────────────────────
+            function getWrapPreset(density) {
+                if (density === 'short') return { maxChars: 28, maxLines: 1 };
+                if (density === 'compact') return { maxChars: 50, maxLines: 2 };
+                return { maxChars: 42, maxLines: 2 };
+            }
+
+            function wrapSubtitleText(text, density) {
+                const { maxChars, maxLines } = getWrapPreset(density);
+                const normalized = String(text || '').replace(/\s+/g, ' ').trim();
+                if (!normalized) return '';
+                if (normalized.length <= maxChars || maxLines <= 1) return normalized;
+
+                const words = normalized.split(' ');
+                const lines = [];
+                let current = '';
+                for (const word of words) {
+                    if (!current) current = word;
+                    else if (current.length + 1 + word.length <= maxChars) current += ' ' + word;
+                    else {
+                        lines.push(current);
+                        current = word;
+                    }
+                }
+                if (current) lines.push(current);
+                if (lines.length <= maxLines) return lines.join('\n');
+
+                const targetLen = Math.ceil(normalized.length / maxLines);
+                const balanced = [];
+                let acc = '';
+                for (const word of words) {
+                    if (!acc) acc = word;
+                    else if (acc.length + 1 + word.length <= targetLen || balanced.length >= maxLines - 1) {
+                        acc += ' ' + word;
+                    } else {
+                        balanced.push(acc);
+                        acc = word;
+                    }
+                }
+                if (acc) balanced.push(acc);
+                return balanced.join('\n');
+            }
+
+            function getCueDisplayText(cue, includeSpeakers) {
+                const body = String(cue.rawText || '').replace(/\s+/g, ' ').trim();
+                const spk = includeSpeakers && cue.speaker ? cue.speaker.trim() : '';
+                const combined = spk ? `${spk}: ${body}` : body;
+                return wrapSubtitleText(combined, state.density);
+            }
+
+            function serializeSrt(cues, includeSpeakers) {
+                return cues
+                    .map((c, idx) => `${idx + 1}\n${formatSrtTimestamp(c.startSec)} --> ${formatSrtTimestamp(c.endSec)}\n${getCueDisplayText(c, includeSpeakers)}`)
+                    .join('\n\n');
+            }
+
+            function serializeVtt(cues, includeSpeakers) {
+                const body = cues
+                    .map((c, idx) => `${idx + 1}\n${formatVttTimestamp(c.startSec)} --> ${formatVttTimestamp(c.endSec)}\n${getCueDisplayText(c, includeSpeakers)}`)
+                    .join('\n\n');
+                return body ? `WEBVTT\n\n${body}` : 'WEBVTT\n';
+            }
+
+            function serializeTxt(cues, includeSpeakers) {
+                if (!cues.length) return '';
+                if (includeSpeakers && cues.some((c) => c.speaker)) {
+                    const groups = [];
+                    for (const c of cues) {
+                        const spk = (c.speaker || '').trim();
+                        const text = String(c.rawText || '').replace(/\s+/g, ' ').trim();
+                        if (!text) continue;
+                        const last = groups[groups.length - 1];
+                        if (last && last.speaker === spk) {
+                            last.text += ' ' + text;
+                        } else {
+                            groups.push({ speaker: spk, text });
+                        }
+                    }
+                    return groups.map((g) => (g.speaker ? `${g.speaker}: ${g.text}` : g.text)).join('\n\n');
+                }
+                return cues.map((c) => String(c.rawText || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+            }
+
+            function serializeJob(job, format) {
+                const fmt = format || state.exportFormat;
+                const includeSpk = state.includeSpeakersInExport;
+                if (fmt === 'vtt') return serializeVtt(job.cues, includeSpk);
+                if (fmt === 'txt') return serializeTxt(job.cues, includeSpk);
+                return serializeSrt(job.cues, includeSpk);
+            }
+
+            function syncJobSrt(job) {
+                job.srtText = serializeSrt(job.cues, state.includeSpeakersInExport);
+            }
+
+            function parseRawSrtToCues(rawText) {
+                const blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n{2,}/);
+                const arrowRe = /(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)/;
+                const parsed = [];
+
+                for (const block of blocks) {
+                    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+                    if (!lines.length) continue;
+                    const tIdx = lines.findIndex((l) => arrowRe.test(l));
+                    if (tIdx === -1) continue;
+                    const m = lines[tIdx].match(arrowRe);
+                    const startSec = parseTimestampInput(m[1]);
+                    const endSec = parseTimestampInput(m[2]);
+                    if (startSec === null || endSec === null) continue;
+                    const joined = lines.slice(tIdx + 1).join(' ').replace(/\s+/g, ' ').trim();
+                    if (!joined) continue;
+
+                    let speaker = '';
+                    let body = joined;
+                    if (state.speakerLabels || getActiveJob()?.hasSpeakers) {
+                        const sm = joined.match(/^\[?(Speaker\s*\d+|Narrator|Host|Guest|[A-Z][a-zA-Z0-9.'-]{1,20}(?:\s+[A-Z][a-zA-Z0-9.'-]{1,14})?)\]?\s*:\s+(.+)$/);
+                        if (sm && !/^(Note|Warning|Example|Tip|Rule|Time|Chapter|Part|Line|Text|Transcript)$/i.test(sm[1].trim())) {
+                            speaker = sm[1].trim();
+                            body = sm[2].trim();
+                        }
+                    }
+
+                    parsed.push({
+                        id: makeCueId(),
+                        startSec: Number(Math.max(0, startSec).toFixed(3)),
+                        endSec: Number(Math.max(startSec + MIN_CUE_DUR_SEC, endSec).toFixed(3)),
+                        speaker,
+                        rawText: body
+                    });
+                }
+                return parsed;
+            }
+
+            // ── Client-Side Silence-Aware Audio Extraction (16 kHz Mono WAV) ─
             function encodePcmWav(samples, sampleRate) {
                 const numFrames = samples.length;
                 const dataBytes = numFrames * 2;
@@ -824,6 +1593,35 @@
                 return new Blob([buffer], { type: 'audio/wav' });
             }
 
+            function findQuietSplitIndex(pcm, sampleRate, targetIdx, minIdx, maxIdx) {
+                const winSamples = Math.max(1, Math.floor(sampleRate * 0.05)); // 50ms RMS window
+                const stepSamples = Math.max(1, Math.floor(sampleRate * 0.025));
+                const searchRadius = Math.floor(SPLIT_SEARCH_SEC * sampleRate);
+                const lo = Math.max(minIdx, targetIdx - searchRadius);
+                const hi = Math.min(maxIdx - winSamples, targetIdx + searchRadius);
+                if (hi <= lo) return targetIdx;
+
+                let bestIdx = targetIdx;
+                let bestScore = Infinity;
+
+                for (let i = lo; i <= hi; i += stepSamples) {
+                    let sumSq = 0;
+                    for (let j = 0; j < winSamples; j++) {
+                        const v = pcm[i + j];
+                        sumSq += v * v;
+                    }
+                    const rms = Math.sqrt(sumSq / winSamples);
+                    // Tiny tie-break preference for staying near targetIdx
+                    const distPenalty = Math.abs(i - targetIdx) / Math.max(1, searchRadius) * 0.0008;
+                    const score = rms + distPenalty;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestIdx = i + Math.floor(winSamples / 2);
+                    }
+                }
+                return Math.min(maxIdx, Math.max(minIdx, bestIdx));
+            }
+
             async function extractAudioChunks(file, onStage) {
                 const arrayBuffer = await file.arrayBuffer();
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -850,9 +1648,22 @@
                 const pcm = rendered.getChannelData(0);
 
                 const samplesPerChunk = CHUNK_DURATION_SEC * TARGET_SAMPLE_RATE;
+                const minTailSamples = Math.floor(20 * TARGET_SAMPLE_RATE);
                 const chunks = [];
-                for (let startIdx = 0; startIdx < pcm.length; startIdx += samplesPerChunk) {
-                    const endIdx = Math.min(pcm.length, startIdx + samplesPerChunk);
+                let startIdx = 0;
+
+                while (startIdx < pcm.length) {
+                    let endIdx = pcm.length;
+                    if (pcm.length - startIdx > samplesPerChunk + minTailSamples) {
+                        const targetEnd = startIdx + samplesPerChunk;
+                        endIdx = findQuietSplitIndex(
+                            pcm,
+                            TARGET_SAMPLE_RATE,
+                            targetEnd,
+                            startIdx + Math.floor(samplesPerChunk * 0.65),
+                            pcm.length - minTailSamples
+                        );
+                    }
                     const slice = pcm.subarray(startIdx, endIdx);
                     const offsetSec = startIdx / TARGET_SAMPLE_RATE;
                     const chunkDur = slice.length / TARGET_SAMPLE_RATE;
@@ -863,12 +1674,13 @@
                         offsetSec,
                         durationSec: chunkDur
                     });
+                    startIdx = endIdx;
                 }
 
                 return { durationSec, chunks };
             }
 
-            // ── File Intake & Job Processing ─────────────────────────────────
+            // ── File Intake & Processing ─────────────────────────────────────
             document.getElementById('mediaInput').addEventListener('change', (e) => {
                 const files = Array.from(e.target.files || []);
                 e.target.value = '';
@@ -888,6 +1700,13 @@
                 if (files.length) enqueueFiles(files);
             });
 
+            function revokeJobUrl(job) {
+                if (job && job.objectUrl) {
+                    try { URL.revokeObjectURL(job.objectUrl); } catch (_) {}
+                    job.objectUrl = '';
+                }
+            }
+
             function enqueueFiles(files) {
                 hideError();
                 const validFiles = files.filter((f) => {
@@ -901,9 +1720,11 @@
                     return;
                 }
 
-                // If dropping a single new file when not busy and only 1 previous file existed, replace cleanly for ultra-minimal UX
+                // Replace cleanly when dropping a single new file over a single finished file
                 if (!state.isRunning && validFiles.length === 1 && state.jobs.length <= 1) {
+                    state.jobs.forEach(revokeJobUrl);
                     state.jobs = [];
+                    state.boundMediaJobId = null;
                 }
 
                 let firstNewId = null;
@@ -913,13 +1734,17 @@
                         id: 'cap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         file,
                         fileName: file.name,
+                        baseName,
                         srtFileName: baseName + '.srt',
                         fileSize: file.size,
+                        isVideo: isVideoFile(file),
+                        objectUrl: URL.createObjectURL(file),
                         durationSec: 0,
                         status: 'queued',
                         progressPct: 0,
                         stageLabel: 'Queued…',
                         cues: [],
+                        hasSpeakers: false,
                         srtText: '',
                         errorMessage: ''
                     };
@@ -973,7 +1798,6 @@
                     totalDuration = extracted.durationSec;
                     job.durationSec = totalDuration;
                 } catch (extractErr) {
-                    // Fallback: send original file directly if small enough
                     if (job.file.size <= MAX_DIRECT_FALLBACK_BYTES) {
                         chunks = [{
                             blob: job.file,
@@ -999,7 +1823,7 @@
                     for (let i = 0; i < chunks.length; i++) {
                         if (controller.signal.aborted) return;
                         const ch = chunks[i];
-                        const chunkNote = chunks.length > 1 ? ` (Chunk ${i + 1} of ${chunks.length})` : '';
+                        const chunkNote = chunks.length > 1 ? ` (Part ${i + 1} of ${chunks.length})` : '';
                         job.stageLabel = `Transcribing English speech${chunkNote}…`;
                         job.progressPct = 24 + Math.round((i / chunks.length) * 68);
                         renderUI();
@@ -1009,6 +1833,10 @@
                         form.append('offsetSec', String(ch.offsetSec));
                         form.append('durationSec', String(ch.durationSec));
                         form.append('density', state.density);
+                        form.append('speakerLabels', state.speakerLabels ? 'true' : 'false');
+                        if (state.vocabHints.trim()) {
+                            form.append('vocabHints', state.vocabHints.trim());
+                        }
 
                         const res = await fetch('/api/captions/transcribe', {
                             method: 'POST',
@@ -1017,9 +1845,7 @@
                         });
 
                         let data = null;
-                        try {
-                            data = await res.json();
-                        } catch (_) {}
+                        try { data = await res.json(); } catch (_) {}
 
                         if (!res.ok) {
                             throw new Error((data && data.error) || `Server returned HTTP ${res.status}`);
@@ -1032,22 +1858,21 @@
                         }
                     }
 
-                    job.stageLabel = 'Formatting SubRip (.srt)…';
+                    job.stageLabel = 'Formatting captions…';
                     job.progressPct = 96;
                     renderUI();
 
-                    // Re-index stitched cues cleanly across all chunks
-                    const stitched = allCues.map((c, idx) => ({
-                        index: idx + 1,
-                        startSec: c.startSec,
-                        endSec: c.endSec,
-                        text: c.text
-                    }));
+                    const stitched = allCues.map((c) => ({
+                        id: makeCueId(),
+                        startSec: Number(c.startSec) || 0,
+                        endSec: Math.max((Number(c.startSec) || 0) + MIN_CUE_DUR_SEC, Number(c.endSec) || 0),
+                        speaker: typeof c.speaker === 'string' ? c.speaker.trim() : '',
+                        rawText: String(c.text || '').replace(/\s+/g, ' ').trim()
+                    })).filter((c) => c.rawText);
 
                     job.cues = stitched;
-                    job.srtText = stitched
-                        .map((c) => `${c.index}\n${formatSrtTimestamp(c.startSec)} --> ${formatSrtTimestamp(c.endSec)}\n${c.text}`)
-                        .join('\n\n');
+                    job.hasSpeakers = stitched.some((c) => !!c.speaker);
+                    syncJobSrt(job);
                     job.status = 'done';
                     job.progressPct = 100;
                     job.stageLabel = 'Complete';
@@ -1055,9 +1880,10 @@
                     if (stitched.length === 0) {
                         showToast('No spoken English detected in ' + job.fileName);
                     } else {
-                        showToast(`Generated ${stitched.length} subtitle cues`);
+                        const splitNote = chunks.length > 1 ? ` across ${chunks.length} pause-split parts` : '';
+                        showToast(`Generated ${stitched.length} subtitle cues${splitNote}`);
                         if (state.autoDownload) {
-                            triggerSrtDownload(job.srtText, job.srtFileName);
+                            triggerDownload(serializeJob(job, 'srt'), job.baseName + '.srt', 'srt');
                         }
                     }
                 } catch (err) {
@@ -1078,28 +1904,678 @@
                 if (state.abortController) {
                     state.abortController.abort();
                 }
-                // Remove queued & active cancelled items
-                state.jobs = state.jobs.filter((j) => j.status === 'done');
+                const kept = [];
+                for (const j of state.jobs) {
+                    if (j.status === 'done') kept.push(j);
+                    else revokeJobUrl(j);
+                }
+                state.jobs = kept;
                 state.activeJobId = state.jobs.length ? state.jobs[state.jobs.length - 1].id : null;
                 state.isRunning = false;
                 showToast('Transcription cancelled');
                 renderUI();
             }
 
-            // ── UI Rendering (Safe Text Bindings Only) ───────────────────────
+            // ── Instant Re-Wrap, Format & Editor Sync ────────────────────────
+            function onDensityChange() {
+                savePrefs();
+                const job = getActiveJob();
+                if (!job || job.status !== 'done') return;
+                if (state.activeTab === 'raw') {
+                    job.cues = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                }
+                syncJobSrt(job);
+                const editor = document.getElementById('srtEditor');
+                editor.value = job.srtText;
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                showToast('Re-wrapped subtitles to ' + document.getElementById('densitySelect').options[document.getElementById('densitySelect').selectedIndex].text.split(' (')[0]);
+            }
+
+            function onExportFormatChange() {
+                savePrefs();
+                updateExportButtonLabels();
+                const job = getActiveJob();
+                if (job && job.status === 'done') updateResultStats(job);
+            }
+
+            function onIncludeSpeakersChange() {
+                savePrefs();
+                const job = getActiveJob();
+                if (!job || job.status !== 'done') return;
+                syncJobSrt(job);
+                document.getElementById('srtEditor').value = job.srtText;
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+            }
+
+            function updateExportButtonLabels() {
+                const ext = state.exportFormat.toUpperCase();
+                document.getElementById('toolbarDownloadBtn').textContent = `Download .${ext}`;
+                document.getElementById('downloadExportBtn').textContent = `Download .${ext}`;
+                document.getElementById('copyExportBtn').textContent = `Copy ${ext}`;
+            }
+
+            function setEditorTab(tab) {
+                const job = getActiveJob();
+                if (job && job.status === 'done' && state.activeTab === 'raw' && tab === 'cues') {
+                    const parsed = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                    job.cues = parsed;
+                    job.hasSpeakers = job.hasSpeakers || parsed.some((c) => !!c.speaker);
+                }
+                state.activeTab = tab === 'raw' ? 'raw' : 'cues';
+                if (job && job.status === 'done') {
+                    syncJobSrt(job);
+                    if (state.activeTab === 'raw') {
+                        const editor = document.getElementById('srtEditor');
+                        editor.dataset.jobId = job.id;
+                        editor.value = job.srtText;
+                    }
+                }
+                renderEditorViews();
+                if (job && job.status === 'done') {
+                    updateResultStats(job);
+                    updateFindCount();
+                }
+            }
+
+            function renderEditorViews() {
+                const isCues = state.activeTab === 'cues';
+                document.getElementById('tabCuesBtn').classList.toggle('active', isCues);
+                document.getElementById('tabCuesBtn').setAttribute('aria-selected', String(isCues));
+                document.getElementById('tabRawBtn').classList.toggle('active', !isCues);
+                document.getElementById('tabRawBtn').setAttribute('aria-selected', String(!isCues));
+                document.getElementById('cueEditorView').classList.toggle('hidden', !isCues);
+                document.getElementById('rawEditorView').classList.toggle('hidden', isCues);
+                document.getElementById('autoScrollWrap').classList.toggle('hidden', !isCues);
+
+                const job = getActiveJob();
+                if (isCues && job && job.status === 'done') {
+                    renderCueList(job);
+                }
+                if (job && job.status === 'done') {
+                    renderSpeakerRenameBar(job);
+                }
+            }
+
+            // ── Synced Media Preview & Keyboard ──────────────────────────────
+            function bindActiveMedia(job) {
+                if (!job || !job.objectUrl) {
+                    videoEl.pause();
+                    audioEl.pause();
+                    videoEl.removeAttribute('src');
+                    audioEl.removeAttribute('src');
+                    state.boundMediaJobId = null;
+                    return;
+                }
+                if (state.boundMediaJobId === job.id) return;
+                videoEl.pause();
+                audioEl.pause();
+                if (job.isVideo) {
+                    audioEl.removeAttribute('src');
+                    videoEl.src = job.objectUrl;
+                } else {
+                    videoEl.removeAttribute('src');
+                    audioEl.src = job.objectUrl;
+                }
+                state.boundMediaJobId = job.id;
+                state.activeCueId = null;
+                updateOverlayForTime(0);
+            }
+
+            function getCurrentMediaTime() {
+                const el = getActiveMediaEl();
+                return el && Number.isFinite(el.currentTime) ? el.currentTime : 0;
+            }
+
+            function seekAndPlay(sec) {
+                const el = getActiveMediaEl();
+                if (!el) return;
+                if (!state.previewVisible) {
+                    state.previewVisible = true;
+                    renderUI();
+                }
+                try {
+                    el.currentTime = Math.max(0, sec);
+                    const p = el.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch (_) {}
+                updateOverlayForTime(sec);
+            }
+
+            function updateOverlayForTime(t) {
+                const job = getActiveJob();
+                const overlay = document.getElementById('videoCaptionOverlay');
+                const audioCap = document.getElementById('audioLiveCaption');
+
+                if (!job || job.status !== 'done' || !job.cues.length) {
+                    overlay.classList.add('hidden');
+                    overlay.textContent = '';
+                    audioCap.textContent = 'Live subtitle preview appears here during playback';
+                    audioCap.classList.add('empty');
+                    return;
+                }
+
+                const match = job.cues.find((c) => t >= c.startSec && t <= c.endSec) || null;
+                const displayText = match ? getCueDisplayText(match, state.includeSpeakersInExport) : '';
+
+                if (job.isVideo) {
+                    if (displayText) {
+                        overlay.textContent = displayText;
+                        overlay.classList.remove('hidden');
+                    } else {
+                        overlay.textContent = '';
+                        overlay.classList.add('hidden');
+                    }
+                } else {
+                    if (displayText) {
+                        audioCap.textContent = displayText;
+                        audioCap.classList.remove('empty');
+                    } else {
+                        audioCap.textContent = 'No subtitle at ' + formatDuration(t);
+                        audioCap.classList.add('empty');
+                    }
+                }
+
+                const newActiveId = match ? match.id : null;
+                if (newActiveId !== state.activeCueId) {
+                    if (state.activeCueId) {
+                        const prevRow = document.querySelector(`.cue-row[data-cue-id="${state.activeCueId}"]`);
+                        if (prevRow) prevRow.classList.remove('active');
+                    }
+                    state.activeCueId = newActiveId;
+                    if (newActiveId && state.activeTab === 'cues') {
+                        const nextRow = document.querySelector(`.cue-row[data-cue-id="${newActiveId}"]`);
+                        if (nextRow) {
+                            nextRow.classList.add('active');
+                            if (state.autoScroll && !(getActiveMediaEl()?.paused)) {
+                                nextRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                            }
+                        }
+                    }
+                }
+            }
+
+            function startSyncLoop() {
+                if (state.rafId !== null) return;
+                const tick = () => {
+                    const el = getActiveMediaEl();
+                    if (!el || el.paused || el.ended) {
+                        state.rafId = null;
+                        return;
+                    }
+                    updateOverlayForTime(el.currentTime);
+                    state.rafId = requestAnimationFrame(tick);
+                };
+                state.rafId = requestAnimationFrame(tick);
+            }
+
+            [videoEl, audioEl].forEach((media) => {
+                media.addEventListener('play', startSyncLoop);
+                media.addEventListener('timeupdate', () => updateOverlayForTime(media.currentTime));
+                media.addEventListener('seeked', () => updateOverlayForTime(media.currentTime));
+                media.addEventListener('loadedmetadata', () => {
+                    const job = getActiveJob();
+                    if (job && !job.durationSec && Number.isFinite(media.duration) && media.duration > 0) {
+                        job.durationSec = media.duration;
+                        updateResultStats(job);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code !== 'Space') return;
+                const tag = (document.activeElement && document.activeElement.tagName) || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+                const job = getActiveJob();
+                const media = getActiveMediaEl();
+                if (!job || job.status !== 'done' || !media) return;
+                e.preventDefault();
+                if (media.paused) {
+                    const p = media.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } else {
+                    media.pause();
+                }
+            });
+
+            // ── Speaker Rename Bar ───────────────────────────────────────────
+            function getUniqueSpeakers(job) {
+                const seen = new Set();
+                const out = [];
+                for (const c of job.cues) {
+                    const s = (c.speaker || '').trim();
+                    if (s && !seen.has(s)) {
+                        seen.add(s);
+                        out.push(s);
+                    }
+                }
+                return out;
+            }
+
+            function renderSpeakerRenameBar(job) {
+                const speakers = getUniqueSpeakers(job);
+                const hasSpeakers = speakers.length > 0 || job.hasSpeakers;
+                document.getElementById('includeSpeakersWrap').classList.toggle('hidden', !hasSpeakers);
+                const bar = document.getElementById('speakerRenameBar');
+                bar.classList.toggle('hidden', speakers.length === 0);
+
+                const wrap = document.getElementById('speakerChipsWrap');
+                wrap.textContent = '';
+                for (const spk of speakers) {
+                    const chip = document.createElement('div');
+                    chip.className = 'speaker-rename-chip';
+
+                    const lbl = document.createElement('span');
+                    const count = job.cues.filter((c) => (c.speaker || '').trim() === spk).length;
+                    lbl.textContent = `(${count})`;
+
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.value = spk;
+                    inp.setAttribute('aria-label', `Rename ${spk}`);
+                    inp.title = 'Press Enter or click away to rename across all lines';
+                    inp.addEventListener('change', () => {
+                        const nextName = inp.value.trim();
+                        if (!nextName || nextName === spk) {
+                            inp.value = spk;
+                            return;
+                        }
+                        let updated = 0;
+                        for (const c of job.cues) {
+                            if ((c.speaker || '').trim() === spk) {
+                                c.speaker = nextName;
+                                updated++;
+                            }
+                        }
+                        syncJobSrt(job);
+                        document.getElementById('srtEditor').value = job.srtText;
+                        renderSpeakerRenameBar(job);
+                        if (state.activeTab === 'cues') renderCueList(job);
+                        updateOverlayForTime(getCurrentMediaTime());
+                        showToast(`Renamed ${spk} → ${nextName} (${updated} lines)`);
+                    });
+
+                    chip.appendChild(inp);
+                    chip.appendChild(lbl);
+                    wrap.appendChild(chip);
+                }
+            }
+
+            // ── Cue Editor Rendering (Safe DOM Bindings Only) ────────────────
+            function renderCueList(job) {
+                const list = document.getElementById('cueList');
+                list.textContent = '';
+
+                if (!job.cues.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'cue-empty';
+                    empty.textContent = 'No subtitle cues yet.';
+                    list.appendChild(empty);
+                    return;
+                }
+
+                const showSpeakerField = job.hasSpeakers || state.speakerLabels || job.cues.some((c) => !!c.speaker);
+
+                job.cues.forEach((cue, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'cue-row' + (cue.id === state.activeCueId ? ' active' : '');
+                    row.dataset.cueId = cue.id;
+
+                    // Index + Play button
+                    const idxCol = document.createElement('div');
+                    idxCol.className = 'cue-idx-col';
+                    const num = document.createElement('span');
+                    num.className = 'cue-num mono';
+                    num.textContent = String(idx + 1);
+                    const playBtn = document.createElement('button');
+                    playBtn.type = 'button';
+                    playBtn.className = 'btn btn-xs';
+                    playBtn.title = 'Jump and play from this cue';
+                    playBtn.textContent = '▶';
+                    playBtn.addEventListener('click', () => seekAndPlay(cue.startSec));
+                    idxCol.appendChild(num);
+                    idxCol.appendChild(playBtn);
+
+                    // Timestamp pair + duration/CPS readout
+                    const timeCol = document.createElement('div');
+                    timeCol.className = 'cue-time-col';
+
+                    const pair = document.createElement('div');
+                    pair.className = 'cue-time-pair';
+
+                    const startInp = document.createElement('input');
+                    startInp.type = 'text';
+                    startInp.className = 'cue-ts';
+                    startInp.value = formatSrtTimestamp(cue.startSec);
+                    startInp.setAttribute('aria-label', `Cue ${idx + 1} start time`);
+                    startInp.addEventListener('change', () => {
+                        const sec = parseTimestampInput(startInp.value);
+                        if (sec === null) {
+                            startInp.value = formatSrtTimestamp(cue.startSec);
+                            showToast('Use HH:MM:SS,mmm format');
+                            return;
+                        }
+                        cue.startSec = Number(sec.toFixed(3));
+                        if (cue.endSec < cue.startSec + MIN_CUE_DUR_SEC) {
+                            cue.endSec = Number((cue.startSec + MIN_CUE_DUR_SEC).toFixed(3));
+                            endInp.value = formatSrtTimestamp(cue.endSec);
+                        }
+                        startInp.value = formatSrtTimestamp(cue.startSec);
+                        updateTimeMeta();
+                        syncJobSrt(job);
+                        updateOverlayForTime(getCurrentMediaTime());
+                        updateResultStats(job);
+                    });
+
+                    const arrow = document.createElement('span');
+                    arrow.style.color = 'var(--text-muted)';
+                    arrow.style.fontSize = '11px';
+                    arrow.textContent = '→';
+
+                    const endInp = document.createElement('input');
+                    endInp.type = 'text';
+                    endInp.className = 'cue-ts';
+                    endInp.value = formatSrtTimestamp(cue.endSec);
+                    endInp.setAttribute('aria-label', `Cue ${idx + 1} end time`);
+                    endInp.addEventListener('change', () => {
+                        const sec = parseTimestampInput(endInp.value);
+                        if (sec === null) {
+                            endInp.value = formatSrtTimestamp(cue.endSec);
+                            showToast('Use HH:MM:SS,mmm format');
+                            return;
+                        }
+                        cue.endSec = Number(Math.max(cue.startSec + MIN_CUE_DUR_SEC, sec).toFixed(3));
+                        endInp.value = formatSrtTimestamp(cue.endSec);
+                        updateTimeMeta();
+                        syncJobSrt(job);
+                        updateOverlayForTime(getCurrentMediaTime());
+                        updateResultStats(job);
+                    });
+
+                    pair.appendChild(startInp);
+                    pair.appendChild(arrow);
+                    pair.appendChild(endInp);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'cue-time-meta mono';
+                    function updateTimeMeta() {
+                        const dur = Math.max(0.01, cue.endSec - cue.startSec);
+                        const cps = cue.rawText.length / dur;
+                        meta.textContent = '';
+                        const durSpan = document.createElement('span');
+                        durSpan.textContent = `${dur.toFixed(1)}s`;
+                        meta.appendChild(durSpan);
+                        const cpsSpan = document.createElement('span');
+                        cpsSpan.textContent = `${Math.round(cps)} cps`;
+                        if (cps > FAST_CPS_THRESHOLD) {
+                            cpsSpan.className = 'cps-warn';
+                            cpsSpan.title = 'Reading speed is fast (>20 characters/sec)';
+                        }
+                        meta.appendChild(cpsSpan);
+                    }
+                    updateTimeMeta();
+
+                    timeCol.appendChild(pair);
+                    timeCol.appendChild(meta);
+
+                    // Speaker + text column
+                    const bodyCol = document.createElement('div');
+                    bodyCol.className = 'cue-body-col';
+
+                    if (showSpeakerField) {
+                        const spkRow = document.createElement('div');
+                        spkRow.className = 'cue-speaker-row';
+                        const spkInp = document.createElement('input');
+                        spkInp.type = 'text';
+                        spkInp.className = 'cue-speaker-input';
+                        spkInp.value = cue.speaker || '';
+                        spkInp.placeholder = 'Speaker (optional)';
+                        spkInp.setAttribute('aria-label', `Cue ${idx + 1} speaker`);
+                        spkInp.addEventListener('change', () => {
+                            cue.speaker = spkInp.value.trim();
+                            if (cue.speaker) job.hasSpeakers = true;
+                            syncJobSrt(job);
+                            renderSpeakerRenameBar(job);
+                            updateOverlayForTime(getCurrentMediaTime());
+                        });
+                        spkRow.appendChild(spkInp);
+                        bodyCol.appendChild(spkRow);
+                    }
+
+                    const ta = document.createElement('textarea');
+                    ta.className = 'cue-text-input';
+                    ta.value = cue.rawText;
+                    ta.rows = 2;
+                    ta.setAttribute('aria-label', `Cue ${idx + 1} text`);
+                    ta.addEventListener('input', () => {
+                        cue.rawText = ta.value.replace(/\r?\n/g, ' ');
+                        updateTimeMeta();
+                        syncJobSrt(job);
+                        updateOverlayForTime(getCurrentMediaTime());
+                        updateResultStats(job);
+                        if (state.findOpen) updateFindCount();
+                    });
+                    bodyCol.appendChild(ta);
+
+                    // Row actions: Split, Merge, Delete
+                    const actCol = document.createElement('div');
+                    actCol.className = 'cue-actions-col';
+
+                    const splitBtn = document.createElement('button');
+                    splitBtn.type = 'button';
+                    splitBtn.className = 'btn btn-xs';
+                    splitBtn.textContent = 'Split';
+                    splitBtn.title = 'Split into two cues at the midpoint';
+                    splitBtn.addEventListener('click', () => splitCue(job, idx));
+
+                    const mergeBtn = document.createElement('button');
+                    mergeBtn.type = 'button';
+                    mergeBtn.className = 'btn btn-xs';
+                    mergeBtn.textContent = 'Merge';
+                    mergeBtn.title = 'Merge with the next cue';
+                    mergeBtn.disabled = idx >= job.cues.length - 1;
+                    mergeBtn.addEventListener('click', () => mergeCueWithNext(job, idx));
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-xs danger';
+                    delBtn.textContent = 'Delete';
+                    delBtn.title = 'Remove this cue';
+                    delBtn.addEventListener('click', () => deleteCue(job, idx));
+
+                    actCol.appendChild(splitBtn);
+                    actCol.appendChild(mergeBtn);
+                    actCol.appendChild(delBtn);
+
+                    row.appendChild(idxCol);
+                    row.appendChild(timeCol);
+                    row.appendChild(bodyCol);
+                    row.appendChild(actCol);
+                    list.appendChild(row);
+                });
+            }
+
+            function splitCue(job, idx) {
+                const cue = job.cues[idx];
+                if (!cue) return;
+                const midTime = Number(((cue.startSec + cue.endSec) / 2).toFixed(3));
+                const words = cue.rawText.trim().split(/\s+/).filter(Boolean);
+                let leftText = cue.rawText.trim();
+                let rightText = '';
+                if (words.length >= 2) {
+                    const splitAt = Math.ceil(words.length / 2);
+                    leftText = words.slice(0, splitAt).join(' ');
+                    rightText = words.slice(splitAt).join(' ');
+                }
+                const first = {
+                    id: cue.id,
+                    startSec: cue.startSec,
+                    endSec: Math.max(cue.startSec + MIN_CUE_DUR_SEC, midTime),
+                    speaker: cue.speaker,
+                    rawText: leftText
+                };
+                const second = {
+                    id: makeCueId(),
+                    startSec: first.endSec,
+                    endSec: Math.max(first.endSec + MIN_CUE_DUR_SEC, cue.endSec),
+                    speaker: cue.speaker,
+                    rawText: rightText || leftText
+                };
+                job.cues.splice(idx, 1, first, second);
+                syncJobSrt(job);
+                renderCueList(job);
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                showToast(`Split cue ${idx + 1} into two`);
+            }
+
+            function mergeCueWithNext(job, idx) {
+                if (idx >= job.cues.length - 1) return;
+                const curr = job.cues[idx];
+                const next = job.cues[idx + 1];
+                curr.endSec = Math.max(curr.startSec + MIN_CUE_DUR_SEC, next.endSec);
+                curr.rawText = `${curr.rawText.trim()} ${next.rawText.trim()}`.replace(/\s+/g, ' ').trim();
+                job.cues.splice(idx + 1, 1);
+                syncJobSrt(job);
+                renderCueList(job);
+                renderSpeakerRenameBar(job);
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                showToast(`Merged cues ${idx + 1} & ${idx + 2}`);
+            }
+
+            function deleteCue(job, idx) {
+                job.cues.splice(idx, 1);
+                syncJobSrt(job);
+                renderCueList(job);
+                renderSpeakerRenameBar(job);
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                showToast('Cue deleted');
+            }
+
+            // ── Timing Shift & Find/Replace ──────────────────────────────────
+            function applyTimingShift(deltaMs) {
+                const job = getActiveJob();
+                if (!job || job.status !== 'done' || !job.cues.length) return;
+                if (state.activeTab === 'raw') {
+                    job.cues = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                }
+                const deltaSec = Number(deltaMs) / 1000;
+                if (!Number.isFinite(deltaSec) || deltaSec === 0) return;
+
+                for (const c of job.cues) {
+                    const dur = Math.max(MIN_CUE_DUR_SEC, c.endSec - c.startSec);
+                    const nextStart = Math.max(0, c.startSec + deltaSec);
+                    c.startSec = Number(nextStart.toFixed(3));
+                    c.endSec = Number((nextStart + dur).toFixed(3));
+                }
+
+                syncJobSrt(job);
+                document.getElementById('srtEditor').value = job.srtText;
+                if (state.activeTab === 'cues') renderCueList(job);
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                const sign = deltaMs > 0 ? '+' : '';
+                showToast(`Shifted ${job.cues.length} cues by ${sign}${deltaMs}ms`);
+            }
+
+            function applyCustomTimingShift() {
+                const raw = Number(document.getElementById('customShiftInput').value);
+                if (!Number.isFinite(raw) || raw === 0) {
+                    showToast('Enter a non-zero shift in milliseconds');
+                    return;
+                }
+                applyTimingShift(Math.round(raw));
+            }
+
+            function escapeRegExp(str) {
+                return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function updateFindCount() {
+                const job = getActiveJob();
+                const needle = document.getElementById('findInput').value;
+                const matchCase = document.getElementById('findCaseCheck').checked;
+                const countEl = document.getElementById('findMatchCount');
+                if (!job || !needle) {
+                    countEl.textContent = '0 matches';
+                    return;
+                }
+                const re = new RegExp(escapeRegExp(needle), matchCase ? 'g' : 'gi');
+                let total = 0;
+                for (const c of job.cues) {
+                    const m = c.rawText.match(re);
+                    if (m) total += m.length;
+                }
+                countEl.textContent = `${total} match${total === 1 ? '' : 'es'}`;
+            }
+
+            function applyReplaceAll() {
+                const job = getActiveJob();
+                if (!job || job.status !== 'done') return;
+                if (state.activeTab === 'raw') {
+                    job.cues = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                }
+                const needle = document.getElementById('findInput').value;
+                const replacement = document.getElementById('replaceInput').value;
+                const matchCase = document.getElementById('findCaseCheck').checked;
+                if (!needle) {
+                    showToast('Enter text to find');
+                    return;
+                }
+
+                const re = new RegExp(escapeRegExp(needle), matchCase ? 'g' : 'gi');
+                let total = 0;
+                for (const c of job.cues) {
+                    const m = c.rawText.match(re);
+                    if (m) {
+                        total += m.length;
+                        c.rawText = c.rawText.replace(re, () => replacement);
+                    }
+                }
+
+                if (total === 0) {
+                    showToast('No matches found');
+                    return;
+                }
+
+                syncJobSrt(job);
+                document.getElementById('srtEditor').value = job.srtText;
+                if (state.activeTab === 'cues') renderCueList(job);
+                updateFindCount();
+                updateOverlayForTime(getCurrentMediaTime());
+                updateResultStats(job);
+                showToast(`Replaced ${total} occurrence${total === 1 ? '' : 's'}`);
+            }
+
+            // ── Raw SRT Editor Sync ──────────────────────────────────────────
+            function onSrtEdit() {
+                const job = getActiveJob();
+                if (!job) return;
+                job.srtText = document.getElementById('srtEditor').value;
+                updateResultStats(job);
+                clearTimeout(rawSyncTimer);
+                rawSyncTimer = setTimeout(() => {
+                    job.cues = parseRawSrtToCues(job.srtText);
+                    updateOverlayForTime(getCurrentMediaTime());
+                }, 260);
+            }
+
+            // ── Render Orchestrator ──────────────────────────────────────────
             function renderUI() {
                 const active = getActiveJob();
                 const hasJobs = state.jobs.length > 0;
                 const isBusy = active && (active.status === 'extracting' || active.status === 'transcribing' || active.status === 'queued');
                 const isDone = active && active.status === 'done';
 
-                // Compact drop zone once a file is loaded
+                document.getElementById('studioMain').classList.toggle('wide', !!isDone);
                 dropZone.classList.toggle('compact', hasJobs);
                 document.getElementById('dropTitle').textContent = hasJobs
                     ? 'Drop another video or audio file'
                     : 'Drop a video or audio file here';
 
-                // Progress panel
                 const progressPanel = document.getElementById('progressPanel');
                 progressPanel.classList.toggle('hidden', !isBusy);
                 if (isBusy) {
@@ -1110,31 +2586,38 @@
                     document.getElementById('progressFill').style.width = `${active.progressPct}%`;
                 }
 
-                // Result panel
                 const resultPanel = document.getElementById('resultPanel');
                 resultPanel.classList.toggle('hidden', !isDone);
                 document.getElementById('toolbarDownloadBtn').disabled = !isDone;
 
                 if (isDone) {
-                    document.getElementById('resultFileName').textContent = active.srtFileName;
+                    document.getElementById('resultFileName').textContent = `${active.baseName}.${state.exportFormat}`;
+                    bindActiveMedia(active);
+
+                    const showPreview = state.previewVisible && !!active.objectUrl;
+                    document.getElementById('previewBox').classList.toggle('hidden', !showPreview);
+                    document.getElementById('videoStage').classList.toggle('hidden', !showPreview || !active.isVideo);
+                    document.getElementById('audioStage').classList.toggle('hidden', !showPreview || active.isVideo);
+                    document.getElementById('previewToggleBtn').textContent = state.previewVisible ? 'Hide Preview' : 'Show Preview';
+
                     const editor = document.getElementById('srtEditor');
-                    if (editor.dataset.jobId !== active.id || editor.value !== active.srtText) {
+                    if (editor.dataset.jobId !== active.id) {
                         editor.dataset.jobId = active.id;
                         editor.value = active.srtText;
                     }
+                    renderEditorViews();
+                    updateOverlayForTime(getCurrentMediaTime());
                     updateResultStats(active);
                 } else {
+                    if (!hasJobs) bindActiveMedia(null);
                     document.getElementById('toolbarMeta').textContent = isBusy
                         ? active.stageLabel
-                        : 'English · SubRip (.srt)';
+                        : 'English · SRT / VTT / TXT';
                 }
 
-                // Batch Queue (only visible when 2+ files are present)
                 const queuePanel = document.getElementById('queuePanel');
                 queuePanel.classList.toggle('hidden', state.jobs.length < 2);
-                if (state.jobs.length >= 2) {
-                    renderBatchQueue();
-                }
+                if (state.jobs.length >= 2) renderBatchQueue();
             }
 
             function renderBatchQueue() {
@@ -1155,16 +2638,13 @@
 
                     const main = document.createElement('div');
                     main.className = 'queue-row-main';
-
                     const nameEl = document.createElement('div');
                     nameEl.className = 'queue-row-name';
                     nameEl.textContent = job.fileName;
-
                     const metaEl = document.createElement('div');
                     metaEl.className = 'queue-row-meta mono';
                     const durPart = job.durationSec ? ` · ${formatDuration(job.durationSec)}` : '';
                     metaEl.textContent = `${formatBytes(job.fileSize)}${durPart}`;
-
                     main.appendChild(nameEl);
                     main.appendChild(metaEl);
 
@@ -1181,10 +2661,10 @@
                         const dlBtn = document.createElement('button');
                         dlBtn.type = 'button';
                         dlBtn.className = 'btn btn-sm';
-                        dlBtn.textContent = 'Download';
+                        dlBtn.textContent = `.${state.exportFormat.toUpperCase()}`;
                         dlBtn.addEventListener('click', (ev) => {
                             ev.stopPropagation();
-                            triggerSrtDownload(job.srtText, job.srtFileName);
+                            triggerDownload(serializeJob(job, state.exportFormat), `${job.baseName}.${state.exportFormat}`, state.exportFormat);
                         });
                         right.appendChild(statusEl);
                         right.appendChild(dlBtn);
@@ -1210,76 +2690,88 @@
             }
 
             function countSrtBlocks(text) {
-                const arrowMatches = text.match(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g);
+                const arrowMatches = String(text || '').match(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g);
                 return arrowMatches ? arrowMatches.length : 0;
             }
 
             function updateResultStats(job) {
-                const cueCount = countSrtBlocks(job.srtText);
+                const cueCount = state.activeTab === 'raw' ? countSrtBlocks(job.srtText) : job.cues.length;
                 const durPart = job.durationSec ? ` · ${formatDuration(job.durationSec)}` : '';
-                const statsStr = `${cueCount} cue${cueCount === 1 ? '' : 's'}${durPart} · English`;
-                document.getElementById('resultStats').textContent = statsStr;
-                document.getElementById('toolbarMeta').textContent = `${job.srtFileName} · ${cueCount} cues`;
+                const spkCount = getUniqueSpeakers(job).length;
+                const spkPart = spkCount ? ` · ${spkCount} speaker${spkCount === 1 ? '' : 's'}` : '';
+                document.getElementById('resultFileName').textContent = `${job.baseName}.${state.exportFormat}`;
+                document.getElementById('resultStats').textContent = `${cueCount} cue${cueCount === 1 ? '' : 's'}${durPart}${spkPart} · English`;
+                document.getElementById('toolbarMeta').textContent = `${job.baseName}.${state.exportFormat} · ${cueCount} cues`;
 
                 const valEl = document.getElementById('editorValidation');
-                if (!job.srtText.trim()) {
-                    valEl.textContent = 'Empty subtitle file';
-                } else if (cueCount > 0) {
-                    valEl.textContent = `Valid SRT · ${cueCount} timestamped block${cueCount === 1 ? '' : 's'}`;
+                if (state.activeTab === 'raw') {
+                    if (!job.srtText.trim()) valEl.textContent = 'Empty subtitle file';
+                    else if (cueCount > 0) valEl.textContent = `Valid SRT · ${cueCount} block${cueCount === 1 ? '' : 's'}`;
+                    else valEl.textContent = 'Check SRT timestamp format (HH:MM:SS,mmm --> HH:MM:SS,mmm)';
                 } else {
-                    valEl.textContent = 'Check SRT timestamp format (HH:MM:SS,mmm --> HH:MM:SS,mmm)';
+                    const fastCount = job.cues.filter((c) => (c.rawText.length / Math.max(0.01, c.endSec - c.startSec)) > FAST_CPS_THRESHOLD).length;
+                    valEl.textContent = fastCount > 0
+                        ? `${fastCount} fast-reading cue${fastCount === 1 ? '' : 's'} (>20 cps)`
+                        : `Ready · ${state.exportFormat.toUpperCase()} export`;
                 }
-            }
-
-            function onSrtEdit() {
-                const job = getActiveJob();
-                if (!job) return;
-                job.srtText = document.getElementById('srtEditor').value;
-                updateResultStats(job);
             }
 
             // ── Copy & Download Actions ──────────────────────────────────────
-            async function copyActiveSrt() {
+            async function copyActiveExport() {
                 const job = getActiveJob();
-                if (!job || !job.srtText) {
+                if (!job || job.status !== 'done') return;
+                if (state.activeTab === 'raw') job.cues = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                const content = serializeJob(job, state.exportFormat);
+                if (!content) {
                     showToast('Nothing to copy');
                     return;
                 }
+                const label = state.exportFormat.toUpperCase();
                 try {
-                    await navigator.clipboard.writeText(job.srtText);
-                    showToast('Copied SRT to clipboard');
+                    await navigator.clipboard.writeText(content);
+                    showToast(`Copied ${label} to clipboard`);
                 } catch (_) {
-                    const ta = document.getElementById('srtEditor');
-                    ta.focus();
+                    const ta = document.createElement('textarea');
+                    ta.value = content;
+                    document.body.appendChild(ta);
                     ta.select();
                     document.execCommand('copy');
-                    showToast('Copied SRT to clipboard');
+                    document.body.removeChild(ta);
+                    showToast(`Copied ${label} to clipboard`);
                 }
             }
 
-            function downloadActiveSrt() {
+            function downloadActiveExport() {
                 const job = getActiveJob();
                 if (!job || job.status !== 'done') return;
-                triggerSrtDownload(job.srtText, job.srtFileName);
+                if (state.activeTab === 'raw') job.cues = parseRawSrtToCues(document.getElementById('srtEditor').value);
+                const fmt = state.exportFormat;
+                triggerDownload(serializeJob(job, fmt), `${job.baseName}.${fmt}`, fmt);
             }
 
             function downloadAllDone() {
-                const doneJobs = state.jobs.filter((j) => j.status === 'done' && j.srtText);
+                const fmt = state.exportFormat;
+                const doneJobs = state.jobs.filter((j) => j.status === 'done' && j.cues.length > 0);
                 doneJobs.forEach((job, idx) => {
-                    setTimeout(() => triggerSrtDownload(job.srtText, job.srtFileName), idx * 180);
+                    setTimeout(() => triggerDownload(serializeJob(job, fmt), `${job.baseName}.${fmt}`, fmt), idx * 180);
                 });
                 if (doneJobs.length) {
-                    showToast(`Downloading ${doneJobs.length} .srt file(s)`);
+                    showToast(`Downloading ${doneJobs.length} .${fmt} file(s)`);
                 }
             }
 
-            function triggerSrtDownload(content, filename) {
+            function triggerDownload(content, filename, fmt) {
                 const safeName = filename.replace(/[^a-zA-Z0-9._\- ()]+/g, '_');
-                const blob = new Blob([content], { type: 'application/x-subrip;charset=utf-8' });
+                const mime = fmt === 'vtt'
+                    ? 'text/vtt;charset=utf-8'
+                    : fmt === 'txt'
+                        ? 'text/plain;charset=utf-8'
+                        : 'application/x-subrip;charset=utf-8';
+                const blob = new Blob([content], { type: mime });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = safeName.endsWith('.srt') ? safeName : safeName + '.srt';
+                a.download = safeName.endsWith('.' + fmt) ? safeName : `${safeName}.${fmt}`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -1289,8 +2781,11 @@
 
             function resetToNewFile() {
                 if (state.isRunning) cancelActiveJob();
+                state.jobs.forEach(revokeJobUrl);
                 state.jobs = [];
                 state.activeJobId = null;
+                state.activeCueId = null;
+                bindActiveMedia(null);
                 hideError();
                 renderUI();
             }
@@ -1303,10 +2798,23 @@
             window.toggleTheme = toggleTheme;
             window.openFilePicker = openFilePicker;
             window.savePrefs = savePrefs;
+            window.onDensityChange = onDensityChange;
+            window.onExportFormatChange = onExportFormatChange;
+            window.onIncludeSpeakersChange = onIncludeSpeakersChange;
+            window.toggleVocabDrawer = toggleVocabDrawer;
+            window.clearVocabHints = clearVocabHints;
+            window.toggleShiftDrawer = toggleShiftDrawer;
+            window.toggleFindDrawer = toggleFindDrawer;
+            window.togglePreview = togglePreview;
+            window.setEditorTab = setEditorTab;
+            window.applyTimingShift = applyTimingShift;
+            window.applyCustomTimingShift = applyCustomTimingShift;
+            window.updateFindCount = updateFindCount;
+            window.applyReplaceAll = applyReplaceAll;
             window.hideError = hideError;
             window.cancelActiveJob = cancelActiveJob;
-            window.copyActiveSrt = copyActiveSrt;
-            window.downloadActiveSrt = downloadActiveSrt;
+            window.copyActiveExport = copyActiveExport;
+            window.downloadActiveExport = downloadActiveExport;
             window.downloadAllDone = downloadAllDone;
             window.resetToNewFile = resetToNewFile;
             window.clearAllJobs = clearAllJobs;
