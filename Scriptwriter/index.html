@@ -1,0 +1,3973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var t = localStorage.getItem('utils-theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <title>Scriptwriter — 9:16 Cartoon Script Studio for TTS &amp; Godot</title>
+    <meta name="description" content="Write short 9:16 cartoon scripts synced live between Google AI Studio TTS (grouped by character) and Godot's Auto Bubbles plugin." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f1f3f5;
+            --text: #1a1a2e;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+            --border-light: #e9ecef;
+            --accent: #4c6ef5;
+            --accent-hover: #3b5de7;
+            --accent-light: #edf2ff;
+            --success: #16a34a;
+            --success-light: #ebfbee;
+            --warning: #d97706;
+            --warning-light: #fff4e6;
+            --danger: #dc2626;
+            --danger-light: #fff5f5;
+            --punch: #7c3aed;
+            --punch-light: #f3e8ff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 6px 22px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --radius-sm: 5px;
+            --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', Consolas, monospace;
+            --transition: 0.18s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1b1e;
+            --bg-secondary: #25262b;
+            --bg-tertiary: #2c2e33;
+            --text: #e4e6ea;
+            --text-secondary: #c1c4cd;
+            --text-muted: #9095a0;
+            --border: #3a3c42;
+            --border-light: #2e3035;
+            --accent: #6d8af7;
+            --accent-hover: #8aa3ff;
+            --accent-light: #1e2640;
+            --success: #40c057;
+            --success-light: #0d2b13;
+            --warning: #fab005;
+            --warning-light: #3b2e0a;
+            --danger: #ff6b6b;
+            --danger-light: #3b0a0a;
+            --punch: #b197fc;
+            --punch-light: #2b1f47;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 6px 22px rgba(0, 0, 0, 0.48);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { color-scheme: light; }
+        [data-theme="dark"] { color-scheme: dark; }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ── Top Toolbar (48px) ─────────────────────────────────────────── */
+        .toolbar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .brand {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            margin-right: 2px;
+            flex-shrink: 0;
+        }
+
+        .sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 3px;
+            flex-shrink: 0;
+        }
+
+        .spacer { flex: 1; min-width: 8px; }
+
+        .btn, .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+
+        .btn:hover:not(:disabled), .toolbar button:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .btn:disabled, .toolbar button:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .btn:focus-visible, .toolbar button:focus-visible,
+        input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .btn.accent, .toolbar button.accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn.accent:hover:not(:disabled), .toolbar button.accent:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .btn.danger { color: var(--danger); }
+        .btn.danger:hover:not(:disabled) {
+            background: var(--danger-light);
+            border-color: var(--danger);
+        }
+        .btn.confirm-arm {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+        .btn-xs { padding: 2px 6px; font-size: 11px; }
+
+        .input, .select, .textarea {
+            padding: 5px 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 12px;
+        }
+
+        .select.draft-select {
+            max-width: 190px;
+            font-weight: 600;
+        }
+
+        .draft-title-input {
+            width: 150px;
+            padding: 4px 7px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .draft-title-input:hover, .draft-title-input:focus {
+            background: var(--bg);
+            border-color: var(--border);
+        }
+
+        /* ── Cast Strip ─────────────────────────────────────────────────── */
+        .cast-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .cast-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .cast-list {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cast-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 6px 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .cast-chip:hover { border-color: var(--text-muted); }
+        .cast-chip.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .cast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .cast-key {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            padding: 0 3px;
+            border: 1px solid var(--border-light);
+            border-radius: 3px;
+            background: var(--bg-secondary);
+        }
+
+        .cast-edit-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 11px;
+            padding: 0 3px;
+            border-radius: 3px;
+            line-height: 1;
+        }
+
+        .cast-edit-btn:hover { color: var(--text); background: var(--bg-tertiary); }
+
+        .cast-drawer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 9px 14px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .cast-drawer .input[type="color"] {
+            width: 32px;
+            height: 28px;
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .swatch-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .swatch.selected { border-color: var(--text); transform: scale(1.12); }
+
+        /* ── Main Side-by-Side Split Workspace ──────────────────────────── */
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .pane-editor {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            border-right: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .pane-export {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--bg-secondary);
+        }
+
+        .pane-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .stats-line {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .stats-line strong { color: var(--text); font-weight: 600; }
+
+        .editor-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        /* Find & Replace Drawer */
+        .find-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 8px 14px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .find-bar .input { min-width: 120px; flex: 1; max-width: 180px; }
+
+        .checkbox-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        /* Scrollable Script Items List */
+        .items-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .empty-state {
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 36px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            background: var(--bg-secondary);
+        }
+
+        .empty-state h2 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .script-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            transition: border-color var(--transition), background var(--transition);
+        }
+
+        .script-row:hover { border-color: var(--text-muted); }
+        .script-row.focused { border-color: var(--accent); }
+        .script-row.dragging { opacity: 0.45; }
+        .script-row.drag-over { border-color: var(--accent); background: var(--accent-light); }
+
+        .script-row.punchline {
+            background: var(--punch-light);
+            border-color: var(--punch);
+        }
+
+        .script-row.type-pause {
+            background: var(--bg-secondary);
+            border-style: dashed;
+        }
+
+        .script-row.type-note {
+            background: var(--bg-tertiary);
+        }
+
+        .row-grip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 3px;
+            width: 20px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            cursor: grab;
+            user-select: none;
+            padding-top: 2px;
+        }
+
+        .row-grip:active { cursor: grabbing; }
+        .row-num {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .row-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .row-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .speaker-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 7px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            max-width: 150px;
+        }
+
+        .speaker-btn span.spk-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tag-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            cursor: pointer;
+        }
+
+        .tag-trigger:hover { border-color: var(--text-muted); color: var(--text); }
+        .tag-trigger.has-tts {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .tag-trigger.has-eye {
+            border-color: var(--success);
+            background: var(--success-light);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .word-badge {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 10.5px;
+            font-weight: 600;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .word-badge.empty { color: var(--text-muted); font-weight: 500; }
+        .word-badge.ok { color: var(--success); }
+        .word-badge.warn { color: var(--warning); }
+
+        .line-textarea {
+            width: 100%;
+            min-height: 36px;
+            resize: vertical;
+            padding: 6px 8px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .script-row.punchline .line-textarea {
+            background: var(--bg);
+        }
+
+        .script-row.type-note .line-textarea {
+            font-style: italic;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .row-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .row-foot-left, .row-foot-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .punch-toggle.active {
+            border-color: var(--punch);
+            background: var(--punch);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .pause-inline-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .pause-inline-row .tag-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .pause-inline-row input[type="text"] { width: 150px; }
+        .pause-inline-row input[type="number"] { width: 68px; text-align: right; }
+
+        /* ── Export Pane (Right Side) ───────────────────────────────────── */
+        .export-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .export-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .export-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .export-section-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .export-section-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .tts-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .tts-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .tts-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tts-turn-ref {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .export-box {
+            width: 100%;
+            min-height: 92px;
+            padding: 10px 12px;
+            border: none;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            resize: vertical;
+        }
+
+        .godot-box-wrap {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .godot-box-wrap .export-box {
+            min-height: 220px;
+        }
+
+        .export-empty {
+            padding: 16px 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+        }
+
+        /* ── Tag Picker Popover ─────────────────────────────────────────── */
+        .popover {
+            position: fixed;
+            z-index: 500;
+            width: 310px;
+            max-width: calc(100vw - 20px);
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .popover-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .popover-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tag-chip {
+            padding: 3px 7px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            cursor: pointer;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+
+        .tag-chip:hover { border-color: var(--text-muted); color: var(--text); }
+        .tag-chip.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .popover-custom {
+            display: flex;
+            gap: 6px;
+        }
+
+        .popover-custom input { flex: 1; min-width: 0; }
+
+        /* ── Modals (Paste & Import) ────────────────────────────────────── */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 550;
+            background: rgba(15, 16, 22, 0.52);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 620px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-head h2 {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .modal-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            min-height: 210px;
+            resize: vertical;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .modal-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 16px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        /* ── Tag Settings Modal ─────────────────────────────────────────── */
+        .modal.modal-wide {
+            max-width: 720px;
+            max-height: 86vh;
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 8px 16px 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .modal-tab {
+            padding: 7px 12px;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: -1px;
+            transition: background var(--transition), color var(--transition), border-color var(--transition);
+        }
+
+        .modal-tab:hover { color: var(--text); }
+        .modal-tab.active {
+            background: var(--bg-secondary);
+            color: var(--accent);
+            border-color: var(--border);
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+
+        .settings-scroll {
+            max-height: 54vh;
+            overflow-y: auto;
+            padding-right: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .settings-add-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .settings-add-row .input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .settings-add-row .select {
+            min-width: 150px;
+        }
+
+        .settings-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .settings-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 5px 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+        }
+
+        .settings-chip-meta {
+            color: var(--text-muted);
+            font-size: 10.5px;
+        }
+
+        .settings-chip-del {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 3px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .settings-chip-del:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .mapping-list {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        .mapping-row {
+            display: grid;
+            grid-template-columns: minmax(140px, 1fr) 24px minmax(150px, 1fr) auto;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mapping-row:last-child { border-bottom: none; }
+
+        .mapping-tts {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mapping-arrow {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .settings-hint {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* ── Toast ──────────────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            z-index: 650;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show { opacity: 1; }
+        [data-theme="dark"] .toast {
+            background: #2c2e33;
+            color: #e4e6ea;
+            border: 1px solid var(--border);
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+            }
+            .pane-editor {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                overflow: visible;
+            }
+            .items-scroll, .export-scroll { overflow-y: visible; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ── Top Toolbar (48px) ───────────────────────────────────────────── -->
+    <header class="toolbar">
+        <button type="button" onclick="location.href='../'" title="Back to Utilities Dashboard">Home</button>
+        <span class="sep"></span>
+        <span class="brand">Scriptwriter</span>
+        <span class="sep"></span>
+        <button type="button" id="themeBtn" onclick="toggleTheme()">Theme</button>
+        <span class="sep"></span>
+        <select id="draftSelect" class="select draft-select" aria-label="Select script draft" onchange="onSelectDraft(this.value)"></select>
+        <input type="text" id="draftTitleInput" class="draft-title-input" aria-label="Draft title" title="Rename current draft" onchange="onRenameDraft(this.value)" />
+        <button type="button" onclick="createNewDraft()" title="Start a blank draft">+ New</button>
+        <button type="button" onclick="duplicateCurrentDraft()" title="Duplicate current draft">Duplicate</button>
+        <button type="button" class="danger" id="deleteDraftBtn" onclick="onDeleteDraftClick()" title="Delete current draft">Delete</button>
+        <span class="sep"></span>
+        <button type="button" id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="redoBtn" onclick="redo()" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <span class="spacer"></span>
+        <button type="button" onclick="openTagSettingsModal()" title="Customize TTS expressions, Godot eye tags, and auto-mapping">Tags &amp; Mapping</button>
+        <button type="button" onclick="openPasteModal()">Paste &amp; Import</button>
+        <button type="button" onclick="triggerJsonImport()">Import JSON</button>
+        <button type="button" class="accent" onclick="exportAllJson()">Export JSON</button>
+    </header>
+
+    <input type="file" id="jsonFileInput" class="hidden" accept=".json,application/json" />
+
+    <!-- ── Cast Manager Bar ─────────────────────────────────────────────── -->
+    <section class="cast-bar" aria-label="Cast Manager">
+        <span class="cast-label">Cast</span>
+        <div class="cast-list" id="castList"></div>
+        <button type="button" class="btn btn-sm" id="addCastBtn" onclick="openCastDrawer(null)">+ Character</button>
+    </section>
+
+    <div class="cast-drawer hidden" id="castDrawer">
+        <input type="text" id="castNameInput" class="input" placeholder="Character name (e.g. Boss)" style="width:155px;" maxlength="36" />
+        <div class="swatch-row" id="castSwatchRow"></div>
+        <input type="color" id="castColorInput" class="input" value="#4c6ef5" aria-label="Character color" />
+        <label class="checkbox-row" style="gap:4px;">
+            <span>Key</span>
+            <select id="castKeySelect" class="select mono" aria-label="Shortcut key 1 to 9"></select>
+        </label>
+        <input type="text" id="castVoiceNoteInput" class="input" placeholder="Voice note (e.g. gravelly, fast)" style="width:190px;" maxlength="80" />
+        <button type="button" class="btn btn-sm accent" id="saveCastBtn" onclick="saveCastMember()">Add</button>
+        <button type="button" class="btn btn-sm danger hidden" id="deleteCastBtn" onclick="onDeleteCastClick()">Remove</button>
+        <button type="button" class="btn btn-sm" onclick="closeCastDrawer()">Cancel</button>
+    </div>
+
+    <!-- ── Main Side-by-Side Workspace ──────────────────────────────────── -->
+    <main class="workspace">
+        <!-- Left Pane: Fast Line & Beat Editor -->
+        <section class="pane-editor">
+            <div class="pane-head">
+                <span class="stats-line" id="scriptStats">0 words · 0 lines · 0 speakers · ~0.0s</span>
+                <div class="editor-actions">
+                    <button type="button" class="btn btn-sm accent" onclick="addDialogueItem()">+ Dialogue</button>
+                    <button type="button" class="btn btn-sm" onclick="addPauseItem()">+ Pause</button>
+                    <button type="button" class="btn btn-sm" onclick="addNoteItem()">+ Note</button>
+                    <button type="button" class="btn btn-sm" id="splitAllBtn" onclick="splitAllLongLines()" title="Split every line over 8 words into 4–8 word bubbles">Split All &gt;8w</button>
+                    <button type="button" class="btn btn-sm" id="findToggleBtn" onclick="toggleFindBar()">Find &amp; Replace</button>
+                </div>
+            </div>
+
+            <div class="find-bar hidden" id="findBar">
+                <input type="text" id="findInput" class="input" placeholder="Find in dialogue…" oninput="updateFindStats()" />
+                <input type="text" id="replaceInput" class="input" placeholder="Replace with…" />
+                <label class="checkbox-row">
+                    <input type="checkbox" id="findCaseCheck" onchange="updateFindStats()" />
+                    <span>Match case</span>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="findWordCheck" onchange="updateFindStats()" />
+                    <span>Whole word</span>
+                </label>
+                <span class="stats-line" id="findCount">0 matches</span>
+                <button type="button" class="btn btn-sm accent" onclick="applyReplaceAll()">Replace All</button>
+                <button type="button" class="btn btn-sm" onclick="toggleFindBar()">Close</button>
+            </div>
+
+            <div class="items-scroll" id="itemsContainer"></div>
+        </section>
+
+        <!-- Right Pane: Live Dual Export Engine -->
+        <aside class="pane-export">
+            <div class="pane-head">
+                <span class="stats-line"><strong>Live Exports</strong> · Synced from same script</span>
+                <div class="editor-actions">
+                    <button type="button" class="btn btn-sm" onclick="copyAllTtsBlocks()" id="copyAllTtsBtn" disabled>Copy All TTS</button>
+                    <button type="button" class="btn btn-sm" onclick="downloadGodotExport()" id="dlGodotTopBtn" disabled>Download Godot</button>
+                </div>
+            </div>
+
+            <div class="export-scroll">
+                <!-- Export A: AI Studio TTS -->
+                <section class="export-section">
+                    <div class="export-section-head">
+                        <div>
+                            <div class="export-section-title">A) AI Studio TTS (Grouped by Character)</div>
+                            <div class="export-section-sub">One clean copy block per character — no speaker names, notes, or line numbers inside.</div>
+                        </div>
+                    </div>
+                    <div id="ttsExportsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </section>
+
+                <!-- Export B: Godot Auto Bubbles -->
+                <section class="export-section">
+                    <div class="export-section-head">
+                        <div>
+                            <div class="export-section-title">B) Godot Auto Bubbles Script</div>
+                            <div class="export-section-sub">Strict chronological lines auto-chunked to 4–8 words with verified &lt;eyeTag&gt; syntax.</div>
+                        </div>
+                        <div class="editor-actions">
+                            <button type="button" class="btn btn-sm" onclick="copyGodotExport()" id="copyGodotBtn" disabled>Copy</button>
+                            <button type="button" class="btn btn-sm accent" onclick="downloadGodotExport()" id="dlGodotBtn" disabled>Download .txt</button>
+                        </div>
+                    </div>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="godotCommentsCheck" onchange="onToggleGodotComments(this.checked)" />
+                        <span>Include # comments for punchlines &amp; visual notes</span>
+                    </label>
+                    <div class="godot-box-wrap">
+                        <textarea id="godotExportBox" class="export-box" readonly spellcheck="false" aria-label="Godot Auto Bubbles script output" placeholder="Your Godot Auto Bubbles script appears here live as you type…"></textarea>
+                    </div>
+                </section>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ── Floating Dual Tag Popover (TTS / Eye Tag) ────────────────────── -->
+    <div class="popover hidden" id="tagPopover" role="dialog" aria-label="Select tag">
+        <div class="popover-head">
+            <span class="popover-title" id="tagPopoverTitle">Select Tag</span>
+            <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-xs" onclick="clearPopoverTag()">Clear</button>
+                <button type="button" class="btn btn-xs" onclick="closeTagPopover()">Done</button>
+            </div>
+        </div>
+        <div class="chip-grid" id="tagChipGrid"></div>
+        <div class="popover-custom" id="tagCustomRow">
+            <input type="text" id="tagCustomInput" class="input mono" placeholder="Custom tag…" />
+            <button type="button" class="btn btn-sm accent" onclick="applyCustomPopoverTag()">Set</button>
+        </div>
+    </div>
+
+    <!-- ── Paste & Import Script Modal ──────────────────────────────────── -->
+    <div class="modal-backdrop hidden" id="pasteModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+            <div class="modal-head">
+                <h2 id="pasteModalTitle">Paste &amp; Import Script</h2>
+                <button type="button" class="btn btn-xs" onclick="closePasteModal()">Close</button>
+            </div>
+            <div class="modal-body">
+                <p>Paste lines formatted like <span class="mono">Boss: &lt;furious&gt; Stop touching that button!</span> or <span class="mono">Bot: &lt;scared&gt; I barely poked it.</span> Cast characters are created automatically, and <span class="mono">&lt;eyeTag&gt;</span> vs <span class="mono">&lt;ttsTag&gt;</span> are separated.</p>
+                <textarea id="pasteScriptInput" spellcheck="false" placeholder="Boss: <furious> What did you just press?&#10;Bot: <nervous> That shiny red one.&#10;# note: spider explodes&#10;Boss: <deadpan> Pack your bags."></textarea>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="pasteAsNewDraftCheck" checked />
+                    <span>Import into a new draft (keeps current draft untouched)</span>
+                </label>
+            </div>
+            <div class="modal-foot">
+                <span class="stats-line" id="pastePreviewStats">Paste a script above to import</span>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm" onclick="closePasteModal()">Cancel</button>
+                    <button type="button" class="btn btn-sm accent" onclick="runPasteImport()">Import Script</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tag Settings Modal (TTS, Godot Eyes & Auto-Mapping) ──────────── -->
+    <div class="modal-backdrop hidden" id="tagSettingsModal">
+        <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="tagSettingsTitle">
+            <div class="modal-head">
+                <h2 id="tagSettingsTitle">Tags &amp; Auto-Mapping Settings</h2>
+                <button type="button" class="btn btn-xs" onclick="closeTagSettingsModal()">Close</button>
+            </div>
+            <div class="modal-tabs" role="tablist">
+                <button type="button" class="modal-tab active" data-settings-tab="tts" onclick="switchTagSettingsTab('tts')">TTS Expressions</button>
+                <button type="button" class="modal-tab" data-settings-tab="eye" onclick="switchTagSettingsTab('eye')">Godot Eye Tags</button>
+                <button type="button" class="modal-tab" data-settings-tab="map" onclick="switchTagSettingsTab('map')">TTS &rarr; Eye Mapping</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-scroll">
+                    <div id="settingsTabTts">
+                        <p class="settings-hint">Manage the quick-pick vocal delivery tags shown in the <span class="mono">TTS tag</span> popover. Spaces are allowed for natural vocal directions (e.g. <span class="mono">barely awake</span>).</p>
+                        <div class="settings-add-row" style="margin-top:8px;">
+                            <input type="text" id="newTtsTagInput" class="input mono" placeholder="New TTS expression (e.g. trembling)" />
+                            <select id="newTtsMapSelect" class="select mono" aria-label="Optional auto-mapped eye tag"></select>
+                            <button type="button" class="btn btn-sm accent" onclick="addTtsTagFromModal()">+ Add TTS Tag</button>
+                        </div>
+                        <div class="settings-chip-list" id="settingsTtsChipList" style="margin-top:10px;"></div>
+                    </div>
+
+                    <div id="settingsTabEye" class="hidden">
+                        <p class="settings-hint">Manage the Godot Auto Bubbles <span class="mono">&lt;eyeTag&gt;</span> list. Spaces are automatically converted to <span class="mono">_</span> so exported tags stay Godot-safe.</p>
+                        <div class="settings-add-row" style="margin-top:8px;">
+                            <input type="text" id="newEyeTagInput" class="input mono" placeholder="New eye tag (e.g. laser_eyes)" />
+                            <button type="button" class="btn btn-sm accent" onclick="addEyeTagFromModal()">+ Add Eye Tag</button>
+                        </div>
+                        <div class="settings-chip-list" id="settingsEyeChipList" style="margin-top:10px;"></div>
+                    </div>
+
+                    <div id="settingsTabMap" class="hidden">
+                        <p class="settings-hint">When you pick a TTS expression on a dialogue line that does not yet have an eye tag, Scriptwriter automatically selects its mapped Godot eye tag below.</p>
+                        <div class="settings-add-row" style="margin-top:8px;">
+                            <input type="text" id="newMapTtsInput" class="input mono" placeholder="Custom TTS tag to map..." />
+                            <select id="newMapEyeSelect" class="select mono" aria-label="Eye tag to map to"></select>
+                            <button type="button" class="btn btn-sm accent" onclick="addMappingRuleFromModal()">+ Add Rule</button>
+                        </div>
+                        <div class="mapping-list" id="settingsMappingList" style="margin-top:10px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-sm danger" id="resetTagsBtn" onclick="onResetTagSettingsClick()">Reset Defaults</button>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="stats-line" id="tagSettingsSummary"></span>
+                    <button type="button" class="btn btn-sm accent" onclick="closeTagSettingsModal()">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'scriptwriter-store-v1';
+            const MAX_HISTORY = 60;
+            const WORDS_PER_SEC = 2.5;
+            const BUBBLE_MAX_WORDS = 8;
+            const BUBBLE_MIN_WORDS = 4;
+
+            const PALETTE = [
+                '#4c6ef5', '#e8590c', '#2b8a3e', '#9c36b5', '#d9480f',
+                '#0b7285', '#c2255c', '#5c940d', '#f08c00'
+            ];
+
+            const DEFAULT_TTS_PRESETS = [
+                'angry', 'furious', 'shouting', 'annoyed', 'panicked', 'scared',
+                'nervous', 'whispering', 'deadpan', 'sarcastically', 'smug',
+                'excited', 'laughing', 'confused', 'suspicious', 'sad', 'crying',
+                'exhausted', 'shocked'
+            ];
+
+            // Exact verified Godot Auto Bubbles default eyeTag list (NO spaces, exact spelling `suspitious`)
+            const DEFAULT_EYE_TAGS = [
+                'default', 'look', 'angry', 'angry_red', 'angry_robot', 'confused',
+                'cyborg', 'dead', 'dizzy', 'down', 'freaky', 'happy', 'hollow',
+                'mad', 'pain', 'sad', 'scared', 'shocked', 'sleeping', 'smug',
+                'sunglasses', 'suspitious', 'tired', 'up', 'worried', 'zombie'
+            ];
+
+            const DEFAULT_TTS_TO_EYE_MAP = {
+                angry: 'angry',
+                furious: 'angry_red',
+                shouting: 'angry',
+                annoyed: 'angry',
+                panicked: 'scared',
+                scared: 'scared',
+                nervous: 'worried',
+                whispering: 'worried',
+                deadpan: 'default',
+                sarcastically: 'smug',
+                smug: 'smug',
+                excited: 'happy',
+                laughing: 'happy',
+                confused: 'confused',
+                suspicious: 'suspitious',
+                sad: 'sad',
+                crying: 'sad',
+                exhausted: 'tired',
+                shocked: 'shocked'
+            };
+
+            // ── State & History ──────────────────────────────────────────────
+            let store = loadStore();
+            let history = { past: [], future: [] };
+            let activeSpeakerId = null;
+            let focusedItemId = null;
+            let editingCastId = null;
+            let selectedCastColor = PALETTE[0];
+            let popoverState = null; // { itemId, kind: 'tts' | 'eye', anchorEl }
+            let dragItemId = null;
+            let deleteArmTimer = null;
+            let deleteCastArmTimer = null;
+            let resetTagsArmTimer = null;
+            let activeTagSettingsTab = 'tts';
+            let toastTimer = null;
+            let typingUndoTimer = null;
+            let pendingTypingSnapshot = null;
+
+            // ── Utilities ────────────────────────────────────────────────────
+            function uid(prefix) {
+                return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function clone(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function sanitizeEyeTag(raw) {
+                return String(raw || '')
+                    .trim()
+                    .replace(/^[<\[\s]+|[>\]\s]+$/g, '')
+                    .toLowerCase()
+                    .replace(/\s+/g, '_')
+                    .replace(/[<>]/g, '');
+            }
+
+            function sanitizeTtsTag(raw) {
+                return String(raw || '')
+                    .trim()
+                    .replace(/^[<\[\s]+|[>\]\s]+$/g, '')
+                    .replace(/\s+/g, ' ')
+                    .replace(/[<>]/g, '');
+            }
+
+            function countWords(text) {
+                const s = String(text || '').trim();
+                if (!s) return 0;
+                return s.split(/\s+/).filter(Boolean).length;
+            }
+
+            function cleanDialogueForExport(text) {
+                let s = String(text || '').replace(/\r?\n/g, ' ');
+                // Strip stray angle-bracket tags inside dialogue text
+                s = s.replace(/<[^>]*>/g, ' ');
+                // Strip leading bullets / dashes
+                s = s.replace(/^\s*(?:[-*•]+|\d+[.)])\s+/, '');
+                // Collapse whitespace
+                s = s.replace(/\s+/g, ' ').trim();
+                // Strip wrapping double quotes (preserve apostrophes inside contractions)
+                while ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith('\u201c') && s.endsWith('\u201d'))) {
+                    s = s.slice(1, -1).trim();
+                }
+                return s.replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
+            }
+
+            function chunkForBubbles(rawText, maxWords = BUBBLE_MAX_WORDS, minWords = BUBBLE_MIN_WORDS) {
+                const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+                if (!clean) return [];
+                const allWords = clean.split(' ');
+                if (allWords.length <= maxWords) return [clean];
+
+                // Step 1: Split loosely on strong/soft punctuation boundaries
+                const clauses = clean
+                    .split(/(?<=[.!?;:\u2014,])\s+/)
+                    .map((c) => c.trim())
+                    .filter(Boolean);
+
+                // Merge short adjacent clauses while <= maxWords
+                const merged = [];
+                for (const cl of clauses) {
+                    const last = merged[merged.length - 1];
+                    if (last && countWords(last) + countWords(cl) <= maxWords) {
+                        merged[merged.length - 1] = last + ' ' + cl;
+                    } else {
+                        merged.push(cl);
+                    }
+                }
+
+                // Step 2: Balance any clause still exceeding maxWords into even chunks (4–8 words when possible)
+                const out = [];
+                for (const part of merged) {
+                    const words = part.split(/\s+/).filter(Boolean);
+                    if (words.length <= maxWords) {
+                        out.push(words.join(' '));
+                    } else {
+                        const numChunks = Math.ceil(words.length / maxWords);
+                        const base = Math.floor(words.length / numChunks);
+                        let rem = words.length % numChunks;
+                        let pos = 0;
+                        for (let i = 0; i < numChunks; i++) {
+                            const take = base + (rem > 0 ? 1 : 0);
+                            if (rem > 0) rem--;
+                            out.push(words.slice(pos, pos + take).join(' '));
+                            pos += take;
+                        }
+                    }
+                }
+
+                // Step 3: Prevent tiny trailing orphan (< minWords) by merging or rebalancing with neighbor
+                for (let i = out.length - 1; i > 0; i--) {
+                    const curW = out[i].split(/\s+/);
+                    if (curW.length < minWords) {
+                        const prevW = out[i - 1].split(/\s+/);
+                        if (prevW.length + curW.length <= maxWords) {
+                            out[i - 1] = prevW.concat(curW).join(' ');
+                            out.splice(i, 1);
+                        } else if (prevW.length + curW.length >= minWords * 2) {
+                            const combined = prevW.concat(curW);
+                            const splitAt = Math.ceil(combined.length / 2);
+                            out[i - 1] = combined.slice(0, splitAt).join(' ');
+                            out[i] = combined.slice(splitAt).join(' ');
+                        }
+                    }
+                }
+                return out;
+            }
+
+            function safeFileName(str) {
+                return String(str || 'script')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_+|_+$/g, '') || 'script';
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+            }
+
+            function downloadTextFile(content, filename, mime = 'text/plain;charset=utf-8') {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Downloaded ${filename}`);
+            }
+
+            async function copyText(text, label) {
+                if (!text) {
+                    showToast('Nothing to copy');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (_) {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast(label || 'Copied to clipboard');
+            }
+
+            // ── Theme Sync ───────────────────────────────────────────────────
+            function applyTheme(theme) {
+                const t = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+                localStorage.setItem('utils-theme', t);
+                localStorage.setItem('theme', t);
+                document.getElementById('themeBtn').textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+
+            function toggleTheme() {
+                const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                applyTheme(cur === 'dark' ? 'light' : 'dark');
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'utils-theme' || e.key === 'theme') {
+                    applyTheme(e.newValue || 'light');
+                }
+            });
+
+            // ── Persistence (localStorage) ───────────────────────────────────
+            function makeBlankDraft(title = 'Untitled Short') {
+                return {
+                    id: uid('draft'),
+                    title,
+                    updatedAt: Date.now(),
+                    cast: [],
+                    items: [],
+                    options: {
+                        includeGodotComments: true
+                    }
+                };
+            }
+
+            function makeDefaultTagSettings() {
+                return {
+                    ttsTags: [...DEFAULT_TTS_PRESETS],
+                    eyeTags: [...DEFAULT_EYE_TAGS],
+                    ttsToEyeMap: { ...DEFAULT_TTS_TO_EYE_MAP }
+                };
+            }
+
+            function normalizeTagSettings(raw) {
+                if (!raw || typeof raw !== 'object') return makeDefaultTagSettings();
+
+                const ttsSeen = new Set();
+                const ttsTags = [];
+                if (Array.isArray(raw.ttsTags)) {
+                    raw.ttsTags.forEach((t) => {
+                        const clean = sanitizeTtsTag(t);
+                        const key = clean.toLowerCase();
+                        if (clean && !ttsSeen.has(key)) {
+                            ttsSeen.add(key);
+                            ttsTags.push(clean);
+                        }
+                    });
+                } else {
+                    DEFAULT_TTS_PRESETS.forEach((t) => {
+                        ttsSeen.add(t.toLowerCase());
+                        ttsTags.push(t);
+                    });
+                }
+
+                const eyeSeen = new Set();
+                const eyeTags = [];
+                if (Array.isArray(raw.eyeTags)) {
+                    raw.eyeTags.forEach((t) => {
+                        const clean = sanitizeEyeTag(t);
+                        if (clean && !eyeSeen.has(clean)) {
+                            eyeSeen.add(clean);
+                            eyeTags.push(clean);
+                        }
+                    });
+                } else {
+                    DEFAULT_EYE_TAGS.forEach((t) => {
+                        eyeSeen.add(t);
+                        eyeTags.push(t);
+                    });
+                }
+
+                const eyeSet = new Set(eyeTags);
+                const ttsToEyeMap = {};
+                const srcMap = (raw.ttsToEyeMap && typeof raw.ttsToEyeMap === 'object')
+                    ? raw.ttsToEyeMap
+                    : DEFAULT_TTS_TO_EYE_MAP;
+                Object.entries(srcMap).forEach(([k, v]) => {
+                    const tk = sanitizeTtsTag(k).toLowerCase();
+                    const ev = sanitizeEyeTag(v);
+                    if (tk && ev && eyeSet.has(ev)) {
+                        ttsToEyeMap[tk] = ev;
+                    }
+                });
+
+                return { ttsTags, eyeTags, ttsToEyeMap };
+            }
+
+            function getTagSettings() {
+                if (!store.tagSettings) store.tagSettings = makeDefaultTagSettings();
+                return store.tagSettings;
+            }
+
+            function getTtsPresets() {
+                return getTagSettings().ttsTags;
+            }
+
+            function getEyeTags() {
+                return getTagSettings().eyeTags;
+            }
+
+            function getEyeTagSet() {
+                return new Set(getEyeTags());
+            }
+
+            function getTtsToEyeMap() {
+                return getTagSettings().ttsToEyeMap;
+            }
+
+            function loadStore() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.drafts) && parsed.drafts.length > 0) {
+                            const activeId = parsed.drafts.some((d) => d.id === parsed.activeDraftId)
+                                ? parsed.activeDraftId
+                                : parsed.drafts[0].id;
+                            return {
+                                activeDraftId: activeId,
+                                drafts: parsed.drafts,
+                                tagSettings: normalizeTagSettings(parsed.tagSettings)
+                            };
+                        }
+                    }
+                } catch (_) {}
+                const blank = makeBlankDraft('Untitled Short');
+                return {
+                    activeDraftId: blank.id,
+                    drafts: [blank],
+                    tagSettings: makeDefaultTagSettings()
+                };
+            }
+
+            function saveStore() {
+                const d = getActiveDraft();
+                if (d) d.updatedAt = Date.now();
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+                } catch (_) {}
+            }
+
+            function getActiveDraft() {
+                return store.drafts.find((d) => d.id === store.activeDraftId) || store.drafts[0];
+            }
+
+            function getCharacterById(draft, charId) {
+                return draft.cast.find((c) => c.id === charId) || null;
+            }
+
+            // ── Undo / Redo History ──────────────────────────────────────────
+            function resetHistory() {
+                history = { past: [], future: [] };
+                pendingTypingSnapshot = null;
+                clearTimeout(typingUndoTimer);
+                updateHistoryButtons();
+            }
+
+            function pushSnapshot(draftSnapshot) {
+                history.past.push(draftSnapshot || clone(getActiveDraft()));
+                if (history.past.length > MAX_HISTORY) history.past.shift();
+                history.future = [];
+                updateHistoryButtons();
+            }
+
+            function beginTypingSnapshot() {
+                if (!pendingTypingSnapshot) {
+                    pendingTypingSnapshot = clone(getActiveDraft());
+                }
+                clearTimeout(typingUndoTimer);
+                typingUndoTimer = setTimeout(() => {
+                    if (pendingTypingSnapshot) {
+                        pushSnapshot(pendingTypingSnapshot);
+                        pendingTypingSnapshot = null;
+                    }
+                }, 480);
+            }
+
+            function flushTypingSnapshot() {
+                clearTimeout(typingUndoTimer);
+                if (pendingTypingSnapshot) {
+                    pushSnapshot(pendingTypingSnapshot);
+                    pendingTypingSnapshot = null;
+                }
+            }
+
+            function undo() {
+                flushTypingSnapshot();
+                if (!history.past.length) return;
+                const current = clone(getActiveDraft());
+                const prev = history.past.pop();
+                history.future.push(current);
+                replaceActiveDraftObject(prev);
+                showToast('Undid last change');
+            }
+
+            function redo() {
+                flushTypingSnapshot();
+                if (!history.future.length) return;
+                const current = clone(getActiveDraft());
+                const next = history.future.pop();
+                history.past.push(current);
+                replaceActiveDraftObject(next);
+                showToast('Redid change');
+            }
+
+            function replaceActiveDraftObject(nextDraft) {
+                const idx = store.drafts.findIndex((d) => d.id === store.activeDraftId);
+                if (idx !== -1) {
+                    nextDraft.id = store.activeDraftId;
+                    store.drafts[idx] = nextDraft;
+                }
+                saveStore();
+                updateHistoryButtons();
+                renderAll();
+            }
+
+            function updateHistoryButtons() {
+                document.getElementById('undoBtn').disabled = history.past.length === 0 && !pendingTypingSnapshot;
+                document.getElementById('redoBtn').disabled = history.future.length === 0;
+            }
+
+            // ── Draft CRUD & JSON Import/Export ──────────────────────────────
+            function renderDraftToolbar() {
+                const sel = document.getElementById('draftSelect');
+                sel.textContent = '';
+                for (const d of store.drafts) {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = d.title || 'Untitled Short';
+                    if (d.id === store.activeDraftId) opt.selected = true;
+                    sel.appendChild(opt);
+                }
+                const active = getActiveDraft();
+                document.getElementById('draftTitleInput').value = active.title || 'Untitled Short';
+                document.getElementById('godotCommentsCheck').checked = active.options?.includeGodotComments !== false;
+            }
+
+            function onSelectDraft(id) {
+                if (id === store.activeDraftId) return;
+                flushTypingSnapshot();
+                closeTagPopover();
+                closeCastDrawer();
+                store.activeDraftId = id;
+                const d = getActiveDraft();
+                activeSpeakerId = d.cast[0]?.id || null;
+                focusedItemId = null;
+                resetHistory();
+                saveStore();
+                renderAll();
+            }
+
+            function onRenameDraft(newTitle) {
+                const d = getActiveDraft();
+                const cleaned = String(newTitle || '').trim() || 'Untitled Short';
+                if (cleaned === d.title) return;
+                pushSnapshot();
+                d.title = cleaned;
+                saveStore();
+                renderDraftToolbar();
+            }
+
+            function createNewDraft() {
+                flushTypingSnapshot();
+                closeTagPopover();
+                const d = makeBlankDraft(`Short #${store.drafts.length + 1}`);
+                store.drafts.push(d);
+                store.activeDraftId = d.id;
+                activeSpeakerId = null;
+                focusedItemId = null;
+                resetHistory();
+                saveStore();
+                renderAll();
+                showToast('Created blank draft');
+            }
+
+            function duplicateCurrentDraft() {
+                flushTypingSnapshot();
+                const src = clone(getActiveDraft());
+                src.id = uid('draft');
+                src.title = `${src.title || 'Untitled Short'} (Copy)`;
+                src.updatedAt = Date.now();
+                store.drafts.push(src);
+                store.activeDraftId = src.id;
+                resetHistory();
+                saveStore();
+                renderAll();
+                showToast('Draft duplicated');
+            }
+
+            function onDeleteDraftClick() {
+                const btn = document.getElementById('deleteDraftBtn');
+                if (!btn.classList.contains('confirm-arm')) {
+                    btn.classList.add('confirm-arm');
+                    btn.textContent = 'Confirm?';
+                    clearTimeout(deleteArmTimer);
+                    deleteArmTimer = setTimeout(() => {
+                        btn.classList.remove('confirm-arm');
+                        btn.textContent = 'Delete';
+                    }, 3500);
+                    return;
+                }
+                clearTimeout(deleteArmTimer);
+                btn.classList.remove('confirm-arm');
+                btn.textContent = 'Delete';
+
+                if (store.drafts.length <= 1) {
+                    const fresh = makeBlankDraft('Untitled Short');
+                    store.drafts = [fresh];
+                    store.activeDraftId = fresh.id;
+                } else {
+                    const idx = store.drafts.findIndex((d) => d.id === store.activeDraftId);
+                    store.drafts.splice(idx, 1);
+                    store.activeDraftId = store.drafts[Math.max(0, idx - 1)].id;
+                }
+                activeSpeakerId = getActiveDraft().cast[0]?.id || null;
+                focusedItemId = null;
+                resetHistory();
+                saveStore();
+                renderAll();
+                showToast('Draft deleted');
+            }
+
+            function exportAllJson() {
+                flushTypingSnapshot();
+                const active = getActiveDraft();
+                const payload = {
+                    app: 'Scriptwriter',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    activeDraftId: store.activeDraftId,
+                    tagSettings: getTagSettings(),
+                    drafts: store.drafts
+                };
+                downloadTextFile(
+                    JSON.stringify(payload, null, 2),
+                    `scriptwriter_${safeFileName(active.title)}.json`,
+                    'application/json;charset=utf-8'
+                );
+            }
+
+            function triggerJsonImport() {
+                document.getElementById('jsonFileInput').click();
+            }
+
+            document.getElementById('jsonFileInput').addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const data = JSON.parse(text);
+                    const incoming = Array.isArray(data.drafts)
+                        ? data.drafts
+                        : (data.cast && data.items ? [data] : []);
+                    if (!incoming.length) {
+                        showToast('No valid Scriptwriter drafts found in JSON');
+                        return;
+                    }
+                    let added = 0;
+                    for (const raw of incoming) {
+                        const d = {
+                            id: uid('draft'),
+                            title: String(raw.title || 'Imported Script'),
+                            updatedAt: Date.now(),
+                            cast: Array.isArray(raw.cast) ? raw.cast.map((c, i) => ({
+                                id: String(c.id || uid('ch')),
+                                name: String(c.name || `Speaker ${i + 1}`),
+                                color: String(c.color || PALETTE[i % PALETTE.length]),
+                                shortcutKey: Number(c.shortcutKey) >= 1 && Number(c.shortcutKey) <= 9 ? Number(c.shortcutKey) : '',
+                                voiceNote: String(c.voiceNote || '')
+                            })) : [],
+                            items: Array.isArray(raw.items) ? raw.items.map((it) => {
+                                if (it.type === 'pause') {
+                                    return {
+                                        id: uid('it'),
+                                        type: 'pause',
+                                        label: String(it.label || 'long pause'),
+                                        durationSec: Math.max(0.2, Number(it.durationSec) || 1.0)
+                                    };
+                                }
+                                if (it.type === 'note') {
+                                    return { id: uid('it'), type: 'note', text: String(it.text || '') };
+                                }
+                                return {
+                                    id: uid('it'),
+                                    type: 'dialogue',
+                                    characterId: String(it.characterId || ''),
+                                    text: String(it.text || ''),
+                                    ttsTag: sanitizeTtsTag(it.ttsTag),
+                                    eyeTag: sanitizeEyeTag(it.eyeTag),
+                                    isPunchline: !!it.isPunchline
+                                };
+                            }) : [],
+                            options: {
+                                includeGodotComments: raw.options?.includeGodotComments !== false
+                            }
+                        };
+                        store.drafts.push(d);
+                        store.activeDraftId = d.id;
+                        added++;
+                    }
+                    if (data.tagSettings && typeof data.tagSettings === 'object') {
+                        store.tagSettings = normalizeTagSettings(data.tagSettings);
+                    }
+                    activeSpeakerId = getActiveDraft().cast[0]?.id || null;
+                    focusedItemId = null;
+                    resetHistory();
+                    saveStore();
+                    renderAll();
+                    showToast(`Imported ${added} draft${added === 1 ? '' : 's'} from JSON`);
+                } catch (_) {
+                    showToast('Could not read JSON file');
+                }
+            });
+
+            // ── Cast Manager ─────────────────────────────────────────────────
+            function getNextUnusedShortcutKey(draft, excludeCharId = null) {
+                const used = new Set(
+                    draft.cast.filter((c) => c.id !== excludeCharId).map((c) => String(c.shortcutKey))
+                );
+                for (let k = 1; k <= 9; k++) {
+                    if (!used.has(String(k))) return String(k);
+                }
+                return '';
+            }
+
+            function renderCastBar() {
+                const draft = getActiveDraft();
+                const list = document.getElementById('castList');
+                list.textContent = '';
+
+                if (draft.cast.length && !getCharacterById(draft, activeSpeakerId)) {
+                    activeSpeakerId = draft.cast[0].id;
+                }
+
+                if (!draft.cast.length) {
+                    const hint = document.createElement('span');
+                    hint.className = 'stats-line';
+                    hint.textContent = 'No characters yet — add one to start writing';
+                    list.appendChild(hint);
+                    return;
+                }
+
+                draft.cast.forEach((ch) => {
+                    const chip = document.createElement('div');
+                    chip.className = 'cast-chip' + (ch.id === activeSpeakerId ? ' active' : '');
+                    chip.title = ch.voiceNote
+                        ? `${ch.name} — ${ch.voiceNote}${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`
+                        : `Switch to ${ch.name}${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`;
+                    chip.addEventListener('click', () => selectActiveCharacter(ch.id, true));
+
+                    const dot = document.createElement('span');
+                    dot.className = 'cast-dot';
+                    dot.style.background = ch.color || PALETTE[0];
+
+                    const name = document.createElement('span');
+                    name.textContent = ch.name;
+
+                    chip.appendChild(dot);
+                    chip.appendChild(name);
+
+                    if (ch.shortcutKey) {
+                        const keyBadge = document.createElement('span');
+                        keyBadge.className = 'cast-key';
+                        keyBadge.textContent = String(ch.shortcutKey);
+                        chip.appendChild(keyBadge);
+                    }
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'cast-edit-btn';
+                    editBtn.title = `Edit ${ch.name}`;
+                    editBtn.textContent = '✎';
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openCastDrawer(ch.id);
+                    });
+                    chip.appendChild(editBtn);
+
+                    list.appendChild(chip);
+                });
+            }
+
+            function selectActiveCharacter(charId, applyToFocused = false) {
+                const draft = getActiveDraft();
+                const ch = getCharacterById(draft, charId);
+                if (!ch) return;
+                activeSpeakerId = ch.id;
+
+                if (applyToFocused && focusedItemId) {
+                    const item = draft.items.find((it) => it.id === focusedItemId && it.type === 'dialogue');
+                    if (item && item.characterId !== ch.id) {
+                        flushTypingSnapshot();
+                        pushSnapshot();
+                        item.characterId = ch.id;
+                        saveStore();
+                    }
+                }
+                renderCastBar();
+                renderItems();
+                renderExports();
+            }
+
+            function renderCastSwatches() {
+                const row = document.getElementById('castSwatchRow');
+                row.textContent = '';
+                PALETTE.forEach((col) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'swatch' + (selectedCastColor.toLowerCase() === col.toLowerCase() ? ' selected' : '');
+                    b.style.background = col;
+                    b.title = col;
+                    b.addEventListener('click', () => {
+                        selectedCastColor = col;
+                        document.getElementById('castColorInput').value = col;
+                        renderCastSwatches();
+                    });
+                    row.appendChild(b);
+                });
+            }
+
+            function openCastDrawer(charId) {
+                const draft = getActiveDraft();
+                editingCastId = charId;
+                const drawer = document.getElementById('castDrawer');
+                const delBtn = document.getElementById('deleteCastBtn');
+                delBtn.classList.remove('confirm-arm');
+                delBtn.textContent = 'Remove';
+
+                const keySel = document.getElementById('castKeySelect');
+                keySel.textContent = '';
+                const noneOpt = document.createElement('option');
+                noneOpt.value = '';
+                noneOpt.textContent = '—';
+                keySel.appendChild(noneOpt);
+                for (let k = 1; k <= 9; k++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(k);
+                    opt.textContent = String(k);
+                    keySel.appendChild(opt);
+                }
+
+                if (charId) {
+                    const ch = getCharacterById(draft, charId);
+                    if (!ch) return;
+                    document.getElementById('castNameInput').value = ch.name;
+                    selectedCastColor = ch.color || PALETTE[0];
+                    document.getElementById('castColorInput').value = selectedCastColor;
+                    keySel.value = ch.shortcutKey ? String(ch.shortcutKey) : '';
+                    document.getElementById('castVoiceNoteInput').value = ch.voiceNote || '';
+                    document.getElementById('saveCastBtn').textContent = 'Save';
+                    delBtn.classList.remove('hidden');
+                } else {
+                    document.getElementById('castNameInput').value = '';
+                    selectedCastColor = PALETTE[draft.cast.length % PALETTE.length];
+                    document.getElementById('castColorInput').value = selectedCastColor;
+                    keySel.value = getNextUnusedShortcutKey(draft);
+                    document.getElementById('castVoiceNoteInput').value = '';
+                    document.getElementById('saveCastBtn').textContent = 'Add';
+                    delBtn.classList.add('hidden');
+                }
+
+                renderCastSwatches();
+                drawer.classList.remove('hidden');
+                document.getElementById('castNameInput').focus();
+            }
+
+            document.getElementById('castColorInput').addEventListener('input', (e) => {
+                selectedCastColor = e.target.value;
+                renderCastSwatches();
+            });
+
+            document.getElementById('castNameInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveCastMember();
+                } else if (e.key === 'Escape') {
+                    closeCastDrawer();
+                }
+            });
+
+            function closeCastDrawer() {
+                editingCastId = null;
+                document.getElementById('castDrawer').classList.add('hidden');
+            }
+
+            function saveCastMember() {
+                const draft = getActiveDraft();
+                const name = document.getElementById('castNameInput').value.trim();
+                if (!name) {
+                    showToast('Enter a character name');
+                    return;
+                }
+                const color = document.getElementById('castColorInput').value || PALETTE[0];
+                const rawKey = document.getElementById('castKeySelect').value;
+                const shortcutKey = rawKey ? Number(rawKey) : '';
+                const voiceNote = document.getElementById('castVoiceNoteInput').value.trim();
+
+                flushTypingSnapshot();
+                pushSnapshot();
+
+                if (shortcutKey) {
+                    draft.cast.forEach((c) => {
+                        if (c.id !== editingCastId && Number(c.shortcutKey) === shortcutKey) {
+                            c.shortcutKey = '';
+                        }
+                    });
+                }
+
+                if (editingCastId) {
+                    const ch = getCharacterById(draft, editingCastId);
+                    if (ch) {
+                        ch.name = name;
+                        ch.color = color;
+                        ch.shortcutKey = shortcutKey;
+                        ch.voiceNote = voiceNote;
+                    }
+                    showToast(`Updated ${name}`);
+                } else {
+                    const ch = { id: uid('ch'), name, color, shortcutKey, voiceNote };
+                    draft.cast.push(ch);
+                    activeSpeakerId = ch.id;
+                    showToast(`Added ${name}`);
+                }
+
+                closeCastDrawer();
+                saveStore();
+                renderAll();
+            }
+
+            function onDeleteCastClick() {
+                if (!editingCastId) return;
+                const btn = document.getElementById('deleteCastBtn');
+                if (!btn.classList.contains('confirm-arm')) {
+                    btn.classList.add('confirm-arm');
+                    btn.textContent = 'Confirm?';
+                    clearTimeout(deleteCastArmTimer);
+                    deleteCastArmTimer = setTimeout(() => {
+                        btn.classList.remove('confirm-arm');
+                        btn.textContent = 'Remove';
+                    }, 3500);
+                    return;
+                }
+                clearTimeout(deleteCastArmTimer);
+                const draft = getActiveDraft();
+                const ch = getCharacterById(draft, editingCastId);
+                pushSnapshot();
+                draft.cast = draft.cast.filter((c) => c.id !== editingCastId);
+                const fallbackId = draft.cast[0]?.id || '';
+                draft.items.forEach((it) => {
+                    if (it.type === 'dialogue' && it.characterId === editingCastId) {
+                        it.characterId = fallbackId;
+                    }
+                });
+                activeSpeakerId = fallbackId || null;
+                closeCastDrawer();
+                saveStore();
+                renderAll();
+                showToast(`Removed ${ch ? ch.name : 'character'}`);
+            }
+
+            function ensureDefaultCharacterIfNeeded(draft) {
+                if (draft.cast.length > 0) return draft.cast[0].id;
+                const ch = {
+                    id: uid('ch'),
+                    name: 'Speaker 1',
+                    color: PALETTE[0],
+                    shortcutKey: 1,
+                    voiceNote: ''
+                };
+                draft.cast.push(ch);
+                activeSpeakerId = ch.id;
+                return ch.id;
+            }
+
+            // ── Line & Beat CRUD ─────────────────────────────────────────────
+            function addDialogueItem(afterItemId = null, charIdOverride = null) {
+                const draft = getActiveDraft();
+                flushTypingSnapshot();
+                pushSnapshot();
+                const charId = charIdOverride || activeSpeakerId || ensureDefaultCharacterIfNeeded(draft);
+                const item = {
+                    id: uid('it'),
+                    type: 'dialogue',
+                    characterId: charId,
+                    text: '',
+                    ttsTag: '',
+                    eyeTag: '',
+                    isPunchline: false
+                };
+                insertItem(draft, item, afterItemId);
+                focusedItemId = item.id;
+                activeSpeakerId = charId;
+                saveStore();
+                renderAll();
+                focusItemInput(item.id);
+            }
+
+            function addPauseItem(afterItemId = null) {
+                const draft = getActiveDraft();
+                flushTypingSnapshot();
+                pushSnapshot();
+                const item = {
+                    id: uid('it'),
+                    type: 'pause',
+                    label: 'long pause',
+                    durationSec: 1.0
+                };
+                insertItem(draft, item, afterItemId);
+                focusedItemId = item.id;
+                saveStore();
+                renderAll();
+            }
+
+            function addNoteItem(afterItemId = null) {
+                const draft = getActiveDraft();
+                flushTypingSnapshot();
+                pushSnapshot();
+                const item = {
+                    id: uid('it'),
+                    type: 'note',
+                    text: ''
+                };
+                insertItem(draft, item, afterItemId);
+                focusedItemId = item.id;
+                saveStore();
+                renderAll();
+                focusItemInput(item.id);
+            }
+
+            function insertItem(draft, item, afterItemId) {
+                if (afterItemId) {
+                    const idx = draft.items.findIndex((it) => it.id === afterItemId);
+                    if (idx !== -1) {
+                        draft.items.splice(idx + 1, 0, item);
+                        return;
+                    }
+                }
+                draft.items.push(item);
+            }
+
+            function moveItem(itemId, delta, keepFocus = false) {
+                const draft = getActiveDraft();
+                const idx = draft.items.findIndex((it) => it.id === itemId);
+                const next = idx + delta;
+                if (idx === -1 || next < 0 || next >= draft.items.length) return;
+
+                let restoreSelector = 'textarea, input[type="text"], input[type="number"]';
+                let selStart = null;
+                let selEnd = null;
+                if (keepFocus) {
+                    const activeEl = document.activeElement;
+                    const activeRow = activeEl?.closest?.('.script-row');
+                    if (activeRow && activeRow.dataset.itemId === itemId) {
+                        if (activeEl.matches('textarea')) restoreSelector = 'textarea';
+                        else if (activeEl.matches('input[type="number"]')) restoreSelector = 'input[type="number"]';
+                        else if (activeEl.matches('input[type="text"]')) restoreSelector = 'input[type="text"]';
+                        if (activeEl.matches('textarea, input[type="text"]')) {
+                            try {
+                                selStart = activeEl.selectionStart;
+                                selEnd = activeEl.selectionEnd;
+                            } catch (_) {}
+                        }
+                    }
+                }
+
+                flushTypingSnapshot();
+                pushSnapshot();
+                const [moved] = draft.items.splice(idx, 1);
+                draft.items.splice(next, 0, moved);
+                if (keepFocus) focusedItemId = itemId;
+                saveStore();
+                renderAll();
+
+                if (keepFocus) {
+                    requestAnimationFrame(() => {
+                        const rowEl = document.querySelector(`.script-row[data-item-id="${itemId}"]`);
+                        if (!rowEl) return;
+                        rowEl.scrollIntoView({ block: 'nearest' });
+                        const target = rowEl.querySelector(restoreSelector) || rowEl.querySelector('textarea, input');
+                        if (target) {
+                            target.focus({ preventScroll: true });
+                            if (selStart !== null && target.matches('textarea, input[type="text"]')) {
+                                try { target.setSelectionRange(selStart, selEnd ?? selStart); } catch (_) {}
+                            }
+                        }
+                    });
+                }
+            }
+
+            function duplicateItem(itemId) {
+                const draft = getActiveDraft();
+                const idx = draft.items.findIndex((it) => it.id === itemId);
+                if (idx === -1) return;
+                flushTypingSnapshot();
+                pushSnapshot();
+                const copy = clone(draft.items[idx]);
+                copy.id = uid('it');
+                draft.items.splice(idx + 1, 0, copy);
+                focusedItemId = copy.id;
+                saveStore();
+                renderAll();
+                if (copy.type !== 'pause') focusItemInput(copy.id);
+            }
+
+            function deleteItem(itemId) {
+                const draft = getActiveDraft();
+                const idx = draft.items.findIndex((it) => it.id === itemId);
+                if (idx === -1) return;
+                flushTypingSnapshot();
+                pushSnapshot();
+                closeTagPopover();
+                draft.items.splice(idx, 1);
+                if (focusedItemId === itemId) focusedItemId = null;
+                saveStore();
+                renderAll();
+            }
+
+            function cycleSpeakerOnItem(itemId) {
+                const draft = getActiveDraft();
+                if (draft.cast.length < 2) return;
+                const item = draft.items.find((it) => it.id === itemId && it.type === 'dialogue');
+                if (!item) return;
+                const curIdx = draft.cast.findIndex((c) => c.id === item.characterId);
+                const nextChar = draft.cast[(curIdx + 1) % draft.cast.length];
+                pushSnapshot();
+                item.characterId = nextChar.id;
+                activeSpeakerId = nextChar.id;
+                saveStore();
+                renderCastBar();
+                renderItems();
+                renderExports();
+                focusItemInput(item.id);
+            }
+
+            function splitSingleLine(itemId) {
+                const draft = getActiveDraft();
+                const idx = draft.items.findIndex((it) => it.id === itemId && it.type === 'dialogue');
+                if (idx === -1) return;
+                const item = draft.items[idx];
+                const chunks = chunkForBubbles(item.text, BUBBLE_MAX_WORDS, BUBBLE_MIN_WORDS);
+                if (chunks.length <= 1) {
+                    showToast('Line already fits in 8 words');
+                    return;
+                }
+                flushTypingSnapshot();
+                pushSnapshot();
+                const replacements = chunks.map((chunkText, i) => ({
+                    id: i === 0 ? item.id : uid('it'),
+                    type: 'dialogue',
+                    characterId: item.characterId,
+                    text: chunkText,
+                    ttsTag: i === 0 ? item.ttsTag : '',
+                    eyeTag: i === 0 ? item.eyeTag : '',
+                    isPunchline: i === 0 ? item.isPunchline : false
+                }));
+                draft.items.splice(idx, 1, ...replacements);
+                saveStore();
+                renderAll();
+                showToast(`Split into ${chunks.length} bubble lines (kept as 1 TTS turn)`);
+            }
+
+            function splitAllLongLines() {
+                const draft = getActiveDraft();
+                const hasLong = draft.items.some((it) => it.type === 'dialogue' && countWords(it.text) > BUBBLE_MAX_WORDS);
+                if (!hasLong) {
+                    showToast('All dialogue lines are already ≤ 8 words');
+                    return;
+                }
+                flushTypingSnapshot();
+                pushSnapshot();
+                const nextItems = [];
+                let splitCount = 0;
+                for (const it of draft.items) {
+                    if (it.type === 'dialogue' && countWords(it.text) > BUBBLE_MAX_WORDS) {
+                        const chunks = chunkForBubbles(it.text, BUBBLE_MAX_WORDS, BUBBLE_MIN_WORDS);
+                        if (chunks.length > 1) {
+                            splitCount++;
+                            chunks.forEach((chunkText, i) => {
+                                nextItems.push({
+                                    id: i === 0 ? it.id : uid('it'),
+                                    type: 'dialogue',
+                                    characterId: it.characterId,
+                                    text: chunkText,
+                                    ttsTag: i === 0 ? it.ttsTag : '',
+                                    eyeTag: i === 0 ? it.eyeTag : '',
+                                    isPunchline: i === 0 ? it.isPunchline : false
+                                });
+                            });
+                            continue;
+                        }
+                    }
+                    nextItems.push(it);
+                }
+                draft.items = nextItems;
+                saveStore();
+                renderAll();
+                showToast(`Split ${splitCount} long line${splitCount === 1 ? '' : 's'} for Auto Bubbles`);
+            }
+
+            function focusItemInput(itemId) {
+                requestAnimationFrame(() => {
+                    const el = document.querySelector(`.script-row[data-item-id="${itemId}"] textarea`);
+                    if (el) {
+                        el.focus();
+                        const len = el.value.length;
+                        try { el.setSelectionRange(len, len); } catch (_) {}
+                    }
+                });
+            }
+
+            function autoSizeTextarea(ta) {
+                ta.style.height = 'auto';
+                ta.style.height = Math.max(36, ta.scrollHeight) + 'px';
+            }
+
+            // ── Render Script Items ──────────────────────────────────────────
+            function renderItems() {
+                const draft = getActiveDraft();
+                const container = document.getElementById('itemsContainer');
+                container.textContent = '';
+
+                if (!draft.items.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    const h = document.createElement('h2');
+                    h.textContent = 'Blank draft ready to write';
+                    const p = document.createElement('p');
+                    p.textContent = 'Add characters above, start typing dialogue, or paste an existing Godot / TTS script to import.';
+                    const row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.gap = '8px';
+                    row.style.flexWrap = 'wrap';
+                    row.style.justifyContent = 'center';
+
+                    const startBtn = document.createElement('button');
+                    startBtn.type = 'button';
+                    startBtn.className = 'btn accent';
+                    startBtn.textContent = '+ Start Writing';
+                    startBtn.onclick = () => addDialogueItem();
+
+                    const importBtn = document.createElement('button');
+                    importBtn.type = 'button';
+                    importBtn.className = 'btn';
+                    importBtn.textContent = 'Paste & Import Script';
+                    importBtn.onclick = () => openPasteModal();
+
+                    row.appendChild(startBtn);
+                    row.appendChild(importBtn);
+                    empty.appendChild(h);
+                    empty.appendChild(p);
+                    empty.appendChild(row);
+                    container.appendChild(empty);
+                    updateStatsAndToolbar();
+                    return;
+                }
+
+                draft.items.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = `script-row type-${item.type}` +
+                        (item.isPunchline ? ' punchline' : '') +
+                        (item.id === focusedItemId ? ' focused' : '');
+                    row.dataset.itemId = item.id;
+                    row.draggable = true;
+
+                    row.addEventListener('dragstart', (e) => {
+                        dragItemId = item.id;
+                        row.classList.add('dragging');
+                        if (e.dataTransfer) {
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', item.id);
+                        }
+                    });
+                    row.addEventListener('dragend', () => {
+                        dragItemId = null;
+                        row.classList.remove('dragging');
+                        document.querySelectorAll('.script-row.drag-over').forEach((r) => r.classList.remove('drag-over'));
+                    });
+                    row.addEventListener('dragover', (e) => {
+                        if (!dragItemId || dragItemId === item.id) return;
+                        e.preventDefault();
+                        row.classList.add('drag-over');
+                    });
+                    row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+                    row.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        row.classList.remove('drag-over');
+                        if (!dragItemId || dragItemId === item.id) return;
+                        const fromIdx = draft.items.findIndex((it) => it.id === dragItemId);
+                        const toIdx = draft.items.findIndex((it) => it.id === item.id);
+                        if (fromIdx === -1 || toIdx === -1) return;
+                        flushTypingSnapshot();
+                        pushSnapshot();
+                        const [moved] = draft.items.splice(fromIdx, 1);
+                        draft.items.splice(toIdx, 0, moved);
+                        dragItemId = null;
+                        saveStore();
+                        renderAll();
+                    });
+
+                    // Grip & line index
+                    const grip = document.createElement('div');
+                    grip.className = 'row-grip';
+                    grip.title = 'Drag to reorder';
+                    const num = document.createElement('span');
+                    num.className = 'row-num';
+                    num.textContent = String(idx + 1);
+                    const dots = document.createElement('span');
+                    dots.style.fontSize = '12px';
+                    dots.style.lineHeight = '1';
+                    dots.textContent = '⋮⋮';
+                    grip.appendChild(num);
+                    grip.appendChild(dots);
+
+                    const main = document.createElement('div');
+                    main.className = 'row-main';
+
+                    if (item.type === 'dialogue') {
+                        const ch = getCharacterById(draft, item.characterId) || draft.cast[0] || {
+                            id: '', name: 'Unassigned', color: '#6c757d'
+                        };
+
+                        const top = document.createElement('div');
+                        top.className = 'row-top';
+
+                        const spkBtn = document.createElement('button');
+                        spkBtn.type = 'button';
+                        spkBtn.className = 'speaker-btn';
+                        spkBtn.title = 'Click to switch speaker (Tab / Ctrl+1..9 / Alt+1..9)';
+                        const dot = document.createElement('span');
+                        dot.className = 'cast-dot';
+                        dot.style.background = ch.color || PALETTE[0];
+                        const spkName = document.createElement('span');
+                        spkName.className = 'spk-name';
+                        spkName.textContent = ch.name;
+                        spkBtn.appendChild(dot);
+                        spkBtn.appendChild(spkName);
+                        spkBtn.onclick = () => cycleSpeakerOnItem(item.id);
+
+                        const ttsBtn = document.createElement('button');
+                        ttsBtn.type = 'button';
+                        ttsBtn.className = 'tag-trigger' + (item.ttsTag ? ' has-tts' : '');
+                        ttsBtn.textContent = item.ttsTag ? `TTS: <${item.ttsTag}>` : '+ TTS tag';
+                        ttsBtn.title = 'Vocal delivery tag for Google AI Studio TTS';
+                        ttsBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            openTagPopover(item.id, 'tts', ttsBtn);
+                        };
+
+                        const eyeBtn = document.createElement('button');
+                        eyeBtn.type = 'button';
+                        eyeBtn.className = 'tag-trigger' + (item.eyeTag ? ' has-eye' : '');
+                        eyeBtn.textContent = item.eyeTag ? `Eye: <${sanitizeEyeTag(item.eyeTag)}>` : '+ Eye tag';
+                        eyeBtn.title = 'Verified eye expression tag for Godot Auto Bubbles';
+                        eyeBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            openTagPopover(item.id, 'eye', eyeBtn);
+                        };
+
+                        const wc = countWords(item.text);
+                        const wcBadge = document.createElement('span');
+                        wcBadge.className = 'word-badge ' + (wc === 0 ? 'empty' : wc <= BUBBLE_MAX_WORDS ? 'ok' : 'warn');
+                        wcBadge.textContent = wc > BUBBLE_MAX_WORDS ? `${wc}w (split)` : `${wc}w`;
+                        if (wc > BUBBLE_MAX_WORDS) {
+                            wcBadge.title = 'Exceeds Auto Bubbles 8-word limit — click Split for Bubbles or auto-chunk on export';
+                        }
+
+                        top.appendChild(spkBtn);
+                        top.appendChild(ttsBtn);
+                        top.appendChild(eyeBtn);
+                        top.appendChild(wcBadge);
+
+                        const ta = document.createElement('textarea');
+                        ta.className = 'line-textarea';
+                        ta.rows = 1;
+                        ta.value = item.text;
+                        ta.placeholder = 'Dialogue line… (Enter: new line · Tab: switch speaker)';
+                        ta.setAttribute('aria-label', `Dialogue line ${idx + 1}`);
+                        ta.addEventListener('focus', () => {
+                            if (focusedItemId !== item.id) {
+                                document.querySelectorAll('.script-row.focused').forEach((r) => r.classList.remove('focused'));
+                                focusedItemId = item.id;
+                                row.classList.add('focused');
+                                if (item.characterId) {
+                                    activeSpeakerId = item.characterId;
+                                    renderCastBar();
+                                }
+                            }
+                        });
+                        ta.addEventListener('input', () => {
+                            beginTypingSnapshot();
+                            item.text = ta.value;
+                            autoSizeTextarea(ta);
+                            const w = countWords(item.text);
+                            wcBadge.className = 'word-badge ' + (w === 0 ? 'empty' : w <= BUBBLE_MAX_WORDS ? 'ok' : 'warn');
+                            wcBadge.textContent = w > BUBBLE_MAX_WORDS ? `${w}w (split)` : `${w}w`;
+                            splitBtn.classList.toggle('hidden', w <= BUBBLE_MAX_WORDS);
+                            saveStore();
+                            updateStatsAndToolbar();
+                            renderExports();
+                            updateHistoryButtons();
+                            if (!document.getElementById('findBar').classList.contains('hidden')) updateFindStats();
+                        });
+                        ta.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                // Focus next empty dialogue line if right below, else insert new line below with same speaker
+                                const nextItem = draft.items[idx + 1];
+                                if (nextItem && nextItem.type === 'dialogue' && !nextItem.text.trim()) {
+                                    focusItemInput(nextItem.id);
+                                } else {
+                                    addDialogueItem(item.id, item.characterId);
+                                }
+                            } else if (e.key === 'Tab' && !e.shiftKey && draft.cast.length >= 2) {
+                                e.preventDefault();
+                                cycleSpeakerOnItem(item.id);
+                            }
+                        });
+
+                        const foot = document.createElement('div');
+                        foot.className = 'row-foot';
+
+                        const footLeft = document.createElement('div');
+                        footLeft.className = 'row-foot-left';
+
+                        const punchBtn = document.createElement('button');
+                        punchBtn.type = 'button';
+                        punchBtn.className = 'btn btn-xs punch-toggle' + (item.isPunchline ? ' active' : '');
+                        punchBtn.textContent = item.isPunchline ? '★ Punchline' : 'Punchline';
+                        punchBtn.title = 'Highlight line and automatically insert a pause beat right before it';
+                        punchBtn.onclick = () => {
+                            flushTypingSnapshot();
+                            pushSnapshot();
+                            item.isPunchline = !item.isPunchline;
+                            saveStore();
+                            renderAll();
+                        };
+
+                        const splitBtn = document.createElement('button');
+                        splitBtn.type = 'button';
+                        splitBtn.className = 'btn btn-xs' + (wc <= BUBBLE_MAX_WORDS ? ' hidden' : '');
+                        splitBtn.textContent = 'Split for Bubbles';
+                        splitBtn.title = 'Split into 4–8 word lines while keeping one smooth TTS turn';
+                        splitBtn.onclick = () => splitSingleLine(item.id);
+
+                        footLeft.appendChild(punchBtn);
+                        footLeft.appendChild(splitBtn);
+
+                        const footRight = buildRowMoveButtons(item, idx, draft.items.length);
+                        foot.appendChild(footLeft);
+                        foot.appendChild(footRight);
+
+                        main.appendChild(top);
+                        main.appendChild(ta);
+                        main.appendChild(foot);
+                        requestAnimationFrame(() => autoSizeTextarea(ta));
+                    } else if (item.type === 'pause') {
+                        const pRow = document.createElement('div');
+                        pRow.className = 'pause-inline-row';
+
+                        const tag = document.createElement('span');
+                        tag.className = 'tag-label';
+                        tag.textContent = `<${item.label || 'long pause'}>`;
+
+                        const lblInput = document.createElement('input');
+                        lblInput.type = 'text';
+                        lblInput.className = 'input mono';
+                        lblInput.value = item.label || 'long pause';
+                        lblInput.setAttribute('aria-label', 'Pause label');
+                        lblInput.addEventListener('input', () => {
+                            beginTypingSnapshot();
+                            item.label = lblInput.value.trim() || 'long pause';
+                            tag.textContent = `<${item.label}>`;
+                            saveStore();
+                            renderExports();
+                        });
+
+                        const durInput = document.createElement('input');
+                        durInput.type = 'number';
+                        durInput.className = 'input mono';
+                        durInput.min = '0.1';
+                        durInput.max = '10';
+                        durInput.step = '0.1';
+                        durInput.value = String(item.durationSec ?? 1.0);
+                        durInput.setAttribute('aria-label', 'Pause duration seconds');
+                        durInput.addEventListener('change', () => {
+                            pushSnapshot();
+                            item.durationSec = Math.max(0.1, Math.min(10, parseFloat(durInput.value) || 1.0));
+                            durInput.value = String(item.durationSec);
+                            saveStore();
+                            updateStatsAndToolbar();
+                            renderExports();
+                        });
+
+                        const focusPauseRow = () => {
+                            if (focusedItemId !== item.id) {
+                                document.querySelectorAll('.script-row.focused').forEach((r) => r.classList.remove('focused'));
+                                focusedItemId = item.id;
+                                row.classList.add('focused');
+                            }
+                        };
+                        lblInput.addEventListener('focus', focusPauseRow);
+                        durInput.addEventListener('focus', focusPauseRow);
+
+                        const secLbl = document.createElement('span');
+                        secLbl.textContent = 's beat';
+
+                        pRow.appendChild(tag);
+                        pRow.appendChild(lblInput);
+                        pRow.appendChild(durInput);
+                        pRow.appendChild(secLbl);
+
+                        const foot = document.createElement('div');
+                        foot.className = 'row-foot';
+                        foot.appendChild(pRow);
+                        foot.appendChild(buildRowMoveButtons(item, idx, draft.items.length));
+                        main.appendChild(foot);
+                    } else {
+                        const top = document.createElement('div');
+                        top.className = 'row-top';
+                        const badge = document.createElement('span');
+                        badge.className = 'mono';
+                        badge.style.fontSize = '11px';
+                        badge.style.fontWeight = '600';
+                        badge.style.color = 'var(--text-muted)';
+                        badge.textContent = '# Visual note / stage direction';
+                        top.appendChild(badge);
+
+                        const ta = document.createElement('textarea');
+                        ta.className = 'line-textarea';
+                        ta.rows = 1;
+                        ta.value = item.text;
+                        ta.placeholder = 'Visual gag or camera note (e.g. spider explodes)';
+                        ta.addEventListener('focus', () => {
+                            if (focusedItemId !== item.id) {
+                                document.querySelectorAll('.script-row.focused').forEach((r) => r.classList.remove('focused'));
+                                focusedItemId = item.id;
+                                row.classList.add('focused');
+                            }
+                        });
+                        ta.addEventListener('input', () => {
+                            beginTypingSnapshot();
+                            item.text = ta.value;
+                            autoSizeTextarea(ta);
+                            saveStore();
+                            renderExports();
+                        });
+
+                        const foot = document.createElement('div');
+                        foot.className = 'row-foot';
+                        foot.appendChild(document.createElement('span'));
+                        foot.appendChild(buildRowMoveButtons(item, idx, draft.items.length));
+
+                        main.appendChild(top);
+                        main.appendChild(ta);
+                        main.appendChild(foot);
+                        requestAnimationFrame(() => autoSizeTextarea(ta));
+                    }
+
+                    row.addEventListener('focusin', () => {
+                        if (focusedItemId !== item.id) {
+                            document.querySelectorAll('.script-row.focused').forEach((r) => r.classList.remove('focused'));
+                            focusedItemId = item.id;
+                            row.classList.add('focused');
+                        }
+                    });
+                    row.appendChild(grip);
+                    row.appendChild(main);
+                    container.appendChild(row);
+                });
+
+                updateStatsAndToolbar();
+            }
+
+            function buildRowMoveButtons(item, idx, total) {
+                const wrap = document.createElement('div');
+                wrap.className = 'row-foot-right';
+
+                const up = document.createElement('button');
+                up.type = 'button';
+                up.className = 'btn btn-xs';
+                up.textContent = '↑';
+                up.title = 'Move up (Alt+↑)';
+                up.disabled = idx === 0;
+                up.onclick = () => moveItem(item.id, -1, true);
+
+                const down = document.createElement('button');
+                down.type = 'button';
+                down.className = 'btn btn-xs';
+                down.textContent = '↓';
+                down.title = 'Move down (Alt+↓)';
+                down.disabled = idx >= total - 1;
+                down.onclick = () => moveItem(item.id, 1, true);
+
+                const dup = document.createElement('button');
+                dup.type = 'button';
+                dup.className = 'btn btn-xs';
+                dup.textContent = 'Dup';
+                dup.title = 'Duplicate line';
+                dup.onclick = () => duplicateItem(item.id);
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'btn btn-xs danger';
+                del.textContent = '×';
+                del.title = 'Delete line';
+                del.onclick = () => deleteItem(item.id);
+
+                wrap.appendChild(up);
+                wrap.appendChild(down);
+                wrap.appendChild(dup);
+                wrap.appendChild(del);
+                return wrap;
+            }
+
+            function updateStatsAndToolbar() {
+                const draft = getActiveDraft();
+                let words = 0;
+                let lines = 0;
+                let pauseSec = 0;
+                let longCount = 0;
+                const speakers = new Set();
+
+                for (const it of draft.items) {
+                    if (it.type === 'dialogue') {
+                        const wc = countWords(it.text);
+                        words += wc;
+                        lines++;
+                        if (wc > BUBBLE_MAX_WORDS) longCount++;
+                        if (wc > 0 && it.characterId) speakers.add(it.characterId);
+                        if (it.isPunchline) pauseSec += 0.9; // automatic punchline beat
+                    } else if (it.type === 'pause') {
+                        pauseSec += Number(it.durationSec) || 0;
+                    }
+                }
+
+                const estSec = (words / WORDS_PER_SEC) + pauseSec;
+                const statsEl = document.getElementById('scriptStats');
+                statsEl.textContent = `${words} word${words === 1 ? '' : 's'} · ${lines} line${lines === 1 ? '' : 's'} · ${speakers.size} speaker${speakers.size === 1 ? '' : 's'} · ~${estSec.toFixed(1)}s`;
+
+                const splitAllBtn = document.getElementById('splitAllBtn');
+                splitAllBtn.disabled = longCount === 0;
+                splitAllBtn.textContent = longCount > 0 ? `Split All >8w (${longCount})` : 'Split All >8w';
+            }
+
+            // ── Dual Tag Popover (TTS + Verified Godot Eye Tags) ─────────────
+            function openTagPopover(itemId, kind, anchorEl) {
+                const draft = getActiveDraft();
+                const item = draft.items.find((it) => it.id === itemId && it.type === 'dialogue');
+                if (!item) return;
+
+                if (popoverState && popoverState.itemId === itemId && popoverState.kind === kind) {
+                    closeTagPopover();
+                    return;
+                }
+
+                popoverState = { itemId, kind, anchorEl };
+                const pop = document.getElementById('tagPopover');
+                const title = document.getElementById('tagPopoverTitle');
+                const grid = document.getElementById('tagChipGrid');
+                const customRow = document.getElementById('tagCustomRow');
+                const customInp = document.getElementById('tagCustomInput');
+
+                grid.textContent = '';
+
+                if (kind === 'tts') {
+                    title.textContent = 'TTS Vocal Delivery Tag';
+                    customRow.classList.remove('hidden');
+                    customInp.value = item.ttsTag || '';
+                    customInp.placeholder = 'Custom TTS tag…';
+                    getTtsPresets().forEach((tag) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'tag-chip' + (item.ttsTag === tag ? ' selected' : '');
+                        b.textContent = tag;
+                        b.onclick = () => selectTagForPopover(tag);
+                        grid.appendChild(b);
+                    });
+                } else {
+                    title.textContent = 'Godot Eye Tag';
+                    customRow.classList.remove('hidden');
+                    customInp.value = item.eyeTag ? sanitizeEyeTag(item.eyeTag) : '';
+                    customInp.placeholder = 'Custom eye tag (spaces → _)';
+                    getEyeTags().forEach((tag) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'tag-chip' + (sanitizeEyeTag(item.eyeTag) === tag ? ' selected' : '');
+                        b.textContent = tag;
+                        b.onclick = () => selectTagForPopover(tag);
+                        grid.appendChild(b);
+                    });
+                }
+
+                pop.classList.remove('hidden');
+                const rect = anchorEl.getBoundingClientRect();
+                const popW = Math.min(310, window.innerWidth - 20);
+                const left = Math.max(10, Math.min(rect.left, window.innerWidth - popW - 10));
+                let top = rect.bottom + 6;
+                if (top + 280 > window.innerHeight && rect.top > 260) {
+                    top = Math.max(10, rect.top - 260);
+                }
+                pop.style.left = `${Math.round(left)}px`;
+                pop.style.top = `${Math.round(top)}px`;
+            }
+
+            function closeTagPopover() {
+                popoverState = null;
+                document.getElementById('tagPopover').classList.add('hidden');
+            }
+
+            function selectTagForPopover(rawTag) {
+                if (!popoverState) return;
+                const draft = getActiveDraft();
+                const item = draft.items.find((it) => it.id === popoverState.itemId && it.type === 'dialogue');
+                if (!item) return;
+
+                flushTypingSnapshot();
+                pushSnapshot();
+
+                if (popoverState.kind === 'tts') {
+                    const cleaned = sanitizeTtsTag(rawTag);
+                    item.ttsTag = cleaned;
+                    // Smart auto-map to configured eyeTag if line has no eyeTag yet
+                    if (cleaned && !item.eyeTag) {
+                        const mapped = getTtsToEyeMap()[cleaned.toLowerCase()];
+                        if (mapped && getEyeTagSet().has(mapped)) {
+                            item.eyeTag = mapped;
+                            showToast(`TTS <${cleaned}> → auto-mapped Eye <${mapped}>`);
+                        }
+                    }
+                } else {
+                    item.eyeTag = sanitizeEyeTag(rawTag);
+                }
+
+                closeTagPopover();
+                saveStore();
+                renderAll();
+            }
+
+            function applyCustomPopoverTag() {
+                if (!popoverState) return;
+                const val = document.getElementById('tagCustomInput').value;
+                selectTagForPopover(val);
+            }
+
+            function clearPopoverTag() {
+                if (!popoverState) return;
+                const draft = getActiveDraft();
+                const item = draft.items.find((it) => it.id === popoverState.itemId && it.type === 'dialogue');
+                if (!item) return;
+                pushSnapshot();
+                if (popoverState.kind === 'tts') item.ttsTag = '';
+                else item.eyeTag = '';
+                closeTagPopover();
+                saveStore();
+                renderAll();
+            }
+
+            document.getElementById('tagCustomInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyCustomPopoverTag();
+                } else if (e.key === 'Escape') {
+                    closeTagPopover();
+                }
+            });
+
+            // ── Tag Settings Modal (Custom TTS, Eye Tags & Auto-Mapping) ─────
+            function populateEyeSelect(selectEl, selectedValue = '') {
+                selectEl.textContent = '';
+                const noneOpt = document.createElement('option');
+                noneOpt.value = '';
+                noneOpt.textContent = '(no eye tag)';
+                selectEl.appendChild(noneOpt);
+                getEyeTags().forEach((tag) => {
+                    const opt = document.createElement('option');
+                    opt.value = tag;
+                    opt.textContent = tag;
+                    if (tag === selectedValue) opt.selected = true;
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            function renderTagSettingsModal() {
+                const cfg = getTagSettings();
+                const map = cfg.ttsToEyeMap;
+
+                // Tab active state
+                document.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+                    btn.classList.toggle('active', btn.dataset.settingsTab === activeTagSettingsTab);
+                });
+                document.getElementById('settingsTabTts').classList.toggle('hidden', activeTagSettingsTab !== 'tts');
+                document.getElementById('settingsTabEye').classList.toggle('hidden', activeTagSettingsTab !== 'eye');
+                document.getElementById('settingsTabMap').classList.toggle('hidden', activeTagSettingsTab !== 'map');
+
+                // Dropdowns for adding tags/rules
+                const newTtsMapSel = document.getElementById('newTtsMapSelect');
+                const prevNewTtsMap = newTtsMapSel.value;
+                populateEyeSelect(newTtsMapSel, prevNewTtsMap);
+
+                const newMapEyeSel = document.getElementById('newMapEyeSelect');
+                const prevNewMapEye = newMapEyeSel.value;
+                populateEyeSelect(newMapEyeSel, prevNewMapEye);
+
+                // TTS chip list
+                const ttsList = document.getElementById('settingsTtsChipList');
+                ttsList.textContent = '';
+                cfg.ttsTags.forEach((tag) => {
+                    const chip = document.createElement('span');
+                    chip.className = 'settings-chip';
+                    const lbl = document.createElement('span');
+                    lbl.textContent = tag;
+                    chip.appendChild(lbl);
+
+                    const mapped = map[tag.toLowerCase()];
+                    if (mapped) {
+                        const meta = document.createElement('span');
+                        meta.className = 'settings-chip-meta';
+                        meta.textContent = `→ ${mapped}`;
+                        chip.appendChild(meta);
+                    }
+
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'settings-chip-del';
+                    del.title = `Remove TTS expression "${tag}"`;
+                    del.textContent = '×';
+                    del.setAttribute('aria-label', `Remove ${tag}`);
+                    del.onclick = () => removeTtsTag(tag);
+                    chip.appendChild(del);
+                    ttsList.appendChild(chip);
+                });
+
+                // Eye chip list
+                const eyeList = document.getElementById('settingsEyeChipList');
+                eyeList.textContent = '';
+                cfg.eyeTags.forEach((tag) => {
+                    const chip = document.createElement('span');
+                    chip.className = 'settings-chip';
+                    const lbl = document.createElement('span');
+                    lbl.textContent = tag;
+                    chip.appendChild(lbl);
+
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'settings-chip-del';
+                    del.title = `Remove eye tag "${tag}"`;
+                    del.textContent = '×';
+                    del.setAttribute('aria-label', `Remove ${tag}`);
+                    del.onclick = () => removeEyeTag(tag);
+                    chip.appendChild(del);
+                    eyeList.appendChild(chip);
+                });
+
+                // Mapping rows: all TTS tags + any extra custom keys present in ttsToEyeMap
+                const mapList = document.getElementById('settingsMappingList');
+                mapList.textContent = '';
+                const seenKeys = new Set();
+                const allKeys = [];
+                cfg.ttsTags.forEach((t) => {
+                    const k = t.toLowerCase();
+                    if (!seenKeys.has(k)) {
+                        seenKeys.add(k);
+                        allKeys.push({ key: k, label: t, inPreset: true });
+                    }
+                });
+                Object.keys(map).forEach((k) => {
+                    if (!seenKeys.has(k)) {
+                        seenKeys.add(k);
+                        allKeys.push({ key: k, label: k, inPreset: false });
+                    }
+                });
+
+                if (!allKeys.length) {
+                    const empty = document.createElement('div');
+                    empty.style.padding = '12px';
+                    empty.className = 'settings-hint';
+                    empty.textContent = 'No TTS expressions yet. Add one above to configure auto-mapping.';
+                    mapList.appendChild(empty);
+                } else {
+                    allKeys.forEach((entry) => {
+                        const row = document.createElement('div');
+                        row.className = 'mapping-row';
+
+                        const ttsLbl = document.createElement('span');
+                        ttsLbl.className = 'mapping-tts';
+                        ttsLbl.textContent = entry.inPreset ? `<${entry.label}>` : `<${entry.label}> (custom)`;
+
+                        const arrow = document.createElement('span');
+                        arrow.className = 'mapping-arrow';
+                        arrow.textContent = '→';
+
+                        const sel = document.createElement('select');
+                        sel.className = 'select mono';
+                        sel.setAttribute('aria-label', `Eye tag mapping for ${entry.label}`);
+                        populateEyeSelect(sel, map[entry.key] || '');
+                        sel.onchange = () => {
+                            const val = sanitizeEyeTag(sel.value);
+                            if (val && getEyeTagSet().has(val)) {
+                                cfg.ttsToEyeMap[entry.key] = val;
+                            } else {
+                                delete cfg.ttsToEyeMap[entry.key];
+                            }
+                            saveStore();
+                            renderTagSettingsModal();
+                        };
+
+                        const clr = document.createElement('button');
+                        clr.type = 'button';
+                        clr.className = 'btn btn-xs';
+                        clr.textContent = entry.inPreset ? 'Clear' : 'Remove';
+                        clr.disabled = entry.inPreset && !map[entry.key];
+                        clr.onclick = () => {
+                            delete cfg.ttsToEyeMap[entry.key];
+                            saveStore();
+                            renderTagSettingsModal();
+                        };
+
+                        row.appendChild(ttsLbl);
+                        row.appendChild(arrow);
+                        row.appendChild(sel);
+                        row.appendChild(clr);
+                        mapList.appendChild(row);
+                    });
+                }
+
+                const mappedCount = Object.keys(map).length;
+                document.getElementById('tagSettingsSummary').textContent =
+                    `${cfg.ttsTags.length} TTS · ${cfg.eyeTags.length} Eyes · ${mappedCount} mapped`;
+            }
+
+            function openTagSettingsModal(tab = null) {
+                closeTagPopover();
+                if (tab) activeTagSettingsTab = tab;
+                const resetBtn = document.getElementById('resetTagsBtn');
+                resetBtn.dataset.armed = '';
+                resetBtn.textContent = 'Reset Defaults';
+                renderTagSettingsModal();
+                document.getElementById('tagSettingsModal').classList.remove('hidden');
+            }
+
+            function closeTagSettingsModal() {
+                clearTimeout(resetTagsArmTimer);
+                const resetBtn = document.getElementById('resetTagsBtn');
+                resetBtn.dataset.armed = '';
+                resetBtn.textContent = 'Reset Defaults';
+                document.getElementById('tagSettingsModal').classList.add('hidden');
+            }
+
+            function switchTagSettingsTab(tab) {
+                activeTagSettingsTab = tab;
+                renderTagSettingsModal();
+            }
+
+            function addTtsTagFromModal() {
+                const inp = document.getElementById('newTtsTagInput');
+                const mapSel = document.getElementById('newTtsMapSelect');
+                const clean = sanitizeTtsTag(inp.value);
+                if (!clean) {
+                    showToast('Enter a TTS expression first');
+                    inp.focus();
+                    return;
+                }
+                const cfg = getTagSettings();
+                const key = clean.toLowerCase();
+                if (!cfg.ttsTags.some((t) => t.toLowerCase() === key)) {
+                    cfg.ttsTags.push(clean);
+                }
+                const eyeVal = sanitizeEyeTag(mapSel.value);
+                if (eyeVal && getEyeTagSet().has(eyeVal)) {
+                    cfg.ttsToEyeMap[key] = eyeVal;
+                }
+                inp.value = '';
+                mapSel.value = '';
+                saveStore();
+                renderTagSettingsModal();
+                showToast(`Added TTS <${clean}>`);
+                inp.focus();
+            }
+
+            function removeTtsTag(tag) {
+                const cfg = getTagSettings();
+                const key = String(tag).toLowerCase();
+                cfg.ttsTags = cfg.ttsTags.filter((t) => t.toLowerCase() !== key);
+                delete cfg.ttsToEyeMap[key];
+                saveStore();
+                renderTagSettingsModal();
+            }
+
+            function addEyeTagFromModal() {
+                const inp = document.getElementById('newEyeTagInput');
+                const clean = sanitizeEyeTag(inp.value);
+                if (!clean) {
+                    showToast('Enter a Godot eye tag first');
+                    inp.focus();
+                    return;
+                }
+                const cfg = getTagSettings();
+                if (cfg.eyeTags.includes(clean)) {
+                    showToast(`Eye tag <${clean}> already exists`);
+                    inp.focus();
+                    return;
+                }
+                cfg.eyeTags.push(clean);
+                inp.value = '';
+                saveStore();
+                renderTagSettingsModal();
+                showToast(`Added Eye <${clean}>`);
+                inp.focus();
+            }
+
+            function removeEyeTag(tag) {
+                const cfg = getTagSettings();
+                cfg.eyeTags = cfg.eyeTags.filter((t) => t !== tag);
+                Object.keys(cfg.ttsToEyeMap).forEach((k) => {
+                    if (cfg.ttsToEyeMap[k] === tag) delete cfg.ttsToEyeMap[k];
+                });
+                saveStore();
+                renderTagSettingsModal();
+            }
+
+            function addMappingRuleFromModal() {
+                const ttsInp = document.getElementById('newMapTtsInput');
+                const eyeSel = document.getElementById('newMapEyeSelect');
+                const cleanTts = sanitizeTtsTag(ttsInp.value);
+                const cleanEye = sanitizeEyeTag(eyeSel.value);
+                if (!cleanTts) {
+                    showToast('Enter a TTS expression to map');
+                    ttsInp.focus();
+                    return;
+                }
+                if (!cleanEye) {
+                    showToast('Choose a Godot eye tag to map to');
+                    eyeSel.focus();
+                    return;
+                }
+                const cfg = getTagSettings();
+                const key = cleanTts.toLowerCase();
+                if (!cfg.ttsTags.some((t) => t.toLowerCase() === key)) {
+                    cfg.ttsTags.push(cleanTts);
+                }
+                cfg.ttsToEyeMap[key] = cleanEye;
+                ttsInp.value = '';
+                eyeSel.value = '';
+                saveStore();
+                renderTagSettingsModal();
+                showToast(`Mapped <${cleanTts}> → <${cleanEye}>`);
+            }
+
+            function onResetTagSettingsClick() {
+                const btn = document.getElementById('resetTagsBtn');
+                if (btn.dataset.armed !== '1') {
+                    btn.dataset.armed = '1';
+                    btn.textContent = 'Confirm Reset?';
+                    clearTimeout(resetTagsArmTimer);
+                    resetTagsArmTimer = setTimeout(() => {
+                        btn.dataset.armed = '';
+                        btn.textContent = 'Reset Defaults';
+                    }, 3500);
+                    return;
+                }
+                clearTimeout(resetTagsArmTimer);
+                btn.dataset.armed = '';
+                btn.textContent = 'Reset Defaults';
+                store.tagSettings = makeDefaultTagSettings();
+                saveStore();
+                renderTagSettingsModal();
+                showToast('Restored default TTS tags, eye tags & mappings');
+            }
+
+            document.getElementById('newTtsTagInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addTtsTagFromModal(); }
+            });
+            document.getElementById('newEyeTagInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addEyeTagFromModal(); }
+            });
+            document.getElementById('newMapTtsInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addMappingRuleFromModal(); }
+            });
+            document.getElementById('tagSettingsModal').addEventListener('click', (e) => {
+                if (e.target.id === 'tagSettingsModal') closeTagSettingsModal();
+            });
+
+            document.addEventListener('mousedown', (e) => {
+                if (!popoverState) return;
+                const pop = document.getElementById('tagPopover');
+                if (pop.contains(e.target)) return;
+                if (e.target.closest && e.target.closest('.tag-trigger')) return;
+                closeTagPopover();
+            });
+
+            // ── Find & Replace (Strictly on Dialogue Text) ───────────────────
+            function toggleFindBar() {
+                const bar = document.getElementById('findBar');
+                const btn = document.getElementById('findToggleBtn');
+                const willOpen = bar.classList.contains('hidden');
+                bar.classList.toggle('hidden', !willOpen);
+                btn.classList.toggle('active', willOpen);
+                if (willOpen) {
+                    document.getElementById('findInput').focus();
+                    updateFindStats();
+                }
+            }
+
+            function buildFindRegex() {
+                const needle = document.getElementById('findInput').value;
+                if (!needle) return null;
+                const matchCase = document.getElementById('findCaseCheck').checked;
+                const wholeWord = document.getElementById('findWordCheck').checked;
+                const esc = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const pattern = wholeWord ? `\\b${esc}\\b` : esc;
+                return new RegExp(pattern, matchCase ? 'g' : 'gi');
+            }
+
+            function updateFindStats() {
+                const draft = getActiveDraft();
+                const re = buildFindRegex();
+                const out = document.getElementById('findCount');
+                if (!re) {
+                    out.textContent = '0 matches';
+                    return;
+                }
+                let count = 0;
+                for (const it of draft.items) {
+                    if (it.type !== 'dialogue') continue;
+                    const m = it.text.match(re);
+                    if (m) count += m.length;
+                }
+                out.textContent = `${count} match${count === 1 ? '' : 'es'}`;
+            }
+
+            function applyReplaceAll() {
+                const draft = getActiveDraft();
+                const re = buildFindRegex();
+                if (!re) {
+                    showToast('Enter text to find');
+                    return;
+                }
+                const replacement = document.getElementById('replaceInput').value;
+                let total = 0;
+                const previewMatch = draft.items.some((it) => it.type === 'dialogue' && re.test(it.text));
+                re.lastIndex = 0;
+                if (!previewMatch) {
+                    showToast('No matches found');
+                    return;
+                }
+
+                flushTypingSnapshot();
+                pushSnapshot();
+                for (const it of draft.items) {
+                    if (it.type !== 'dialogue') continue;
+                    re.lastIndex = 0;
+                    const m = it.text.match(re);
+                    if (m) {
+                        total += m.length;
+                        it.text = it.text.replace(re, () => replacement);
+                    }
+                }
+                saveStore();
+                renderAll();
+                updateFindStats();
+                showToast(`Replaced ${total} occurrence${total === 1 ? '' : 's'}`);
+            }
+
+            // ── Strict Dual Export Engine ────────────────────────────────────
+            function buildTtsExports(draft) {
+                const byChar = new Map(); // charId -> { character, turns: [{ globalTurn, segments: [] }] }
+                let globalTurn = 0;
+                let prevSpeakerId = null;
+                let turnBroken = true;
+
+                for (const it of draft.items) {
+                    if (it.type === 'pause') {
+                        turnBroken = true;
+                        continue;
+                    }
+                    if (it.type !== 'dialogue') {
+                        // Visual notes never appear inside TTS output
+                        continue;
+                    }
+                    const cleanText = cleanDialogueForExport(it.text);
+                    if (!cleanText) continue;
+
+                    const ch = getCharacterById(draft, it.characterId);
+                    if (!ch) continue;
+
+                    const tag = sanitizeTtsTag(it.ttsTag);
+                    const startNewTurn = turnBroken || it.characterId !== prevSpeakerId || !!it.isPunchline;
+
+                    if (!byChar.has(ch.id)) {
+                        byChar.set(ch.id, { character: ch, turns: [] });
+                    }
+                    const entry = byChar.get(ch.id);
+
+                    if (startNewTurn) {
+                        globalTurn += 1;
+                        entry.turns.push({
+                            globalTurn,
+                            segments: [{ text: cleanText, ttsTag: tag }]
+                        });
+                        prevSpeakerId = ch.id;
+                        turnBroken = false;
+                    } else {
+                        // Merge uninterrupted consecutive dialogue lines from the SAME character into one smooth turn
+                        const curTurn = entry.turns[entry.turns.length - 1];
+                        curTurn.segments.push({ text: cleanText, ttsTag: tag });
+                    }
+                }
+
+                const blocks = [];
+                for (const { character, turns } of byChar.values()) {
+                    const turnStrings = turns.map((turn) => {
+                        let lastTag = '';
+                        const parts = [];
+                        turn.segments.forEach((seg, sIdx) => {
+                            if (seg.ttsTag && (sIdx === 0 || seg.ttsTag !== lastTag)) {
+                                parts.push(`<${seg.ttsTag}> ${seg.text}`);
+                                lastTag = seg.ttsTag;
+                            } else {
+                                parts.push(seg.text);
+                            }
+                        });
+                        return parts.join(' ');
+                    });
+
+                    blocks.push({
+                        character,
+                        turnNumbers: turns.map((t) => `#${t.globalTurn}`),
+                        text: turnStrings.join('\n\n<long pause>\n\n')
+                    });
+                }
+                return blocks;
+            }
+
+            function buildGodotExport(draft) {
+                const includeComments = draft.options?.includeGodotComments !== false;
+                const lines = [];
+
+                for (const it of draft.items) {
+                    if (it.type === 'pause') {
+                        if (includeComments) {
+                            const lbl = (it.label || 'long pause').trim();
+                            const dur = it.durationSec ? ` (${it.durationSec}s)` : '';
+                            lines.push(`# pause: ${lbl}${dur}`);
+                        }
+                        continue;
+                    }
+                    if (it.type === 'note') {
+                        if (includeComments && it.text.trim()) {
+                            lines.push(`# note: ${it.text.trim().replace(/\r?\n/g, ' ')}`);
+                        }
+                        continue;
+                    }
+                    const cleanText = cleanDialogueForExport(it.text);
+                    if (!cleanText) continue;
+
+                    const ch = getCharacterById(draft, it.characterId);
+                    if (!ch) continue;
+
+                    if (it.isPunchline && includeComments) {
+                        lines.push('# punchline (beat pause before)');
+                    }
+
+                    const eye = sanitizeEyeTag(it.eyeTag);
+                    const chunks = chunkForBubbles(cleanText, BUBBLE_MAX_WORDS, BUBBLE_MIN_WORDS);
+                    chunks.forEach((chunk, idx) => {
+                        if (idx === 0 && eye) {
+                            lines.push(`${ch.name}: <${eye}> ${chunk}`);
+                        } else {
+                            lines.push(`${ch.name}: ${chunk}`);
+                        }
+                    });
+                }
+                return lines.join('\n');
+            }
+
+            function onToggleGodotComments(checked) {
+                const draft = getActiveDraft();
+                draft.options = draft.options || {};
+                draft.options.includeGodotComments = !!checked;
+                saveStore();
+                renderExports();
+            }
+
+            function renderExports() {
+                const draft = getActiveDraft();
+                const ttsBlocks = buildTtsExports(draft);
+                const godotText = buildGodotExport(draft);
+
+                // A) TTS Cards
+                const ttsWrap = document.getElementById('ttsExportsContainer');
+                ttsWrap.textContent = '';
+
+                document.getElementById('copyAllTtsBtn').disabled = ttsBlocks.length === 0;
+
+                if (!ttsBlocks.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'export-empty';
+                    empty.textContent = 'Add dialogue lines with characters to generate grouped AI Studio TTS copy blocks.';
+                    ttsWrap.appendChild(empty);
+                } else {
+                    ttsBlocks.forEach((block) => {
+                        const card = document.createElement('div');
+                        card.className = 'tts-card';
+
+                        const head = document.createElement('div');
+                        head.className = 'tts-card-head';
+
+                        const titleWrap = document.createElement('div');
+                        titleWrap.style.display = 'flex';
+                        titleWrap.style.alignItems = 'center';
+                        titleWrap.style.gap = '8px';
+                        titleWrap.style.flexWrap = 'wrap';
+
+                        const title = document.createElement('span');
+                        title.className = 'tts-card-title';
+                        const dot = document.createElement('span');
+                        dot.className = 'cast-dot';
+                        dot.style.background = block.character.color || PALETTE[0];
+                        const nm = document.createElement('span');
+                        nm.textContent = block.character.name;
+                        title.appendChild(dot);
+                        title.appendChild(nm);
+
+                        const ref = document.createElement('span');
+                        ref.className = 'tts-turn-ref';
+                        ref.textContent = `Turns: ${block.turnNumbers.join(', ')}`;
+
+                        titleWrap.appendChild(title);
+                        titleWrap.appendChild(ref);
+
+                        const btns = document.createElement('div');
+                        btns.style.display = 'flex';
+                        btns.style.gap = '4px';
+
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'btn btn-xs accent';
+                        copyBtn.textContent = 'Copy';
+                        copyBtn.onclick = () => copyText(block.text, `Copied ${block.character.name} TTS script`);
+
+                        const dlBtn = document.createElement('button');
+                        dlBtn.type = 'button';
+                        dlBtn.className = 'btn btn-xs';
+                        dlBtn.textContent = '.txt';
+                        dlBtn.title = `Download ${block.character.name} TTS lines`;
+                        dlBtn.onclick = () => downloadTextFile(
+                            block.text,
+                            `${safeFileName(draft.title)}_tts_${safeFileName(block.character.name)}.txt`
+                        );
+
+                        btns.appendChild(copyBtn);
+                        btns.appendChild(dlBtn);
+
+                        head.appendChild(titleWrap);
+                        head.appendChild(btns);
+
+                        const ta = document.createElement('textarea');
+                        ta.className = 'export-box';
+                        ta.readOnly = true;
+                        ta.spellcheck = false;
+                        ta.value = block.text;
+                        ta.setAttribute('aria-label', `${block.character.name} AI Studio TTS script`);
+                        const lineCount = block.text.split('\n').length;
+                        ta.rows = Math.min(14, Math.max(3, lineCount + 1));
+
+                        card.appendChild(head);
+                        card.appendChild(ta);
+                        ttsWrap.appendChild(card);
+                    });
+                }
+
+                // B) Godot Auto Bubbles Script
+                const godotBox = document.getElementById('godotExportBox');
+                godotBox.value = godotText;
+                const hasGodot = !!godotText.trim();
+                document.getElementById('copyGodotBtn').disabled = !hasGodot;
+                document.getElementById('dlGodotBtn').disabled = !hasGodot;
+                document.getElementById('dlGodotTopBtn').disabled = !hasGodot;
+            }
+
+            function copyAllTtsBlocks() {
+                const draft = getActiveDraft();
+                const blocks = buildTtsExports(draft);
+                if (!blocks.length) return;
+                const combined = blocks
+                    .map((b) => `=== ${b.character.name} (Turns: ${b.turnNumbers.join(', ')}) ===\n${b.text}`)
+                    .join('\n\n\n');
+                copyText(combined, `Copied ${blocks.length} character TTS block(s)`);
+            }
+
+            function copyGodotExport() {
+                const text = buildGodotExport(getActiveDraft());
+                copyText(text, 'Copied Godot Auto Bubbles script');
+            }
+
+            function downloadGodotExport() {
+                const draft = getActiveDraft();
+                const text = buildGodotExport(draft);
+                if (!text.trim()) return;
+                downloadTextFile(text, `${safeFileName(draft.title)}_godot_bubbles.txt`);
+            }
+
+            // ── Paste & Import Existing Script Parser ────────────────────────
+            function openPasteModal() {
+                document.getElementById('pasteModal').classList.remove('hidden');
+                document.getElementById('pasteScriptInput').value = '';
+                document.getElementById('pastePreviewStats').textContent = 'Paste a script above to import';
+                document.getElementById('pasteScriptInput').focus();
+            }
+
+            function closePasteModal() {
+                document.getElementById('pasteModal').classList.add('hidden');
+            }
+
+            function parseImportedScript(rawText, seedCast = []) {
+                const cast = clone(seedCast);
+                const items = [];
+                let pendingPunchline = false;
+
+                function getOrCreateChar(nameRaw) {
+                    const cleanName = nameRaw.trim().replace(/^[-*•]+\s*/, '').trim();
+                    const found = cast.find((c) => c.name.toLowerCase() === cleanName.toLowerCase());
+                    if (found) return found;
+                    const usedKeys = new Set(cast.map((c) => String(c.shortcutKey)));
+                    let shortcutKey = '';
+                    for (let k = 1; k <= 9; k++) {
+                        if (!usedKeys.has(String(k))) { shortcutKey = k; break; }
+                    }
+                    const created = {
+                        id: uid('ch'),
+                        name: cleanName,
+                        color: PALETTE[cast.length % PALETTE.length],
+                        shortcutKey,
+                        voiceNote: ''
+                    };
+                    cast.push(created);
+                    return created;
+                }
+
+                const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+                for (const rawLine of lines) {
+                    const line = rawLine.trim();
+                    if (!line) continue;
+
+                    // Comment lines (# punchline, # pause, # note)
+                    if (line.startsWith('#')) {
+                        const body = line.replace(/^#+\s*/, '').trim();
+                        if (/^punchline\b/i.test(body)) {
+                            pendingPunchline = true;
+                        } else if (/^pause\b/i.test(body)) {
+                            const durMatch = body.match(/\((\d+(?:\.\d+)?)\s*s?\)/i);
+                            const label = body
+                                .replace(/^pause[:\s-]*/i, '')
+                                .replace(/\(\d+(?:\.\d+)?\s*s?\)/i, '')
+                                .trim() || 'long pause';
+                            items.push({
+                                id: uid('it'),
+                                type: 'pause',
+                                label,
+                                durationSec: durMatch ? Math.max(0.1, parseFloat(durMatch[1])) : 1.0
+                            });
+                        } else if (body) {
+                            items.push({
+                                id: uid('it'),
+                                type: 'note',
+                                text: body.replace(/^note[:\s-]*/i, '').trim()
+                            });
+                        }
+                        continue;
+                    }
+
+                    // Standalone pause tag e.g. <long pause>
+                    const pauseOnly = line.match(/^<([^>]*pause[^>]*)>$/i);
+                    if (pauseOnly) {
+                        items.push({
+                            id: uid('it'),
+                            type: 'pause',
+                            label: pauseOnly[1].trim(),
+                            durationSec: 1.0
+                        });
+                        continue;
+                    }
+
+                    // Speaker: <tag> text
+                    const spkMatch = line.match(/^([^:]{1,36}):\s*(.+)$/);
+                    if (spkMatch) {
+                        const ch = getOrCreateChar(spkMatch[1]);
+                        let rest = spkMatch[2].trim();
+                        let eyeTag = '';
+                        let ttsTag = '';
+
+                        const eyeTagSet = getEyeTagSet();
+                        const ttsToEyeMap = getTtsToEyeMap();
+
+                        while (true) {
+                            const tagMatch = rest.match(/^<([^>]+)>\s*/);
+                            if (!tagMatch) break;
+                            const rawTag = tagMatch[1].trim();
+                            const eyeCand = sanitizeEyeTag(rawTag);
+                            const ttsCand = sanitizeTtsTag(rawTag);
+                            if (eyeTagSet.has(eyeCand) && !eyeTag) {
+                                eyeTag = eyeCand;
+                            } else if (!ttsTag) {
+                                ttsTag = ttsCand;
+                            } else if (!eyeTag) {
+                                eyeTag = eyeCand;
+                            }
+                            rest = rest.slice(tagMatch[0].length);
+                        }
+
+                        // Auto-suggest eyeTag when imported line only had a TTS tag
+                        if (ttsTag && !eyeTag) {
+                            const mapped = ttsToEyeMap[ttsTag.toLowerCase()];
+                            if (mapped && eyeTagSet.has(mapped)) eyeTag = mapped;
+                        }
+
+                        const cleanText = cleanDialogueForExport(rest);
+                        items.push({
+                            id: uid('it'),
+                            type: 'dialogue',
+                            characterId: ch.id,
+                            text: cleanText,
+                            ttsTag,
+                            eyeTag,
+                            isPunchline: pendingPunchline
+                        });
+                        pendingPunchline = false;
+                        continue;
+                    }
+
+                    // Fallback: treat unmatched line as visual note
+                    items.push({ id: uid('it'), type: 'note', text: line });
+                }
+
+                return { cast, items };
+            }
+
+            document.getElementById('pasteScriptInput').addEventListener('input', (e) => {
+                const text = e.target.value;
+                if (!text.trim()) {
+                    document.getElementById('pastePreviewStats').textContent = 'Paste a script above to import';
+                    return;
+                }
+                const parsed = parseImportedScript(text, []);
+                const dlgCount = parsed.items.filter((i) => i.type === 'dialogue').length;
+                document.getElementById('pastePreviewStats').textContent =
+                    `Detected ${parsed.cast.length} character${parsed.cast.length === 1 ? '' : 's'} · ${dlgCount} dialogue line${dlgCount === 1 ? '' : 's'} · ${parsed.items.length} total items`;
+            });
+
+            function runPasteImport() {
+                const raw = document.getElementById('pasteScriptInput').value;
+                if (!raw.trim()) {
+                    showToast('Paste a script first');
+                    return;
+                }
+                const asNew = document.getElementById('pasteAsNewDraftCheck').checked;
+                flushTypingSnapshot();
+
+                if (asNew) {
+                    const parsed = parseImportedScript(raw, []);
+                    const d = {
+                        id: uid('draft'),
+                        title: `Imported Short #${store.drafts.length + 1}`,
+                        updatedAt: Date.now(),
+                        cast: parsed.cast,
+                        items: parsed.items,
+                        options: { includeGodotComments: true }
+                    };
+                    store.drafts.push(d);
+                    store.activeDraftId = d.id;
+                    activeSpeakerId = d.cast[0]?.id || null;
+                    resetHistory();
+                    showToast(`Imported ${parsed.items.length} items into new draft`);
+                } else {
+                    const draft = getActiveDraft();
+                    pushSnapshot();
+                    const parsed = parseImportedScript(raw, draft.cast);
+                    draft.cast = parsed.cast;
+                    draft.items = parsed.items;
+                    activeSpeakerId = draft.cast[0]?.id || null;
+                    showToast(`Imported ${parsed.items.length} items into current draft`);
+                }
+
+                focusedItemId = null;
+                closePasteModal();
+                saveStore();
+                renderAll();
+            }
+
+            // ── Global Keyboard Shortcuts (Alt+↑/↓, Ctrl/Alt+1..9, Ctrl+Z/Y, Escape)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!document.getElementById('tagSettingsModal').classList.contains('hidden')) {
+                        closeTagSettingsModal();
+                        return;
+                    }
+                    if (!document.getElementById('pasteModal').classList.contains('hidden')) {
+                        closePasteModal();
+                        return;
+                    }
+                    if (popoverState) { closeTagPopover(); return; }
+                    if (!document.getElementById('castDrawer').classList.contains('hidden')) {
+                        closeCastDrawer();
+                        return;
+                    }
+                }
+
+                const inModal = !document.getElementById('pasteModal').classList.contains('hidden')
+                    || !document.getElementById('tagSettingsModal').classList.contains('hidden');
+                if (inModal) return;
+
+                // Undo / Redo
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                    e.preventDefault();
+                    undo();
+                    return;
+                }
+                if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+                    e.preventDefault();
+                    redo();
+                    return;
+                }
+
+                // Alt+ArrowUp / Alt+ArrowDown moves the active block up or down in the script
+                if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                    const rowId = focusedItemId || document.activeElement?.closest?.('.script-row')?.dataset?.itemId || null;
+                    if (!rowId) return;
+                    e.preventDefault();
+                    moveItem(rowId, e.key === 'ArrowUp' ? -1 : 1, true);
+                    return;
+                }
+
+                // Ctrl+1..9 (or Alt+1..9) changes the speaker of the active block (or starts a new line if none focused)
+                const isCtrlDigit = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[1-9]$/.test(e.key);
+                const isAltDigit = e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key);
+                if (isCtrlDigit || isAltDigit) {
+                    const draft = getActiveDraft();
+                    const num = Number(e.key);
+                    const ch = draft.cast.find((c) => Number(c.shortcutKey) === num) || draft.cast[num - 1];
+                    if (!ch) return;
+                    e.preventDefault();
+                    const targetId = focusedItemId || document.activeElement?.closest?.('.script-row')?.dataset?.itemId || null;
+                    const focusedAny = targetId ? draft.items.find((it) => it.id === targetId) : null;
+                    const focusedDlg = focusedAny && focusedAny.type === 'dialogue' ? focusedAny : null;
+                    if (focusedDlg) {
+                        const ta = document.querySelector(`.script-row[data-item-id="${focusedDlg.id}"] textarea`);
+                        const selStart = ta ? ta.selectionStart : null;
+                        const selEnd = ta ? ta.selectionEnd : null;
+                        focusedItemId = focusedDlg.id;
+                        selectActiveCharacter(ch.id, true);
+                        if (selStart !== null) {
+                            requestAnimationFrame(() => {
+                                const newTa = document.querySelector(`.script-row[data-item-id="${focusedDlg.id}"] textarea`);
+                                if (newTa) {
+                                    newTa.focus();
+                                    try { newTa.setSelectionRange(selStart, selEnd ?? selStart); } catch (_) {}
+                                }
+                            });
+                        } else {
+                            focusItemInput(focusedDlg.id);
+                        }
+                    } else if (!focusedAny) {
+                        addDialogueItem(null, ch.id);
+                    }
+                }
+            });
+
+            // ── Master Render ────────────────────────────────────────────────
+            function renderAll() {
+                renderDraftToolbar();
+                renderCastBar();
+                renderItems();
+                renderExports();
+                updateHistoryButtons();
+            }
+
+            // Expose inline handlers
+            window.toggleTheme = toggleTheme;
+            window.onSelectDraft = onSelectDraft;
+            window.onRenameDraft = onRenameDraft;
+            window.createNewDraft = createNewDraft;
+            window.duplicateCurrentDraft = duplicateCurrentDraft;
+            window.onDeleteDraftClick = onDeleteDraftClick;
+            window.undo = undo;
+            window.redo = redo;
+            window.openPasteModal = openPasteModal;
+            window.closePasteModal = closePasteModal;
+            window.runPasteImport = runPasteImport;
+            window.triggerJsonImport = triggerJsonImport;
+            window.exportAllJson = exportAllJson;
+            window.openCastDrawer = openCastDrawer;
+            window.closeCastDrawer = closeCastDrawer;
+            window.saveCastMember = saveCastMember;
+            window.onDeleteCastClick = onDeleteCastClick;
+            window.addDialogueItem = addDialogueItem;
+            window.addPauseItem = addPauseItem;
+            window.addNoteItem = addNoteItem;
+            window.splitAllLongLines = splitAllLongLines;
+            window.toggleFindBar = toggleFindBar;
+            window.updateFindStats = updateFindStats;
+            window.applyReplaceAll = applyReplaceAll;
+            window.onToggleGodotComments = onToggleGodotComments;
+            window.copyAllTtsBlocks = copyAllTtsBlocks;
+            window.copyGodotExport = copyGodotExport;
+            window.downloadGodotExport = downloadGodotExport;
+            window.closeTagPopover = closeTagPopover;
+            window.clearPopoverTag = clearPopoverTag;
+            window.applyCustomPopoverTag = applyCustomPopoverTag;
+            window.openTagSettingsModal = openTagSettingsModal;
+            window.closeTagSettingsModal = closeTagSettingsModal;
+            window.switchTagSettingsTab = switchTagSettingsTab;
+            window.addTtsTagFromModal = addTtsTagFromModal;
+            window.removeTtsTag = removeTtsTag;
+            window.addEyeTagFromModal = addEyeTagFromModal;
+            window.removeEyeTag = removeEyeTag;
+            window.addMappingRuleFromModal = addMappingRuleFromModal;
+            window.onResetTagSettingsClick = onResetTagSettingsClick;
+
+            // Init
+            applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+            renderAll();
+        })();
+    </script>
+</body>
+</html>

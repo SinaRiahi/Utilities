@@ -1170,6 +1170,7 @@ app.use("/Audio_Forge", express.static(path.join(ROOT_DIR, "Audio_Forge")));
 app.use("/Video_Forge", express.static(path.join(ROOT_DIR, "Video_Forge")));
 app.use("/Voice_Actor", express.static(path.join(ROOT_DIR, "Voice_Actor")));
 app.use("/Caption_Studio", express.static(path.join(ROOT_DIR, "Caption_Studio")));
+app.use("/Scriptwriter", express.static(path.join(ROOT_DIR, "Scriptwriter")));
 app.use("/Persian_Text_to_Speech", express.static(path.join(ROOT_DIR, "Persian_Text_to_Speech")));
 app.use("/Voice_Forge", express.static(path.join(ROOT_DIR, "Persian_Text_to_Speech")));
 app.use("/File_Forge", express.static(path.join(ROOT_DIR, "File_Forge")));

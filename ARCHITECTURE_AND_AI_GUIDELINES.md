@@ -26,6 +26,7 @@ Utilities is a multi-module, privacy-first **Developer & Media Tool Suite** serv
 | Design & Media | **Video Forge** | `/Video_Forge/` | **Client-side audio extraction (WAV/MP3), trim/cut, MP4/WebM resize & convert, GIF & snapshots** |
 | Design & Media | **Voice Actor** | `/Voice_Actor/` | **Pure-math DSP voice transformation & tune-safe clarity** |
 | Design & Media | **Caption Studio** | `/Caption_Studio/` | **Drop-and-download English SRT generator (`gemini-3.5-transcribe`)** |
+| Design & Media | **Scriptwriter** | `/Scriptwriter/` | **9:16 cartoon script studio synced to AI Studio TTS & Godot Auto Bubbles** |
 | Design & Media | QR Forge | `/QR_Forge/` | Custom QR design, batch generation, scanner |
 | File Management | File Forge | `/File_Forge/` | Batch renaming & asset rules |
 | File Management | File Transfer | `/File_transfer/` | Local network SSE + Express file sync |
@@ -81,6 +82,10 @@ All modules adhere to the suite's **Modern Minimal Developer Workstation** aesth
 - **100% Client-Side Video Utility**: Zero server uploads. Shares the suite's dual Light/Dark theme (`utils-theme`) and persists preferences in `videoforge-settings`.
 - **Non-Destructive Filmstrip Timeline**: Generates preview thumbnails via offscreen canvas seek loop with draggable `[In .. Out]` handles and optional crimson cut-out segments (skipped live during preview playback and excluded from exports).
 - **Multi-Encoder Export Pipeline**: Extracts audio (full or trimmed) as 16/24-bit WAV or MP3 (`lamejs`), converts/resizes video to **MP4** (WebCodecs `VideoEncoder`/`AudioEncoder` + `mp4-muxer` with native MP4 `MediaRecorder` fallback) or **WebM** (`MediaRecorder`), creates looping animated **GIF** (`gifenc`), and captures exact frame snapshots (PNG/JPEG/WebP).
+
+### Scriptwriter (`/Scriptwriter/`)
+- **100% Client-Side Draft & Export Studio**: Persists all drafts and casts in `localStorage` (`scriptwriter-store-v1`) with JSON import/export and a blank-draft first load.
+- **Single-Source Dual Export Engine**: One ordered item array (`dialogue`, `pause`, `note`) drives both **AI Studio TTS (Grouped by Character)** (merged uninterrupted turns, `<long pause>` separators, automatic pause beat before punchlines, zero speaker labels/notes inside copy boxes) and **Godot Auto Bubbles** (strict `Speaker: <eyeTag> text`, auto 4–8 word chunking, verified 26-tag list preserving exact `suspitious` spelling, optional `#` comments toggle).
 
 ---
 
