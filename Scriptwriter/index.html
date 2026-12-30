@@ -470,11 +470,20 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             background: var(--bg);
-            transition: border-color var(--transition), background var(--transition);
+            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+        }
+
+        .script-row.type-dialogue {
+            border-left-width: 3px;
         }
 
         .script-row:hover { border-color: var(--text-muted); }
         .script-row.focused { border-color: var(--accent); }
+        .script-row.selected {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
         .script-row.dragging { opacity: 0.45; }
         .script-row.drag-over { border-color: var(--accent); background: var(--accent-light); }
 
@@ -482,14 +491,144 @@
             background: var(--punch-light);
             border-color: var(--punch);
         }
+        .script-row.punchline.selected {
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
 
         .script-row.type-pause {
             background: var(--bg-secondary);
             border-style: dashed;
         }
+        .script-row.type-pause.selected {
+            border-style: solid;
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
 
         .script-row.type-note {
             background: var(--bg-tertiary);
+        }
+        .script-row.type-note.selected {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .row-select-cb {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .btn.row-insert-btn {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-light);
+            font-weight: 700;
+            min-width: 24px;
+        }
+
+        .btn.row-insert-btn:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        /* Subtle hover insert-between seam */
+        .insert-seam {
+            position: relative;
+            height: 10px;
+            margin: -5px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.14s ease, height 0.14s ease, margin 0.14s ease;
+        }
+
+        .insert-seam::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            height: 1px;
+            background: var(--accent);
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .insert-seam:hover,
+        .insert-seam:focus-within {
+            opacity: 1;
+            height: 22px;
+            margin: -2px 0;
+        }
+
+        .insert-seam-actions {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            gap: 4px;
+            padding: 1px 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-shadow: var(--shadow);
+        }
+
+        .insert-seam-actions button {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .insert-seam-actions button:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        /* Multi-Select Bulk Action Bar */
+        .bulk-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: var(--accent-light);
+            border-bottom: 1px solid var(--accent);
+            flex-wrap: wrap;
+        }
+
+        .bulk-count {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .bulk-sep {
+            width: 1px;
+            height: 18px;
+            background: var(--border);
+            flex-shrink: 0;
+            margin: 0 2px;
+        }
+
+        .bulk-bar .select {
+            height: 26px;
+            font-size: 11.5px;
+            padding: 2px 6px;
+            max-width: 135px;
+            background: var(--bg);
         }
 
         .row-grip {
@@ -999,7 +1138,7 @@
         }
 
         .settings-chip-del:hover {
-            background: var(--danger-bg);
+            background: var(--danger-light);
             color: var(--danger);
         }
 
@@ -1143,8 +1282,9 @@
                 <span class="stats-line" id="scriptStats">0 words · 0 lines · 0 speakers · ~0.0s</span>
                 <div class="editor-actions">
                     <button type="button" class="btn btn-sm accent" onclick="addDialogueItem()">+ Dialogue</button>
-                    <button type="button" class="btn btn-sm" onclick="addPauseItem()">+ Pause</button>
-                    <button type="button" class="btn btn-sm" onclick="addNoteItem()">+ Note</button>
+                    <button type="button" class="btn btn-sm" onclick="addPauseItem()" title="Add pause beat (Alt+P)">+ Pause</button>
+                    <button type="button" class="btn btn-sm" onclick="addNoteItem()" title="Add visual note (Alt+N)">+ Note</button>
+                    <button type="button" class="btn btn-sm" id="selectAllBtn" onclick="selectAllItems()" title="Select all blocks for bulk editing">Select All</button>
                     <button type="button" class="btn btn-sm" id="splitAllBtn" onclick="splitAllLongLines()" title="Split every line over 8 words into 4–8 word bubbles">Split All &gt;8w</button>
                     <button type="button" class="btn btn-sm" id="findToggleBtn" onclick="toggleFindBar()">Find &amp; Replace</button>
                 </div>
@@ -1164,6 +1304,24 @@
                 <span class="stats-line" id="findCount">0 matches</span>
                 <button type="button" class="btn btn-sm accent" onclick="applyReplaceAll()">Replace All</button>
                 <button type="button" class="btn btn-sm" onclick="toggleFindBar()">Close</button>
+            </div>
+
+            <div class="bulk-bar hidden" id="bulkBar" role="region" aria-label="Bulk actions for selected blocks">
+                <span class="bulk-count" id="bulkCount">0 selected</span>
+                <button type="button" class="btn btn-xs" id="bulkMoveUpBtn" onclick="moveSelectedItems(-1)" title="Move selected group up (Alt+↑)">↑</button>
+                <button type="button" class="btn btn-xs" id="bulkMoveDownBtn" onclick="moveSelectedItems(1)" title="Move selected group down (Alt+↓)">↓</button>
+                <span class="bulk-sep"></span>
+                <select id="bulkSpeakerSelect" class="select" aria-label="Set speaker for selected dialogue" onchange="onBulkSpeakerChange(this)"></select>
+                <select id="bulkTtsSelect" class="select mono" aria-label="Set TTS emotion for selected dialogue" onchange="onBulkTtsChange(this)"></select>
+                <select id="bulkEyeSelect" class="select mono" aria-label="Set Godot eye tag for selected dialogue" onchange="onBulkEyeChange(this)"></select>
+                <span class="bulk-sep"></span>
+                <button type="button" class="btn btn-xs" id="bulkPunchBtn" onclick="bulkTogglePunchline()" title="Toggle punchline on selected dialogue lines">★ Punch</button>
+                <button type="button" class="btn btn-xs hidden" id="bulkSwapBtn" onclick="bulkSwapTwoSpeakers()" title="Swap the 2 speakers inside selected dialogue lines">Swap A⇄B</button>
+                <button type="button" class="btn btn-xs hidden" id="bulkMergeBtn" onclick="bulkMergeSelectedDialogue()" title="Merge selected dialogue lines into one line">Merge</button>
+                <button type="button" class="btn btn-xs hidden" id="bulkSplitBtn" onclick="bulkSplitSelectedLongLines()" title="Split selected lines over 8 words">Split &gt;8w</button>
+                <button type="button" class="btn btn-xs" onclick="bulkDuplicateSelected()" title="Duplicate selected blocks">Dup</button>
+                <button type="button" class="btn btn-xs danger" onclick="bulkDeleteSelected()" title="Delete selected blocks (Ctrl+Z to undo)">Delete</button>
+                <button type="button" class="btn btn-xs" onclick="clearSelection()" title="Clear selection (Escape)">Clear</button>
             </div>
 
             <div class="items-scroll" id="itemsContainer"></div>
@@ -1369,6 +1527,8 @@
             let history = { past: [], future: [] };
             let activeSpeakerId = null;
             let focusedItemId = null;
+            let selectedItemIds = new Set();
+            let lastSelectedAnchorId = null;
             let editingCastId = null;
             let selectedCastColor = PALETTE[0];
             let popoverState = null; // { itemId, kind: 'tts' | 'eye', anchorEl }
@@ -1756,6 +1916,7 @@
                     nextDraft.id = store.activeDraftId;
                     store.drafts[idx] = nextDraft;
                 }
+                pruneSelection(nextDraft);
                 saveStore();
                 updateHistoryButtons();
                 renderAll();
@@ -1791,6 +1952,8 @@
                 const d = getActiveDraft();
                 activeSpeakerId = d.cast[0]?.id || null;
                 focusedItemId = null;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
                 resetHistory();
                 saveStore();
                 renderAll();
@@ -1814,6 +1977,8 @@
                 store.activeDraftId = d.id;
                 activeSpeakerId = null;
                 focusedItemId = null;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
                 resetHistory();
                 saveStore();
                 renderAll();
@@ -1828,6 +1993,8 @@
                 src.updatedAt = Date.now();
                 store.drafts.push(src);
                 store.activeDraftId = src.id;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
                 resetHistory();
                 saveStore();
                 renderAll();
@@ -1861,6 +2028,8 @@
                 }
                 activeSpeakerId = getActiveDraft().cast[0]?.id || null;
                 focusedItemId = null;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
                 resetHistory();
                 saveStore();
                 renderAll();
@@ -1951,6 +2120,8 @@
                     }
                     activeSpeakerId = getActiveDraft().cast[0]?.id || null;
                     focusedItemId = null;
+                    selectedItemIds.clear();
+                    lastSelectedAnchorId = null;
                     resetHistory();
                     saveStore();
                     renderAll();
@@ -1989,11 +2160,13 @@
                 }
 
                 draft.cast.forEach((ch) => {
+                    const lineCount = draft.items.filter((it) => it.type === 'dialogue' && it.characterId === ch.id).length;
+                    const countLabel = lineCount === 1 ? '1 line' : `${lineCount} lines`;
                     const chip = document.createElement('div');
                     chip.className = 'cast-chip' + (ch.id === activeSpeakerId ? ' active' : '');
                     chip.title = ch.voiceNote
-                        ? `${ch.name} — ${ch.voiceNote}${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`
-                        : `Switch to ${ch.name}${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`;
+                        ? `${ch.name} (${countLabel}) — ${ch.voiceNote}${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`
+                        : `Switch to ${ch.name} (${countLabel})${ch.shortcutKey ? ` (Ctrl+${ch.shortcutKey} / Alt+${ch.shortcutKey})` : ''}`;
                     chip.addEventListener('click', () => selectActiveCharacter(ch.id, true));
 
                     const dot = document.createElement('span');
@@ -2358,9 +2531,443 @@
                 pushSnapshot();
                 closeTagPopover();
                 draft.items.splice(idx, 1);
+                selectedItemIds.delete(itemId);
+                if (lastSelectedAnchorId === itemId) lastSelectedAnchorId = null;
                 if (focusedItemId === itemId) focusedItemId = null;
                 saveStore();
                 renderAll();
+            }
+
+            // ── Multi-Selection & Bulk Actions ───────────────────────────────
+            function pruneSelection(draft) {
+                if (!selectedItemIds.size) return;
+                const valid = new Set(draft.items.map((it) => it.id));
+                for (const id of [...selectedItemIds]) {
+                    if (!valid.has(id)) selectedItemIds.delete(id);
+                }
+                if (lastSelectedAnchorId && !valid.has(lastSelectedAnchorId)) {
+                    lastSelectedAnchorId = null;
+                }
+            }
+
+            function getSelectedItemsInOrder(draft) {
+                return draft.items.filter((it) => selectedItemIds.has(it.id));
+            }
+
+            function clearSelection() {
+                if (!selectedItemIds.size) return;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
+                renderItems();
+                renderBulkBar();
+            }
+
+            function selectAllItems() {
+                const draft = getActiveDraft();
+                if (!draft.items.length) return;
+                if (selectedItemIds.size === draft.items.length) {
+                    clearSelection();
+                    return;
+                }
+                selectedItemIds = new Set(draft.items.map((it) => it.id));
+                lastSelectedAnchorId = draft.items[draft.items.length - 1].id;
+                renderItems();
+                renderBulkBar();
+            }
+
+            function toggleRowSelection(itemId, isRange = false, checkedOverride = null) {
+                const draft = getActiveDraft();
+                const targetIdx = draft.items.findIndex((it) => it.id === itemId);
+                if (targetIdx === -1) return;
+
+                if (isRange && lastSelectedAnchorId) {
+                    const anchorIdx = draft.items.findIndex((it) => it.id === lastSelectedAnchorId);
+                    if (anchorIdx !== -1) {
+                        const lo = Math.min(anchorIdx, targetIdx);
+                        const hi = Math.max(anchorIdx, targetIdx);
+                        const shouldSelect = checkedOverride !== null ? checkedOverride : true;
+                        for (let i = lo; i <= hi; i++) {
+                            if (shouldSelect) selectedItemIds.add(draft.items[i].id);
+                            else selectedItemIds.delete(draft.items[i].id);
+                        }
+                        renderItems();
+                        renderBulkBar();
+                        return;
+                    }
+                }
+
+                const nextState = checkedOverride !== null ? checkedOverride : !selectedItemIds.has(itemId);
+                if (nextState) selectedItemIds.add(itemId);
+                else selectedItemIds.delete(itemId);
+                lastSelectedAnchorId = itemId;
+                renderItems();
+                renderBulkBar();
+            }
+
+            function moveSelectedItems(delta) {
+                const draft = getActiveDraft();
+                pruneSelection(draft);
+                if (!selectedItemIds.size) return;
+
+                const items = draft.items;
+                let movedAny = false;
+                const copy = [...items];
+
+                if (delta < 0) {
+                    for (let i = 1; i < copy.length; i++) {
+                        if (selectedItemIds.has(copy[i].id) && !selectedItemIds.has(copy[i - 1].id)) {
+                            const tmp = copy[i - 1];
+                            copy[i - 1] = copy[i];
+                            copy[i] = tmp;
+                            movedAny = true;
+                        }
+                    }
+                } else {
+                    for (let i = copy.length - 2; i >= 0; i--) {
+                        if (selectedItemIds.has(copy[i].id) && !selectedItemIds.has(copy[i + 1].id)) {
+                            const tmp = copy[i + 1];
+                            copy[i + 1] = copy[i];
+                            copy[i] = tmp;
+                            movedAny = true;
+                        }
+                    }
+                }
+
+                if (!movedAny) return;
+                flushTypingSnapshot();
+                pushSnapshot();
+                draft.items = copy;
+                saveStore();
+                renderAll();
+                requestAnimationFrame(() => {
+                    const firstSel = document.querySelector('.script-row.selected');
+                    if (firstSel) firstSel.scrollIntoView({ block: 'nearest' });
+                });
+            }
+
+            function onBulkSpeakerChange(selEl) {
+                const charId = selEl.value;
+                selEl.value = '';
+                if (!charId) return;
+                bulkSetSpeaker(charId);
+            }
+
+            function bulkSetSpeaker(charId) {
+                const draft = getActiveDraft();
+                const ch = getCharacterById(draft, charId);
+                if (!ch) return;
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                if (!dlgs.length) {
+                    showToast('No dialogue lines in selection');
+                    return;
+                }
+                flushTypingSnapshot();
+                pushSnapshot();
+                dlgs.forEach((it) => { it.characterId = ch.id; });
+                activeSpeakerId = ch.id;
+                saveStore();
+                renderAll();
+                showToast(`Set speaker to ${ch.name} on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`);
+            }
+
+            function onBulkTtsChange(selEl) {
+                const val = selEl.value;
+                selEl.value = '';
+                if (!val) return;
+                bulkSetTtsTag(val === '__CLEAR__' ? '' : val);
+            }
+
+            function bulkSetTtsTag(rawTag) {
+                const draft = getActiveDraft();
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                if (!dlgs.length) {
+                    showToast('No dialogue lines in selection');
+                    return;
+                }
+                const cleaned = sanitizeTtsTag(rawTag);
+                const mapped = cleaned ? getTtsToEyeMap()[cleaned.toLowerCase()] : '';
+                const eyeSet = getEyeTagSet();
+                let autoMappedCount = 0;
+
+                flushTypingSnapshot();
+                pushSnapshot();
+                dlgs.forEach((it) => {
+                    it.ttsTag = cleaned;
+                    if (cleaned && mapped && eyeSet.has(mapped) && !it.eyeTag) {
+                        it.eyeTag = mapped;
+                        autoMappedCount++;
+                    }
+                });
+                saveStore();
+                renderAll();
+                if (!cleaned) {
+                    showToast(`Cleared TTS tag on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`);
+                } else if (autoMappedCount > 0) {
+                    showToast(`Set TTS <${cleaned}> on ${dlgs.length} (auto-mapped Eye <${mapped}> on ${autoMappedCount})`);
+                } else {
+                    showToast(`Set TTS <${cleaned}> on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`);
+                }
+            }
+
+            function onBulkEyeChange(selEl) {
+                const val = selEl.value;
+                selEl.value = '';
+                if (!val) return;
+                bulkSetEyeTag(val === '__CLEAR__' ? '' : val);
+            }
+
+            function bulkSetEyeTag(rawTag) {
+                const draft = getActiveDraft();
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                if (!dlgs.length) {
+                    showToast('No dialogue lines in selection');
+                    return;
+                }
+                const cleaned = sanitizeEyeTag(rawTag);
+                flushTypingSnapshot();
+                pushSnapshot();
+                dlgs.forEach((it) => { it.eyeTag = cleaned; });
+                saveStore();
+                renderAll();
+                showToast(cleaned
+                    ? `Set Eye <${cleaned}> on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`
+                    : `Cleared Eye tag on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`);
+            }
+
+            function bulkTogglePunchline() {
+                const draft = getActiveDraft();
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                if (!dlgs.length) return;
+                const targetState = dlgs.some((it) => !it.isPunchline);
+                flushTypingSnapshot();
+                pushSnapshot();
+                dlgs.forEach((it) => { it.isPunchline = targetState; });
+                saveStore();
+                renderAll();
+                showToast(targetState
+                    ? `Marked ${dlgs.length} line${dlgs.length === 1 ? '' : 's'} as punchline`
+                    : `Cleared punchline on ${dlgs.length} line${dlgs.length === 1 ? '' : 's'}`);
+            }
+
+            function bulkSwapTwoSpeakers() {
+                const draft = getActiveDraft();
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                const ids = [...new Set(dlgs.map((it) => it.characterId).filter(Boolean))];
+                if (ids.length !== 2) return;
+                const [a, b] = ids;
+                flushTypingSnapshot();
+                pushSnapshot();
+                dlgs.forEach((it) => {
+                    if (it.characterId === a) it.characterId = b;
+                    else if (it.characterId === b) it.characterId = a;
+                });
+                saveStore();
+                renderAll();
+                const chA = getCharacterById(draft, a)?.name || 'A';
+                const chB = getCharacterById(draft, b)?.name || 'B';
+                showToast(`Swapped ${chA} ⇄ ${chB} across ${dlgs.length} lines`);
+            }
+
+            function bulkMergeSelectedDialogue() {
+                const draft = getActiveDraft();
+                const dlgs = getSelectedItemsInOrder(draft).filter((it) => it.type === 'dialogue');
+                if (dlgs.length < 2) return;
+                const keep = dlgs[0];
+                const removeIds = new Set(dlgs.slice(1).map((it) => it.id));
+                const joinedText = dlgs
+                    .map((it) => String(it.text || '').trim())
+                    .filter(Boolean)
+                    .join(' ');
+                flushTypingSnapshot();
+                pushSnapshot();
+                keep.text = joinedText;
+                draft.items = draft.items.filter((it) => !removeIds.has(it.id));
+                selectedItemIds = new Set([keep.id]);
+                lastSelectedAnchorId = keep.id;
+                focusedItemId = keep.id;
+                saveStore();
+                renderAll();
+                showToast(`Merged ${dlgs.length} dialogue lines into one`);
+            }
+
+            function bulkSplitSelectedLongLines() {
+                const draft = getActiveDraft();
+                const selectedLong = getSelectedItemsInOrder(draft)
+                    .filter((it) => it.type === 'dialogue' && countWords(it.text) > BUBBLE_MAX_WORDS);
+                if (!selectedLong.length) return;
+                flushTypingSnapshot();
+                pushSnapshot();
+                const nextItems = [];
+                const nextSel = new Set(selectedItemIds);
+                let splitCount = 0;
+                for (const it of draft.items) {
+                    if (selectedItemIds.has(it.id) && it.type === 'dialogue' && countWords(it.text) > BUBBLE_MAX_WORDS) {
+                        const chunks = chunkForBubbles(it.text, BUBBLE_MAX_WORDS, BUBBLE_MIN_WORDS);
+                        if (chunks.length > 1) {
+                            splitCount++;
+                            chunks.forEach((chunkText, i) => {
+                                const id = i === 0 ? it.id : uid('it');
+                                nextItems.push({
+                                    id,
+                                    type: 'dialogue',
+                                    characterId: it.characterId,
+                                    text: chunkText,
+                                    ttsTag: i === 0 ? it.ttsTag : '',
+                                    eyeTag: i === 0 ? it.eyeTag : '',
+                                    isPunchline: i === 0 ? it.isPunchline : false
+                                });
+                                nextSel.add(id);
+                            });
+                            continue;
+                        }
+                    }
+                    nextItems.push(it);
+                }
+                draft.items = nextItems;
+                selectedItemIds = nextSel;
+                saveStore();
+                renderAll();
+                showToast(`Split ${splitCount} selected line${splitCount === 1 ? '' : 's'} for Auto Bubbles`);
+            }
+
+            function bulkDuplicateSelected() {
+                const draft = getActiveDraft();
+                pruneSelection(draft);
+                const selected = getSelectedItemsInOrder(draft);
+                if (!selected.length) return;
+                let lastIdx = -1;
+                draft.items.forEach((it, idx) => {
+                    if (selectedItemIds.has(it.id)) lastIdx = idx;
+                });
+                flushTypingSnapshot();
+                pushSnapshot();
+                const copies = selected.map((it) => {
+                    const c = clone(it);
+                    c.id = uid('it');
+                    return c;
+                });
+                draft.items.splice(lastIdx + 1, 0, ...copies);
+                selectedItemIds = new Set(copies.map((c) => c.id));
+                lastSelectedAnchorId = copies[copies.length - 1].id;
+                focusedItemId = copies[0].id;
+                saveStore();
+                renderAll();
+                showToast(`Duplicated ${copies.length} block${copies.length === 1 ? '' : 's'}`);
+            }
+
+            function bulkDeleteSelected() {
+                const draft = getActiveDraft();
+                pruneSelection(draft);
+                const count = selectedItemIds.size;
+                if (!count) return;
+                flushTypingSnapshot();
+                pushSnapshot();
+                closeTagPopover();
+                draft.items = draft.items.filter((it) => !selectedItemIds.has(it.id));
+                if (focusedItemId && selectedItemIds.has(focusedItemId)) focusedItemId = null;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
+                saveStore();
+                renderAll();
+                showToast(`Deleted ${count} block${count === 1 ? '' : 's'} — Ctrl+Z to undo`);
+            }
+
+            function renderBulkBar() {
+                const draft = getActiveDraft();
+                pruneSelection(draft);
+                const bar = document.getElementById('bulkBar');
+                const selectAllBtn = document.getElementById('selectAllBtn');
+
+                if (selectAllBtn) {
+                    selectAllBtn.disabled = draft.items.length === 0;
+                    selectAllBtn.textContent = (draft.items.length > 0 && selectedItemIds.size === draft.items.length)
+                        ? 'Deselect All'
+                        : 'Select All';
+                }
+
+                if (!selectedItemIds.size) {
+                    bar.classList.add('hidden');
+                    return;
+                }
+                bar.classList.remove('hidden');
+
+                const selected = getSelectedItemsInOrder(draft);
+                const dlgs = selected.filter((it) => it.type === 'dialogue');
+                const hasDlg = dlgs.length > 0;
+                const countEl = document.getElementById('bulkCount');
+                countEl.textContent = selected.length === dlgs.length
+                    ? `${selected.length} selected`
+                    : `${selected.length} selected (${dlgs.length} dlg)`;
+
+                // Move buttons disabled if already flush at edge
+                const firstSelIdx = draft.items.findIndex((it) => selectedItemIds.has(it.id));
+                let lastSelIdx = -1;
+                draft.items.forEach((it, i) => { if (selectedItemIds.has(it.id)) lastSelIdx = i; });
+                const canMoveUp = draft.items.some((it, i) => i > 0 && selectedItemIds.has(it.id) && !selectedItemIds.has(draft.items[i - 1].id));
+                const canMoveDown = draft.items.some((it, i) => i < draft.items.length - 1 && selectedItemIds.has(it.id) && !selectedItemIds.has(draft.items[i + 1].id));
+                document.getElementById('bulkMoveUpBtn').disabled = !canMoveUp || firstSelIdx === -1;
+                document.getElementById('bulkMoveDownBtn').disabled = !canMoveDown || lastSelIdx === -1;
+
+                // Speaker select
+                const spkSel = document.getElementById('bulkSpeakerSelect');
+                spkSel.textContent = '';
+                const spkPh = document.createElement('option');
+                spkPh.value = '';
+                spkPh.textContent = 'Speaker…';
+                spkSel.appendChild(spkPh);
+                draft.cast.forEach((ch) => {
+                    const o = document.createElement('option');
+                    o.value = ch.id;
+                    o.textContent = ch.name;
+                    spkSel.appendChild(o);
+                });
+                spkSel.disabled = !hasDlg || !draft.cast.length;
+
+                // TTS emotion select
+                const ttsSel = document.getElementById('bulkTtsSelect');
+                ttsSel.textContent = '';
+                const ttsPh = document.createElement('option');
+                ttsPh.value = '';
+                ttsPh.textContent = 'TTS emotion…';
+                ttsSel.appendChild(ttsPh);
+                const ttsClr = document.createElement('option');
+                ttsClr.value = '__CLEAR__';
+                ttsClr.textContent = '(clear TTS tag)';
+                ttsSel.appendChild(ttsClr);
+                getTtsPresets().forEach((tag) => {
+                    const o = document.createElement('option');
+                    o.value = tag;
+                    o.textContent = tag;
+                    ttsSel.appendChild(o);
+                });
+                ttsSel.disabled = !hasDlg;
+
+                // Eye tag select
+                const eyeSel = document.getElementById('bulkEyeSelect');
+                eyeSel.textContent = '';
+                const eyePh = document.createElement('option');
+                eyePh.value = '';
+                eyePh.textContent = 'Eye tag…';
+                eyeSel.appendChild(eyePh);
+                const eyeClr = document.createElement('option');
+                eyeClr.value = '__CLEAR__';
+                eyeClr.textContent = '(clear eye tag)';
+                eyeSel.appendChild(eyeClr);
+                getEyeTags().forEach((tag) => {
+                    const o = document.createElement('option');
+                    o.value = tag;
+                    o.textContent = tag;
+                    eyeSel.appendChild(o);
+                });
+                eyeSel.disabled = !hasDlg;
+
+                // Punchline & conditional QOL buttons
+                document.getElementById('bulkPunchBtn').disabled = !hasDlg;
+                const uniqueSpeakers = new Set(dlgs.map((it) => it.characterId).filter(Boolean));
+                document.getElementById('bulkSwapBtn').classList.toggle('hidden', uniqueSpeakers.size !== 2);
+                document.getElementById('bulkMergeBtn').classList.toggle('hidden', dlgs.length < 2);
+                const hasLongSelected = dlgs.some((it) => countWords(it.text) > BUBBLE_MAX_WORDS);
+                document.getElementById('bulkSplitBtn').classList.toggle('hidden', !hasLongSelected);
             }
 
             function cycleSpeakerOnItem(itemId) {
@@ -2461,9 +3068,41 @@
                 ta.style.height = Math.max(36, ta.scrollHeight) + 'px';
             }
 
+            function buildInsertSeam(afterItemId, speakerIdForDialogue) {
+                const seam = document.createElement('div');
+                seam.className = 'insert-seam';
+                const actions = document.createElement('div');
+                actions.className = 'insert-seam-actions';
+
+                const dBtn = document.createElement('button');
+                dBtn.type = 'button';
+                dBtn.textContent = '+ Dialogue';
+                dBtn.title = 'Insert dialogue line here';
+                dBtn.onclick = () => addDialogueItem(afterItemId, speakerIdForDialogue || null);
+
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.textContent = '+ Pause';
+                pBtn.title = 'Insert pause beat here';
+                pBtn.onclick = () => addPauseItem(afterItemId);
+
+                const nBtn = document.createElement('button');
+                nBtn.type = 'button';
+                nBtn.textContent = '+ Note';
+                nBtn.title = 'Insert visual note here';
+                nBtn.onclick = () => addNoteItem(afterItemId);
+
+                actions.appendChild(dBtn);
+                actions.appendChild(pBtn);
+                actions.appendChild(nBtn);
+                seam.appendChild(actions);
+                return seam;
+            }
+
             // ── Render Script Items ──────────────────────────────────────────
             function renderItems() {
                 const draft = getActiveDraft();
+                pruneSelection(draft);
                 const container = document.getElementById('itemsContainer');
                 container.textContent = '';
 
@@ -2503,16 +3142,26 @@
                 }
 
                 draft.items.forEach((item, idx) => {
+                    const isSelected = selectedItemIds.has(item.id);
                     const row = document.createElement('div');
                     row.className = `script-row type-${item.type}` +
                         (item.isPunchline ? ' punchline' : '') +
-                        (item.id === focusedItemId ? ' focused' : '');
+                        (item.id === focusedItemId ? ' focused' : '') +
+                        (isSelected ? ' selected' : '');
                     row.dataset.itemId = item.id;
                     row.draggable = true;
 
                     row.addEventListener('dragstart', (e) => {
+                        if (e.target.closest('input[type="checkbox"], textarea, button, select')) {
+                            e.preventDefault();
+                            return;
+                        }
                         dragItemId = item.id;
-                        row.classList.add('dragging');
+                        if (selectedItemIds.has(item.id) && selectedItemIds.size > 1) {
+                            document.querySelectorAll('.script-row.selected').forEach((r) => r.classList.add('dragging'));
+                        } else {
+                            row.classList.add('dragging');
+                        }
                         if (e.dataTransfer) {
                             e.dataTransfer.effectAllowed = 'move';
                             e.dataTransfer.setData('text/plain', item.id);
@@ -2520,11 +3169,12 @@
                     });
                     row.addEventListener('dragend', () => {
                         dragItemId = null;
-                        row.classList.remove('dragging');
+                        document.querySelectorAll('.script-row.dragging').forEach((r) => r.classList.remove('dragging'));
                         document.querySelectorAll('.script-row.drag-over').forEach((r) => r.classList.remove('drag-over'));
                     });
                     row.addEventListener('dragover', (e) => {
                         if (!dragItemId || dragItemId === item.id) return;
+                        if (selectedItemIds.has(dragItemId) && selectedItemIds.has(item.id)) return;
                         e.preventDefault();
                         row.classList.add('drag-over');
                     });
@@ -2536,6 +3186,25 @@
                         const fromIdx = draft.items.findIndex((it) => it.id === dragItemId);
                         const toIdx = draft.items.findIndex((it) => it.id === item.id);
                         if (fromIdx === -1 || toIdx === -1) return;
+
+                        // Group drag if dragging one of multiple selected items
+                        if (selectedItemIds.has(dragItemId) && selectedItemIds.size > 1) {
+                            if (selectedItemIds.has(item.id)) return;
+                            flushTypingSnapshot();
+                            pushSnapshot();
+                            const moving = draft.items.filter((it) => selectedItemIds.has(it.id));
+                            const remaining = draft.items.filter((it) => !selectedItemIds.has(it.id));
+                            const targetIdx = remaining.findIndex((it) => it.id === item.id);
+                            if (targetIdx === -1) return;
+                            const insertAt = fromIdx < toIdx ? targetIdx + 1 : targetIdx;
+                            remaining.splice(insertAt, 0, ...moving);
+                            draft.items = remaining;
+                            dragItemId = null;
+                            saveStore();
+                            renderAll();
+                            return;
+                        }
+
                         flushTypingSnapshot();
                         pushSnapshot();
                         const [moved] = draft.items.splice(fromIdx, 1);
@@ -2545,17 +3214,37 @@
                         renderAll();
                     });
 
-                    // Grip & line index
+                    // Grip, selection checkbox & line index
                     const grip = document.createElement('div');
                     grip.className = 'row-grip';
-                    grip.title = 'Drag to reorder';
+                    grip.title = 'Drag to reorder · Shift+Click checkbox for range';
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.className = 'row-select-cb';
+                    cb.checked = isSelected;
+                    cb.setAttribute('aria-label', `Select block ${idx + 1}`);
+                    cb.title = 'Select block (Shift+Click for range)';
+                    cb.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleRowSelection(item.id, e.shiftKey, cb.checked);
+                    });
+
                     const num = document.createElement('span');
                     num.className = 'row-num';
                     num.textContent = String(idx + 1);
+                    num.addEventListener('click', (e) => {
+                        if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                            e.stopPropagation();
+                            toggleRowSelection(item.id, e.shiftKey);
+                        }
+                    });
+
                     const dots = document.createElement('span');
                     dots.style.fontSize = '12px';
                     dots.style.lineHeight = '1';
                     dots.textContent = '⋮⋮';
+                    grip.appendChild(cb);
                     grip.appendChild(num);
                     grip.appendChild(dots);
 
@@ -2566,6 +3255,7 @@
                         const ch = getCharacterById(draft, item.characterId) || draft.cast[0] || {
                             id: '', name: 'Unassigned', color: '#6c757d'
                         };
+                        row.style.borderLeftColor = ch.color || PALETTE[0];
 
                         const top = document.createElement('div');
                         top.className = 'row-top';
@@ -2661,6 +3351,11 @@
                             } else if (e.key === 'Tab' && !e.shiftKey && draft.cast.length >= 2) {
                                 e.preventDefault();
                                 cycleSpeakerOnItem(item.id);
+                            } else if (e.key === 'Backspace' && !ta.value && !item.ttsTag && !item.eyeTag && draft.items.length > 1) {
+                                e.preventDefault();
+                                const prev = draft.items[idx - 1];
+                                deleteItem(item.id);
+                                if (prev && prev.type !== 'pause') focusItemInput(prev.id);
                             }
                         });
 
@@ -2814,6 +3509,9 @@
                     row.appendChild(grip);
                     row.appendChild(main);
                     container.appendChild(row);
+                    if (idx < draft.items.length - 1) {
+                        container.appendChild(buildInsertSeam(item.id, item.type === 'dialogue' ? item.characterId : activeSpeakerId));
+                    }
                 });
 
                 updateStatsAndToolbar();
@@ -2822,6 +3520,19 @@
             function buildRowMoveButtons(item, idx, total) {
                 const wrap = document.createElement('div');
                 wrap.className = 'row-foot-right';
+
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'btn btn-xs row-insert-btn';
+                addBtn.textContent = '+';
+                addBtn.title = item.type === 'dialogue'
+                    ? 'Insert new dialogue right below (same speaker)'
+                    : 'Insert new dialogue right below';
+                addBtn.setAttribute('aria-label', `Insert dialogue below block ${idx + 1}`);
+                addBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    addDialogueItem(item.id, item.type === 'dialogue' ? item.characterId : activeSpeakerId);
+                };
 
                 const up = document.createElement('button');
                 up.type = 'button';
@@ -2853,6 +3564,7 @@
                 del.title = 'Delete line';
                 del.onclick = () => deleteItem(item.id);
 
+                wrap.appendChild(addBtn);
                 wrap.appendChild(up);
                 wrap.appendChild(down);
                 wrap.appendChild(dup);
@@ -3192,6 +3904,7 @@
                 resetBtn.dataset.armed = '';
                 resetBtn.textContent = 'Reset Defaults';
                 document.getElementById('tagSettingsModal').classList.add('hidden');
+                renderBulkBar();
             }
 
             function switchTagSettingsTab(tab) {
@@ -3830,12 +4543,14 @@
                 }
 
                 focusedItemId = null;
+                selectedItemIds.clear();
+                lastSelectedAnchorId = null;
                 closePasteModal();
                 saveStore();
                 renderAll();
             }
 
-            // ── Global Keyboard Shortcuts (Alt+↑/↓, Ctrl/Alt+1..9, Ctrl+Z/Y, Escape)
+            // ── Global Keyboard Shortcuts (Alt+↑/↓, Alt+P/N, Ctrl/Alt+1..9, Ctrl+Z/Y, Escape)
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     if (!document.getElementById('tagSettingsModal').classList.contains('hidden')) {
@@ -3849,6 +4564,10 @@
                     if (popoverState) { closeTagPopover(); return; }
                     if (!document.getElementById('castDrawer').classList.contains('hidden')) {
                         closeCastDrawer();
+                        return;
+                    }
+                    if (selectedItemIds.size > 0) {
+                        clearSelection();
                         return;
                     }
                 }
@@ -3869,16 +4588,37 @@
                     return;
                 }
 
-                // Alt+ArrowUp / Alt+ArrowDown moves the active block up or down in the script
+                // Alt+P / Alt+N quickly inserts a pause beat or visual note below the focused block
+                if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    const lk = e.key.toLowerCase();
+                    if (lk === 'p') {
+                        e.preventDefault();
+                        addPauseItem(focusedItemId || null);
+                        return;
+                    }
+                    if (lk === 'n') {
+                        e.preventDefault();
+                        addNoteItem(focusedItemId || null);
+                        return;
+                    }
+                }
+
+                // Alt+ArrowUp / Alt+ArrowDown moves the selected group (if any) or the active block
                 if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                    const delta = e.key === 'ArrowUp' ? -1 : 1;
+                    if (selectedItemIds.size > 0) {
+                        e.preventDefault();
+                        moveSelectedItems(delta);
+                        return;
+                    }
                     const rowId = focusedItemId || document.activeElement?.closest?.('.script-row')?.dataset?.itemId || null;
                     if (!rowId) return;
                     e.preventDefault();
-                    moveItem(rowId, e.key === 'ArrowUp' ? -1 : 1, true);
+                    moveItem(rowId, delta, true);
                     return;
                 }
 
-                // Ctrl+1..9 (or Alt+1..9) changes the speaker of the active block (or starts a new line if none focused)
+                // Ctrl+1..9 (or Alt+1..9) changes speaker on selected group OR active block (or adds a new line if none focused)
                 const isCtrlDigit = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[1-9]$/.test(e.key);
                 const isAltDigit = e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key);
                 if (isCtrlDigit || isAltDigit) {
@@ -3887,6 +4627,10 @@
                     const ch = draft.cast.find((c) => Number(c.shortcutKey) === num) || draft.cast[num - 1];
                     if (!ch) return;
                     e.preventDefault();
+                    if (selectedItemIds.size > 0) {
+                        bulkSetSpeaker(ch.id);
+                        return;
+                    }
                     const targetId = focusedItemId || document.activeElement?.closest?.('.script-row')?.dataset?.itemId || null;
                     const focusedAny = targetId ? draft.items.find((it) => it.id === targetId) : null;
                     const focusedDlg = focusedAny && focusedAny.type === 'dialogue' ? focusedAny : null;
@@ -3917,6 +4661,7 @@
             function renderAll() {
                 renderDraftToolbar();
                 renderCastBar();
+                renderBulkBar();
                 renderItems();
                 renderExports();
                 updateHistoryButtons();
@@ -3963,6 +4708,18 @@
             window.removeEyeTag = removeEyeTag;
             window.addMappingRuleFromModal = addMappingRuleFromModal;
             window.onResetTagSettingsClick = onResetTagSettingsClick;
+            window.selectAllItems = selectAllItems;
+            window.clearSelection = clearSelection;
+            window.moveSelectedItems = moveSelectedItems;
+            window.onBulkSpeakerChange = onBulkSpeakerChange;
+            window.onBulkTtsChange = onBulkTtsChange;
+            window.onBulkEyeChange = onBulkEyeChange;
+            window.bulkTogglePunchline = bulkTogglePunchline;
+            window.bulkSwapTwoSpeakers = bulkSwapTwoSpeakers;
+            window.bulkMergeSelectedDialogue = bulkMergeSelectedDialogue;
+            window.bulkSplitSelectedLongLines = bulkSplitSelectedLongLines;
+            window.bulkDuplicateSelected = bulkDuplicateSelected;
+            window.bulkDeleteSelected = bulkDeleteSelected;
 
             // Init
             applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
